@@ -1,12 +1,12 @@
 {
   "name": "wacrm-mcp",
   "version": "0.1.1",
-  "description": "Model Context Protocol (MCP) server for Zest — drive your WhatsApp Sales CRM from Claude, Cursor, and other MCP clients.",
+  "description": "Model Context Protocol (MCP) server for Desper — drive your WhatsApp Sales CRM from Claude, Cursor, and other MCP clients.",
   "license": "MIT",
   "keywords": [
     "mcp",
     "model-context-protocol",
-    "zest",
+    "desper",
     "wacrm",
     "whatsapp",
     "crm",

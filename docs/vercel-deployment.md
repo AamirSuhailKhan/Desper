@@ -1,6 +1,6 @@
-# Vercel Production Deployment Guide — Zest
+# Vercel Production Deployment Guide — Desper
 
-This guide covers everything required to deploy Zest reliably on Vercel while preserving the existing Singapore Supabase project (`https://mqesptvpthqmhrrpnjfi.supabase.co`), database migrations (`001`–`077`), and authentication/RLS behavior.
+This guide covers everything required to deploy Desper reliably on Vercel while preserving the existing Singapore Supabase project (`https://mqesptvpthqmhrrpnjfi.supabase.co`), database migrations (`001`–`077`), and authentication/RLS behavior.
 
 ---
 
@@ -90,7 +90,7 @@ After Vercel assigns your live domain (for example `https://your-app.vercel.app`
 
 ## 5. Commercial Hosting Note
 
-Vercel's free **Hobby** plan is restricted to personal, non-commercial use under Vercel's terms of service. Upgrade to **Vercel Pro** (or move to commercial infrastructure) before onboarding paying Zest customers.
+Vercel's free **Hobby** plan is restricted to personal, non-commercial use under Vercel's terms of service. Upgrade to **Vercel Pro** (or move to commercial infrastructure) before onboarding paying Desper customers.
 
 ---
 

@@ -1,4 +1,4 @@
-# Testing & Verification Report — Zest
+# Testing & Verification Report — Desper
 
 ## 1. Automated Command Results (Observed After Final Code Edits)
 
@@ -16,7 +16,7 @@
 - `src/i18n/messages.test.ts` & `src/i18n/icu-safety.test.ts` — confirms 100% key and ICU placeholder parity across `en.json`, `es.json`, `ko.json`, `pt.json`.
 - `src/lib/health/report.test.ts` & `src/app/api/health/route.test.ts` — verifies minimal `GET` schema probe behavior.
 - `src/lib/commercial/plans.test.ts` — verifies INR tiers, annual calculations, plan estimator `recommendPlan()`, and solutions/integrations catalogs.
-- `src/lib/landing/helpers.test.ts` & `src/lib/motion.test.ts` — verifies landing CTA resolution, tab cycling, `resolveSiteUrl()`, `BRAND.name === "Zest"`, and `DEFAULT_THEME === "zest"`.
+- `src/lib/landing/helpers.test.ts` & `src/lib/motion.test.ts` — verifies landing CTA resolution, tab cycling, `resolveSiteUrl()`, `BRAND.name === "Desper"`, and `DEFAULT_THEME === "zest"`.
 
 ## 2. Live Browser / Chrome E2E Status
 

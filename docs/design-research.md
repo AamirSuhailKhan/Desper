@@ -1,4 +1,4 @@
-# Design Research & Reference Assessment — Zest
+# Design Research & Reference Assessment — Desper
 
 ## 1. Inspection Scope & Environment Honesty Notice
 
@@ -82,11 +82,11 @@ Per **Part B Sections 5, 6, 7, 8** and **Rule 18**, live browser inspections mus
 
 ---
 
-## 4. Architectural Principles Applied to Zest (Engineering & Usability Grounded)
+## 4. Architectural Principles Applied to Desper (Engineering & Usability Grounded)
 
-Without waiting on external screenshots, our product direction avoids known failure modes observed directly in Zest's existing baseline:
+Without waiting on external screenshots, our product direction avoids known failure modes observed directly in Desper's existing baseline:
 
-1. **Escape generic WhatsApp-teal clichés**: Do not build Zest around `#128C7E` everywhere. Reserve calm jade emerald strictly for *WhatsApp channel connection / read-receipt / online* status semantics; anchor Zest's own brand identity in **Warm Alabaster Paper, Deep Obsidian Ink, and Citrus Tangerine Zest**.
+1. **Escape generic WhatsApp-teal clichés**: Do not build Desper around `#128C7E` everywhere. Reserve calm jade emerald strictly for *WhatsApp channel connection / read-receipt / online* status semantics; anchor Desper's own brand identity in **Warm Alabaster Paper, Deep Obsidian Ink, and Citrus Tangerine Zest**.
 2. **Non-technical business clarity first**: Never lead the hero or industry stories with `RAG`, `HMAC`, `RBAC`, or `RLS`. Speak in outcomes for Indian SMBs (real estate enquiries, coaching counselling, agency clients, e-commerce orders, local service bookings).
 3. **Lightweight high-fps craft for Indian mobile networks**: Zero multi-megabyte WebGL scenes on `/` or CRM screens; pure crisp SVG vector stories, CSS-variable color systems, `next/font/google` self-hosted variable typography, and GPU-composited Motion (`transform` + `opacity`) respecting `prefers-reduced-motion`.
 4. **Honest product claims**: No invented customer counts, testimonials, ratings, or SOC 2 badges. Pair transparent INR pricing (`₹499 / ₹999 / ₹1,999 / ₹3,999`) with an interactive **Sandbox Demo** (`/demo`) running isolated synthetic data.

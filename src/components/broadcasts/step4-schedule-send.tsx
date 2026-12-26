@@ -171,7 +171,7 @@ export function Step4ScheduleSend({
           </span>
         </div>
         <p className="text-[11px] text-text-secondary">
-          Post-Oct 1, 2026: Utility templates are billed by Meta even inside a 24h window. *Illustrative comparison vs a +25% markup BSP; Zest charges 0% markup.
+          Post-Oct 1, 2026: Utility templates are billed by Meta even inside a 24h window. *Illustrative comparison vs a +25% markup BSP; Desper charges 0% markup.
         </p>
       </div>
 

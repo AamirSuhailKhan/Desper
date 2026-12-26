@@ -1,4 +1,4 @@
-# Security Audit Report — Zest
+# Security Audit Report — Desper
 
 ## 1. Findings & Verified Protections
 
@@ -29,4 +29,4 @@
    - Fixed a false-positive defect where `{ head: true }` returned HTTP `204` (`error: null`) even when `public.accounts` did not exist (`PGRST205`). Switched to a minimal 1-column `GET` so `/api/health` fails closed (`503 degraded`) whenever migrations are absent.
 
 7. **Upstream License & Attribution**:
-   - Original MIT License (`LICENSE`, `Copyright (c) 2026 Arnas Donauskas` alongside `Copyright (c) 2026 Zest ([LEGAL_ENTITY_NAME])`) and backward-compatible API/webhook contracts (`wacrm_live_` keys, `X-Wacrm-Signature`, `mcp-server` `WACRM_*` env vars) are preserved intact.
+   - Original MIT License (`LICENSE`, `Copyright (c) 2026 Arnas Donauskas` alongside `Copyright (c) 2026 Desper`) and backward-compatible API/webhook contracts (`wacrm_live_` keys, `X-Wacrm-Signature`, `mcp-server` `WACRM_*` env vars) are preserved intact.

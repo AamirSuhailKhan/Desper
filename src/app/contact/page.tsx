@@ -7,7 +7,7 @@ import { MarketingShell } from "@/components/marketing/marketing-shell";
 export const metadata: Metadata = {
   title: "Contact & Walkthroughs",
   description:
-    "Explore the Zest interactive tour, read plain-English setup guides, or start your workspace.",
+    "Explore the Desper interactive tour, read plain-English setup guides, or start your workspace.",
   alternates: { canonical: "/contact" },
   robots: { index: true, follow: true },
 };
@@ -17,7 +17,7 @@ export default function ContactPage() {
     <MarketingShell>
       <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
         <h1 className="font-display text-4xl font-bold tracking-[-0.04em] text-[#17181A]">
-          Try Zest yourself—no sales call required.
+          Try Desper yourself—no sales call required.
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#62666D]">
           Explore the interactive tour or read our simple step-by-step setup guides anytime.

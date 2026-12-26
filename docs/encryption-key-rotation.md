@@ -1,6 +1,6 @@
 # Rotating the encryption key
 
-Zest stores WhatsApp access and verify tokens, AI provider keys and
+Desper stores WhatsApp access and verify tokens, AI provider keys and
 outbound webhook signing secrets encrypted with AES-256-GCM. Nothing
 changes for existing deployments: a single `ENCRYPTION_KEY` keeps
 working exactly as before. This page is for when you want to replace

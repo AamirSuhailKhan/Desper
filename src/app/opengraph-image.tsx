@@ -27,18 +27,18 @@ export default function OpenGraphImage() {
               style={{
                 width: 52,
                 height: 52,
-                borderRadius: 12,
-                background: "#FFD426",
-                border: "2px solid #F2C313",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
-                <rect x="3.5" y="4.5" width="9" height="6.5" rx="1.75" stroke="#17181A" strokeWidth="1.9" />
-                <rect x="11.5" y="13" width="9" height="6.5" rx="1.75" stroke="#17181A" strokeWidth="1.9" />
-                <path d="M12.5 7.75H16.5L7.5 16.25H11.5" stroke="#17181A" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+              <svg width="52" height="52" viewBox="0 0 64 64" fill="none">
+                <polygon points="33,1 61,16 51.5,32 42,16" fill="#17181A" />
+                <polygon points="2,16 18,16 27,32 11,32" fill="#17181A" />
+                <polygon points="18.23,48 41.94,48 33,63 10,63" fill="#17181A" />
+                <polygon points="10,1 33,1 42,16 2,16" fill="#FFD426" />
+                <polygon points="11,32 27,32 10,63 2,48" fill="#FFD426" />
+                <polygon points="51.5,32 61,16 61,48 33,63" fill="#FFD426" />
               </svg>
             </div>
             <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: "-0.04em" }}>
@@ -105,7 +105,7 @@ export default function OpenGraphImage() {
               fontWeight: 700,
             }}
           >
-            Plans from ₹499/mo · No Zest markup
+            Plans from ₹499/mo · No Desper markup
           </span>
         </div>
       </div>

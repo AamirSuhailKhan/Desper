@@ -143,7 +143,7 @@ export default function ZestSwitchPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `zest-switch-failed-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `desper-switch-failed-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -151,7 +151,7 @@ export default function ZestSwitchPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-8">
       <div className="space-y-2 border-b border-border pb-5">
-        <Badge variant="default">Zest Switch Migration Hub</Badge>
+        <Badge variant="default">Desper Switch Migration Hub</Badge>
         <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
           Switch from WATI, Interakt, AiSensy, or WhatsApp App
         </h1>

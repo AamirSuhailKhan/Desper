@@ -126,7 +126,7 @@ export function LandingWorkspace() {
               Interactive tour
             </span>
             <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.04em] sm:text-5xl">
-              See what your day looks like with Zest.
+              See what your day looks like with Desper.
             </h2>
           </div>
 

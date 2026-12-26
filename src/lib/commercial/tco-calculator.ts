@@ -64,7 +64,7 @@ export function calculateTco(input: TcoInput): TcoCalculationResult {
 
   const zest: VendorTcoResult = {
     slug: "zest",
-    name: `Zest ${recommendedPlan.name}`,
+    name: `Desper ${recommendedPlan.name}`,
     platformFeeInr: roundInr(zestPlatform),
     messagingCostInr: roundInr(zestMessaging),
     flatFeeInr: 0,

@@ -1,7 +1,7 @@
 // ============================================================
 // Configuration — read once at startup from the environment.
 //
-// The server needs the URL of a Zest instance and an API key.
+// The server needs the URL of a Desper instance and an API key.
 // Prefers `ZEST_*` env vars and falls back to legacy `WACRM_*` aliases.
 // Two opt-in flags decide whether write / broadcast tools are
 // registered at all: by default the server is READ-ONLY, so an

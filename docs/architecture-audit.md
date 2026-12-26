@@ -1,4 +1,4 @@
-# Architecture & Multi-Tenancy Audit — Zest
+# Architecture & Multi-Tenancy Audit — Desper
 
 ## 1. Current Repository Tenancy Model
 

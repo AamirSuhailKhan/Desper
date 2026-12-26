@@ -1,6 +1,6 @@
-# Zest Brand Guidelines (Midnight Emerald Identity)
+# Desper Brand Guidelines (Midnight Emerald Identity)
 
-> *Note: "Zest" branding and visual identity are established provisionally pending formal trademark and domain clearance.*
+> *Note: "Desper" branding and visual identity are established provisionally pending formal trademark and domain clearance.*
 
 ## 1. Logo System (`src/components/brand/zest-logo.tsx`)
 Original geometric **Conversation Momentum** emblem pairing forward diagonal ribbons with terminal connection nodes — avoiding Cyera's circular emblem, WhatsApp chat bubbles, and generic sparkles.
@@ -11,6 +11,6 @@ Original geometric **Conversation Momentum** emblem pairing forward diagonal rib
 - Social Sharing Graphic: [opengraph-image.tsx](file:///c:/Users/aamir/OneDrive/Desktop/BriefDock/wacrm-main/src/app/opengraph-image.tsx)
 
 ## 2. Attribution & Compatibility
-- Customer-facing branding reads from `src/lib/brand.ts` (`BRAND.name = "Zest"`).
+- Customer-facing branding reads from `src/lib/brand.ts` (`BRAND.name = "Desper"`).
 - Backward-compatible API key prefixes (`wacrm_live_`) and webhook HMAC headers (`X-Wacrm-Signature`) are preserved.
 - Original upstream MIT License (`LICENSE`, `Copyright (c) 2026 Arnas Donauskas`) remains intact.

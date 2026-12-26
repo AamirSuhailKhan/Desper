@@ -45,7 +45,7 @@ export function LandingAutomationSection() {
           Automatic tasks
         </span>
         <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.04em] text-[#17181A] sm:text-5xl">
-          Let Zest take care of the repetitive work.
+          Let Desper take care of the repetitive work.
         </h2>
         <p className="mt-4 text-base leading-relaxed text-[#62666D]">
           Set up simple “when this happens → do this next” steps in plain English. Important

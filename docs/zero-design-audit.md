@@ -1,4 +1,4 @@
-# Zero.inc Live Visual Audit & Zest Adaptation Plan
+# Zero.inc Live Visual Audit & Desper Adaptation Plan
 
 Captured via headless Chromium (`1440×900` desktop and `390×844` mobile) on **December 16, 2026**, paired with the Verve Brand Strategy & Identity case study (`verveagency.com/work/zero-brand-strategy-identity`).
 
@@ -17,7 +17,7 @@ Captured via headless Chromium (`1440×900` desktop and `390×844` mobile) on **
 
 ---
 
-## 2. Baseline Zest Audit (`http://localhost:3001` Before This Upgrade)
+## 2. Baseline Desper Audit (`http://localhost:3001` Before This Upgrade)
 
 Visual & DOM inspection of `before_zest_home_top.png`, `before_zest_home_mid1.png`, and `before_zest_login_top.png` caught concrete flaws to fix immediately:
 
@@ -39,7 +39,7 @@ Visual & DOM inspection of `before_zest_home_top.png`, `before_zest_home_mid1.pn
 
 ---
 
-## 3. Zest Adaptation Plan (Yellow × Light Grey × Light Blue)
+## 3. Desper Adaptation Plan (Yellow × Light Grey × Light Blue)
 
 - **Palette Standardization (App + Website Unified):**
   - Primary Canvas: `#F5F6F8` (Light Grey) · Elevated UI: `#FFFFFF` · Recessed Grey: `#EBEEF2` · Hairlines: `#E2E6ED`
@@ -49,5 +49,5 @@ Visual & DOM inspection of `before_zest_home_top.png`, `before_zest_home_mid1.pn
 - **Typography:**
   - Unified `Plus Jakarta Sans` (`--font-sans` marketing headlines up to `clamp(2.75rem, 6.4vw, 6.5rem)` = `104px` on xl desktop) + `Hanken Grotesk` (`14px` CRM application readability) + selective `JetBrains Mono` (`11–13px` indices & live telemetry states); remove `Instrument_Serif`.
 - **Graphic & Content Rules:**
-  - Original **Zest Conversation Knot** geometric emblem, flanking **Yellow halftone wave trails**, **central 3D communication orb / layered WhatsApp workspace frame**, **pixelated conversation disintegrations**, and **halftone footer art**.
+  - Original **Desper Conversation Knot** geometric emblem, flanking **Yellow halftone wave trails**, **central 3D communication orb / layered WhatsApp workspace frame**, **pixelated conversation disintegrations**, and **halftone footer art**.
   - Plain, clear value copy written for Indian business owners (`From first hello to closed deal.`), keeping developer architecture (`REST API`, `MCP`, crypto specs) strictly in `/help` and `/docs` rather than leading marketing headlines.

@@ -1,4 +1,4 @@
-# Zest — Zero-Markup WhatsApp Sales CRM & Oct-2026 Cost Guard
+# Desper — Zero-Markup WhatsApp Sales CRM & Oct-2026 Cost Guard
 
 Multi-tenant WhatsApp Business Cloud API CRM built for sales teams and digital agencies — direct Meta billing (**0% message markup**), live post-October-2026 cost protection, vertical sales playbooks, and full workspace data ownership.
 
@@ -21,7 +21,7 @@ Multi-tenant WhatsApp Business Cloud API CRM built for sales teams and digital a
 - **Broadcasts & No-Code Automations:** Meta-approved template broadcasts with per-recipient variable substitution, chunked resume safety, and delivery/read tracking, plus visual Flows and event-driven automations (inbound, keyword, contact, and schedule triggers; branches, waits, tags, webhooks).
 - **BYO-Key AI Assistant & RAG Knowledge Base:** Bring your own OpenAI or Anthropic key (encrypted at rest, zero per-seat AI markup) for 1-click reply drafts, capped auto-replies with human handoff, and hybrid knowledge retrieval (Postgres full-text + `pgvector`).
 - **Multi-WABA & Agency Suite:** Multi-number `phone_number_id` routing, workspace WABA switcher, public Oct-2026 TCO Savings Calculator (`/calculator`), dated competitor comparisons (`/compare/[slug]`), and 20% recurring agency referral tracking.
-- **Zest Switch Migration Hub:** Platform CSV presets (WATI, Interakt, AiSensy, WhatsApp Business App), E.164 normalization, deduplication modes, DPDP opt-in consent attestation, failed-row export, and Meta template parity reconciliation.
+- **Desper Switch Migration Hub:** Platform CSV presets (WATI, Interakt, AiSensy, WhatsApp Business App), E.164 normalization, deduplication modes, DPDP opt-in consent attestation, failed-row export, and Meta template parity reconciliation.
 - **Commercial Billing & Zero Lock-In:** Razorpay INR subscriptions (`Starter ₹499`, `Growth ₹999`, `Business ₹1,999`, `Agency ₹3,999` + optional `₹2,499` Guided Setup add-on; 0% Meta markup), server-side quota enforcement, 1-click cancellation, and unrestricted CSV/JSON workspace export.
 - **Monthly ROI Receipts & Health Monitoring:** Automated monthly won-deals and savings summaries via Resend plus WhatsApp quality rating (`GREEN`/`YELLOW`/`RED`) drop alerts.
 - **Public REST API & MCP Server:** Scoped, revocable API keys for `/api/v1` (see [docs/public-api.md](./docs/public-api.md)) and a Model Context Protocol server in [`mcp-server/`](./mcp-server) for Claude, Cursor, and AI workflows (see [docs/mcp.md](./docs/mcp.md)).
@@ -66,7 +66,7 @@ node --env-file-if-exists=.env.local scripts/check-schema.mjs --include-commerci
 
 ## Production Deployment & Operations
 
-Zest runs on any Node.js `24.x` host and is configured for **Vercel Pro** + **Supabase Pro** (recommended for sub-daily crons, daily DB backups, and zero idle auto-pause). See [docs/vercel-deployment.md](./docs/vercel-deployment.md).
+Desper runs on any Node.js `24.x` host and is configured for **Vercel Pro** + **Supabase Pro** (recommended for sub-daily crons, daily DB backups, and zero idle auto-pause). See [docs/vercel-deployment.md](./docs/vercel-deployment.md).
 
 - **Scheduled Workers (`vercel.json`):** `/api/workers/check-sla` (daily at 03:00 UTC; use `*/15 * * * *` on Vercel Pro) and `/api/workers/send-roi-receipts` (monthly, 1st to 3rd at 03:00 UTC), exporting both `GET` and `POST` authenticated via `Authorization: Bearer <CRON_SECRET>`.
 - **Runtime Flags:**
@@ -90,4 +90,4 @@ Zest runs on any Node.js `24.x` host and is configured for **Vercel Pro** + **Su
 
 ## License & Attribution
 
-Licensed under the [MIT License](./LICENSE). See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for upstream open-source attribution and Zest commercial additions.
+Licensed under the [MIT License](./LICENSE). See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for upstream open-source attribution and Desper commercial additions.

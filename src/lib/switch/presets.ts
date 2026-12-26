@@ -68,7 +68,7 @@ export const SWITCH_PRESETS: readonly SwitchPreset[] = [
       tags: ["Tags", "Attributes", "tags"],
     },
     preflightChecklist: [
-      "Confirm WABA ownership inside your Business Manager before connecting Zest.",
+      "Confirm WABA ownership inside your Business Manager before connecting Desper.",
       "Reconcile active templates after connecting to catch any Utility promo-word warnings.",
       "Disclosure: Historical campaign chat logs stay in AiSensy; export them as CSV before canceling.",
     ],

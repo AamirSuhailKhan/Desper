@@ -13,7 +13,7 @@ function makeStorage(initial: Record<string, string> = {}) {
 }
 
 describe("readWithLegacyMigration", () => {
-  it("prefers the primary Zest key when already set", () => {
+  it("prefers the primary Desper key when already set", () => {
     const storage = makeStorage({
       "zest.sidebar.collapsed": "false",
       "wacrm.sidebar.collapsed": "true",
@@ -24,7 +24,7 @@ describe("readWithLegacyMigration", () => {
     expect(storage.map.get("zest.sidebar.collapsed")).toBe("false");
   });
 
-  it("reads the legacy key once and migrates the value to the Zest key", () => {
+  it("reads the legacy key once and migrates the value to the Desper key", () => {
     const storage = makeStorage({
       wacrm_dashboard_setup_dismissed: "1",
     });

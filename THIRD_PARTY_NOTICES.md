@@ -13,15 +13,15 @@ To avoid breaking existing customer API keys, webhook consumers, or database too
 - Standalone MCP package name & fallback env vars: `wacrm-mcp` and `WACRM_*` (alongside `ZEST_*`)
 - Local Supabase CLI project identifier: `project_id = "wacrm"` in `supabase/config.toml`
 
-## Zest Commercial & Proprietary-Domain Extensions
+## Desper Commercial & Proprietary-Domain Extensions
 
-The following subsystems were added for **Zest ([LEGAL_ENTITY_NAME])** (`Copyright (c) 2026 Zest ([LEGAL_ENTITY_NAME])`):
+The following subsystems were added for **Desper** (`Copyright (c) 2026 Desper`):
 - INR commercial plan catalog, server-side entitlement guards, Razorpay recurring subscriptions, ₹2,499 concierge setup add-on, 1-click cancel, and zero-lock-in data export (`src/lib/commercial/`, `src/app/api/billing/`, `src/app/api/account/export/`)
 - Durable async webhook event queue, backoff/dead-letter recovery, and `GET`/`POST` Vercel Cron workers (`src/lib/whatsapp/webhook-queue.ts`, `src/app/api/workers/`)
 - Post-October 1, 2026 Cost Guard, 72h CTWA free window ledger, Reply Condenser, pre-submit Utility Template Category Guard, and Meta delivery error translator
 - Public Oct-2026 TCO savings calculator (`/calculator`), dated competitor comparison pages (`/compare/[slug]`), and 20% recurring agency referral ledger
-- 1-click vertical playbooks, Instant Sandbox seed/wipe, SLA alert rules, multi-WABA selector/switcher, Zest Switch DPDP migration hub (`/settings/switch`), monthly Resend ROI receipts, and quality-rating monitor
+- 1-click vertical playbooks, Instant Sandbox seed/wipe, SLA alert rules, multi-WABA selector/switcher, Desper Switch DPDP migration hub (`/settings/switch`), monthly Resend ROI receipts, and quality-rating monitor
 
 ## Key Runtime Dependencies
 
-Zest relies on open-source packages including Next.js, React, Tailwind CSS, Supabase JS/SSR, Zod, Vitest, Lucide, Motion, Recharts, Base UI, Dagre, React Flow, and others as declared in `package.json` and `mcp-server/package.json`. Each package remains subject to its respective license.
+Desper relies on open-source packages including Next.js, React, Tailwind CSS, Supabase JS/SSR, Zod, Vitest, Lucide, Motion, Recharts, Base UI, Dagre, React Flow, and others as declared in `package.json` and `mcp-server/package.json`. Each package remains subject to its respective license.

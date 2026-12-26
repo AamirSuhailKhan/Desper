@@ -134,7 +134,7 @@ export default async function SolutionDetailPage({
           </div>
 
           <div className="rounded-2xl border border-[#DADCE0] bg-white p-6 sm:p-8">
-            <h2 className="font-display text-xl font-bold text-[#17181A]">How Zest helps</h2>
+            <h2 className="font-display text-xl font-bold text-[#17181A]">How Desper helps</h2>
             <ul className="mt-4 space-y-4 text-sm">
               {solution.workflowSteps.map((s) => (
                 <li key={s.step} className="flex items-start gap-2.5">

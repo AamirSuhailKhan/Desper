@@ -1,6 +1,6 @@
 # Security Policy
 
-Thank you for helping keep **Zest** and its customers safe.
+Thank you for helping keep **Desper** and its customers safe.
 
 ## Reporting a Vulnerability
 
@@ -8,7 +8,7 @@ Thank you for helping keep **Zest** and its customers safe.
 
 Please report security issues privately via email:
 
-- **Email:** `[SECURITY_EMAIL]` (subject: `[Zest Security Report]`)
+- **Email:** `[SECURITY_EMAIL]` (subject: `[Desper Security Report]`)
 
 Please include:
 - A clear description of the vulnerability and potential impact.
@@ -33,4 +33,4 @@ Out of scope:
 
 ## Safe Harbor
 
-Good-faith security research that avoids customer data destruction, privacy violations, and service disruption will not face legal action from Zest.
+Good-faith security research that avoids customer data destruction, privacy violations, and service disruption will not face legal action from Desper.

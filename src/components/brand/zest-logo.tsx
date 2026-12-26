@@ -23,9 +23,8 @@ const WORDMARK_SIZE = {
 } as const;
 
 /**
- * Zest Conversation Relay emblem:
- * Two linked message planes connected by a directional Z-relay path
- * in Primary Yellow (#FFD426) and Charcoal (#17181A).
+ * Desper folded-ribbon D emblem:
+ * Geometric hexagonal ribbon mark in Primary Yellow (#FFD426) and Charcoal (#17181A).
  */
 export function ZestMark({
   className,
@@ -34,55 +33,34 @@ export function ZestMark({
   className?: string;
   tone?: "default" | "mono" | "inverse";
 }) {
-  const containerStyle =
-    tone === "mono"
-      ? "bg-[#17181A] text-[#FFD426] border border-[#17181A]"
-      : "bg-[#FFD426] text-[#17181A] border border-[#F2C313] shadow-[0_1px_2px_rgba(23,24,26,0.08)]";
+  const frontFill = tone === "mono" ? "fill-[#17181A] dark:fill-[#F4F5F6]" : "fill-[#FFD426]";
+  const foldFill =
+    tone === "inverse"
+      ? "fill-[#3F444E]"
+      : tone === "mono"
+        ? "fill-[#62666D] dark:fill-[#9CA3AF]"
+        : "fill-[#17181A] dark:fill-[#3F444E]";
 
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-[8px]",
-        containerStyle,
-        className,
-      )}
+      className={cn("inline-flex shrink-0 items-center justify-center", className)}
     >
       <svg
-        viewBox="0 0 24 24"
+        viewBox="0 0 64 64"
         fill="none"
-        className="size-[66%]"
+        shapeRendering="geometricPrecision"
+        className="size-full"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <rect
-          x="3.5"
-          y="4.5"
-          width="9"
-          height="6.5"
-          rx="1.75"
-          fill="currentColor"
-          fillOpacity={tone === "mono" ? 0.2 : 0.12}
-          stroke="currentColor"
-          strokeWidth="1.75"
-        />
-        <rect
-          x="11.5"
-          y="13"
-          width="9"
-          height="6.5"
-          rx="1.75"
-          fill="currentColor"
-          fillOpacity={tone === "mono" ? 0.2 : 0.12}
-          stroke="currentColor"
-          strokeWidth="1.75"
-        />
-        <path
-          d="M12.5 7.75H16.5L7.5 16.25H11.5"
-          stroke="currentColor"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        {/* Back/fold facets */}
+        <polygon points="33,1 61,16 51.5,32 42,16" className={foldFill} />
+        <polygon points="2,16 18,16 27,32 11,32" className={foldFill} />
+        <polygon points="18.23,48 41.94,48 33,63 10,63" className={foldFill} />
+        {/* Front facets */}
+        <polygon points="10,1 33,1 42,16 2,16" className={frontFill} />
+        <polygon points="11,32 27,32 10,63 2,48" className={frontFill} />
+        <polygon points="51.5,32 61,16 61,48 33,63" className={frontFill} />
       </svg>
     </span>
   );

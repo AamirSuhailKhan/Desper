@@ -86,7 +86,7 @@ const RESOURCE_ITEMS = [
   },
   {
     href: "/about",
-    title: "About Zest",
+    title: "About Desper",
     desc: "Why we built a simpler WhatsApp workspace for growing teams.",
     icon: Sparkles,
   },
@@ -155,7 +155,7 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
         <div className="flex items-center gap-8">
           <Link
             href="/"
-            aria-label="Go to Zest homepage"
+            aria-label="Go to Desper homepage"
             onClick={() => setOpenMenu(null)}
             className="inline-flex min-h-[44px] items-center rounded-md focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none md:min-h-0"
           >

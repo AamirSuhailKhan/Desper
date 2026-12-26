@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 export const metadata: Metadata = {
   title: "Oct-2026 WhatsApp API Cost & Savings Calculator",
   description:
-    "Compare Zest (0% Meta markup) against WATI, AiSensy, Interakt, RichAutomate, and Alsoule under Meta's October 1, 2026 India billing rules.",
+    "Compare Desper (0% Meta markup) against WATI, AiSensy, Interakt, RichAutomate, and Alsoule under Meta's October 1, 2026 India billing rules.",
   alternates: { canonical: "/calculator" },
   robots: { index: true, follow: true },
 };
@@ -23,7 +23,7 @@ export default function CalculatorPage() {
           </h1>
           <p className="text-base leading-relaxed text-[#62666D]">
             Estimate your monthly and annual cost including 1,000 free monthly service replies per
-            number, 18% GST, and zero markup from Zest.
+            number, 18% GST, and zero markup from Desper.
           </p>
         </div>
 

@@ -13,37 +13,17 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#FFD426",
+          background: "#17181A",
           borderRadius: 8,
-          border: "1px solid #F2C313",
         }}
       >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-          <rect
-            x="3.5"
-            y="4.5"
-            width="9"
-            height="6.5"
-            rx="1.75"
-            stroke="#17181A"
-            strokeWidth="1.9"
-          />
-          <rect
-            x="11.5"
-            y="13"
-            width="9"
-            height="6.5"
-            rx="1.75"
-            stroke="#17181A"
-            strokeWidth="1.9"
-          />
-          <path
-            d="M12.5 7.75H16.5L7.5 16.25H11.5"
-            stroke="#17181A"
-            strokeWidth="2.1"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+        <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+          <polygon points="33,1 61,16 51.5,32 42,16" fill="#FFFFFF" />
+          <polygon points="2,16 18,16 27,32 11,32" fill="#FFFFFF" />
+          <polygon points="18.23,48 41.94,48 33,63 10,63" fill="#FFFFFF" />
+          <polygon points="10,1 33,1 42,16 2,16" fill="#FFD426" />
+          <polygon points="11,32 27,32 10,63 2,48" fill="#FFD426" />
+          <polygon points="51.5,32 61,16 61,48 33,63" fill="#FFD426" />
         </svg>
       </div>
     ),

@@ -10,7 +10,7 @@ vi.mock("@/lib/auth/account", async () => {
       userId: "admin-1",
       accountId: "acct-1",
       role: "admin",
-      account: { id: "acct-1", name: "Zest" },
+      account: { id: "acct-1", name: "Desper" },
       supabase: {
         from: () => ({
           insert: () => ({

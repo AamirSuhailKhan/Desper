@@ -1,4 +1,4 @@
-# Zest independent landing redesign
+# Desper independent landing redesign
 
 Scope: homepage only. Replaces the prior Zero-inspired long homepage with an original asymmetric layout, guided simulated conversation journey, compact feature mosaic, industry selector, FAQ, CTA and navigation/footer. The existing dedicated `/demo`, pricing, help, solutions and application routes remain unchanged. No backend, authentication, database, lockfile, or environment changes. No new packages.
 

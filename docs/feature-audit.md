@@ -1,4 +1,4 @@
-# Feature Status Table — Zest (Cyera-Inspired Transformation)
+# Feature Status Table — Desper (Cyera-Inspired Transformation)
 
 | Feature | Status | Frontend | Backend | Database | Verification | External / Remaining Action |
 |---|---|---|---|---|---|---|

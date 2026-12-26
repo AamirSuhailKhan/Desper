@@ -72,7 +72,7 @@ export function LandingComparePreview() {
             Last verified: {RESEARCH_VERIFIED_DATE}
           </span>
           <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.04em] text-[#17181A] sm:text-5xl">
-            How Zest compares.
+            How Desper compares.
           </h2>
           <p className="mt-3 text-base text-[#62666D]">
             Transparent, source-linked snapshots from official pricing pages. No invented numbers.
@@ -99,11 +99,11 @@ export function LandingComparePreview() {
           </thead>
           <tbody className="divide-y divide-[#E4E7EB]">
             <tr className="bg-[#FFF5CC]/65">
-              <th className="px-5 py-4 font-bold text-[#17181A]">Zest</th>
+              <th className="px-5 py-4 font-bold text-[#17181A]">Desper</th>
               <td className="px-5 py-4 font-semibold text-[#17181A]">
                 ₹499/mo (Starter) · ₹999/mo (Growth)
               </td>
-              <td className="px-5 py-4 text-[#17181A]">Direct Meta rates (0% Zest markup)</td>
+              <td className="px-5 py-4 text-[#17181A]">Direct Meta rates (0% Desper markup)</td>
               <td className="px-5 py-4 text-right">
                 <Link href="/pricing" className="text-xs font-semibold text-[#17181A] underline">
                   View plans
@@ -243,11 +243,11 @@ export function LandingPricingOverview() {
 
 const FAQS = [
   {
-    q: "What is Zest?",
-    a: "Zest is a shared workspace that helps teams manage WhatsApp customer conversations, keep customer details organized, track sales, and remember follow-ups.",
+    q: "What is Desper?",
+    a: "Desper is a shared workspace that helps teams manage WhatsApp customer conversations, keep customer details organized, track sales, and remember follow-ups.",
   },
   {
-    q: "Who can use Zest?",
+    q: "Who can use Desper?",
     a: "Any business that receives enquiries or serves customers on WhatsApp—such as real estate teams, coaching institutes, marketing agencies, online stores, clinics, and service firms.",
   },
   {
@@ -259,15 +259,15 @@ const FAQS = [
     a: "Yes, provided the number is connected to the official WhatsApp Business platform. If it is currently active on the mobile app, Meta requires disconnecting it from the app first before moving it over.",
   },
   {
-    q: "How much does Zest cost?",
+    q: "How much does Desper cost?",
     a: "Workspace plans start at ₹499/month (Starter, 2 members), ₹999/month (Growth, 5 members), ₹1,999/month (Business, 15 members), and ₹3,999/month (Agency, 25 members), plus 18% GST.",
   },
   {
     q: "Are WhatsApp messaging charges included?",
-    a: "No. Meta bills messaging directly to your own WhatsApp Business account at official rates (1,000 free service replies per number each month; utility templates inside 24h windows and extra replies are charged by Meta). Zest adds 0% markup.",
+    a: "No. Meta bills messaging directly to your own WhatsApp Business account at official rates (1,000 free service replies per number each month; utility templates inside 24h windows and extra replies are charged by Meta). Desper adds 0% markup.",
   },
   {
-    q: "Can Zest help me remember follow-ups?",
+    q: "Can Desper help me remember follow-ups?",
     a: "Yes. You can set reminders, turn on automatic follow-up tasks, and get alerted when an enquiry sits waiting without a reply.",
   },
   {
@@ -276,7 +276,7 @@ const FAQS = [
   },
   {
     q: "Is AI assistance optional?",
-    a: "Yes. Zest works completely without AI. If you turn it on (Growth, Business, Agency), you connect your own AI account and review suggested replies before sending.",
+    a: "Yes. Desper works completely without AI. If you turn it on (Growth, Business, Agency), you connect your own AI account and review suggested replies before sending.",
   },
   {
     q: "Can I cancel my subscription?",

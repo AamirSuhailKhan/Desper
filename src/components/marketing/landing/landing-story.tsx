@@ -19,7 +19,7 @@ const STEPS = [
   {
     step: "2",
     title: "The right team member receives it.",
-    detail: "Zest puts the chat in your shared inbox and assigns it to Ananya, who handles weekend visits.",
+    detail: "Desper puts the chat in your shared inbox and assigns it to Ananya, who handles weekend visits.",
     status: "Assigned",
     owner: "Ananya Sharma",
     bubble: "Team note: Assigned to Ananya for East Bengaluru.",

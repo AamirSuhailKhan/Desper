@@ -70,7 +70,7 @@ export async function GET(request: Request) {
         headers: {
           ...baseHeaders,
           "Content-Type": "text/csv; charset=utf-8",
-          "Content-Disposition": `attachment; filename="zest-contacts-${dateStamp}.csv"`,
+          "Content-Disposition": `attachment; filename="desper-contacts-${dateStamp}.csv"`,
         },
       });
     }
@@ -85,7 +85,7 @@ export async function GET(request: Request) {
         headers: {
           ...baseHeaders,
           "Content-Type": "text/csv; charset=utf-8",
-          "Content-Disposition": `attachment; filename="zest-deals-${dateStamp}.csv"`,
+          "Content-Disposition": `attachment; filename="desper-deals-${dateStamp}.csv"`,
         },
       });
     }
@@ -96,7 +96,7 @@ export async function GET(request: Request) {
         headers: {
           ...baseHeaders,
           "Content-Type": "application/json; charset=utf-8",
-          "Content-Disposition": `attachment; filename="zest-templates-${dateStamp}.json"`,
+          "Content-Disposition": `attachment; filename="desper-templates-${dateStamp}.json"`,
         },
       });
     }
@@ -107,7 +107,7 @@ export async function GET(request: Request) {
         headers: {
           ...baseHeaders,
           "Content-Type": "application/json; charset=utf-8",
-          "Content-Disposition": `attachment; filename="zest-conversations-${dateStamp}.json"`,
+          "Content-Disposition": `attachment; filename="desper-conversations-${dateStamp}.json"`,
         },
       });
     }
@@ -137,7 +137,7 @@ export async function GET(request: Request) {
       headers: {
         ...baseHeaders,
         "Content-Type": "application/json; charset=utf-8",
-        "Content-Disposition": `attachment; filename="zest-workspace-export-${dateStamp}.json"`,
+        "Content-Disposition": `attachment; filename="desper-workspace-export-${dateStamp}.json"`,
       },
     });
   } catch (err) {

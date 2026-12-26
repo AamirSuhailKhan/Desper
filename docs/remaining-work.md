@@ -1,4 +1,4 @@
-# Remaining Work & Known Blockers — Zest
+# Remaining Work & Known Blockers — Desper
 
 ## 1. Immediate Environment Blockers (Owner Action Required)
 
@@ -6,7 +6,7 @@
    - **Verified Live:** All `37/37` base tables + `14/14` commercial tables (`001`–`077`), late-migration columns, and all 3 private storage buckets (`avatars`, `flow-media`, `chat-media`) are live and pass `node --env-file-if-exists=.env.local scripts/check-schema.mjs --include-commercial`.
 2. **Run Chrome Visual, Screenshot & Lighthouse Audit**
    - **Blocker:** Chrome DevTools MCP returned `ENOENT` on `DevToolsActivePort` (remote debugging disabled on host browser).
-   - **Fix:** Enable `chrome://inspect/#remote-debugging`, click Allow, inspect key Zest routes (`/`, `/pricing`, `/calculator`, `/compare/*`, `/login`, `/signup`, `/onboarding`, `/dashboard`, `/inbox`, `/contacts`, `/pipelines`, `/playbooks`, `/settings`) across `320px–1920px`.
+   - **Fix:** Enable `chrome://inspect/#remote-debugging`, click Allow, inspect key Desper routes (`/`, `/pricing`, `/calculator`, `/compare/*`, `/login`, `/signup`, `/onboarding`, `/dashboard`, `/inbox`, `/contacts`, `/pipelines`, `/playbooks`, `/settings`) across `320px–1920px`.
 3. **Configure Live WhatsApp & Commercial Credentials**
    - `META_APP_SECRET`, `RAZORPAY_*`, `CRON_SECRET`, and `RESEND_API_KEY` must be configured in Vercel Production env vars before live billing.
    - Standalone `mcp-server/` supports `ZEST_*` env vars with legacy `WACRM_*` fallbacks; `supabase/config.toml` keeps `project_id = "wacrm"` for CLI link continuity.

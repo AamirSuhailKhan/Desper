@@ -1,14 +1,14 @@
 /**
- * Single source of truth for Zest product branding & centralized palette tokens.
+ * Single source of truth for Desper product branding & centralized palette tokens.
  *
  * Provisional identity — trademark and domain clearance have not been
  * completed. Underlying MIT open-source notices (Arnas Donauskas) remain preserved.
  */
 export const BRAND = {
-  name: "Zest",
-  shortName: "Z",
+  name: "Desper",
+  shortName: "D",
   tagline: "More customers. Less busywork.",
-  titleTemplate: "%s — Zest",
+  titleTemplate: "%s — Desper",
   themeColorLight: "#F4F5F6",
   themeColorDark: "#17181A",
   yellow: "#FFD426",

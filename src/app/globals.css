@@ -74,7 +74,7 @@
 }
 
 /* ============================================================
- * ZEST DESIGN SYSTEM — Yellow, Silver, Light Grey & Charcoal
+ * DESPER DESIGN SYSTEM — Yellow, Silver, Light Grey & Charcoal
  *
  *   Primary Yellow  #FFD426  | Hover   #F2C313 | Soft #FFF5CC
  *   Silver          #E4E7EB  | Light Grey #F4F5F6 | White #FFFFFF
@@ -192,7 +192,7 @@ html[data-mode="dark"] {
   --shadow-2: 0 20px 44px -14px rgba(0, 0, 0, 0.65), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
 }
 
-/* ---- ACCENT: Default Zest (Yellow + Silver + Charcoal) ---- */
+/* ---- ACCENT: Default Desper (Yellow + Silver + Charcoal) ---- */
 
 :root,
 html[data-theme="zest"] {

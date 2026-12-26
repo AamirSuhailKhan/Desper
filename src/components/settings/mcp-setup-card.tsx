@@ -67,7 +67,7 @@ export function McpSetupCard({ planAllowed: initialAllowed }: { planAllowed?: bo
         </Badge>
       </div>
       <p className="text-xs text-text-secondary">
-        Connect external AI agents to Zest safely using scoped API keys. Package name{" "}
+        Connect external AI agents to Desper safely using scoped API keys. Package name{" "}
         <code>wacrm-mcp</code>, key prefix <code>wacrm_live_</code>, and legacy{" "}
         <code>WACRM_*</code> env vars remain supported.
       </p>

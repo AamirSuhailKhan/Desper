@@ -180,7 +180,7 @@ export const JOURNEY_STAGES: readonly JourneyStage[] = [
     label: "Follow-up ready",
     headline: "Follow-up reminder queued with customer permission",
     summary:
-      "Zest checks if the message can be sent and schedules a clear Saturday morning reminder for Ananya to send or review.",
+      "Desper checks if the message can be sent and schedules a clear Saturday morning reminder for Ananya to send or review.",
     engineEvent: "Checked reply window & permission",
     engineOutput: "Follow-up ready",
     badge: "Follow-up Ready",
@@ -391,13 +391,13 @@ export const VERIFIED_FAQS = [
     id: "meta-pricing",
     question: "How does WhatsApp message billing work, and are Meta charges included?",
     answer:
-      "Your Zest subscription covers your team workspace software. Effective July 1, 2025, Meta charges businesses directly per delivered template message (Marketing, Utility, or Authentication) based on the customer's country. Replies inside an active 24-hour customer service window and eligible Click-to-WhatsApp Ad entry windows follow Meta's rules. Zest adds zero markup on WhatsApp messaging fees.",
+      "Your Desper subscription covers your team workspace software. Effective July 1, 2025, Meta charges businesses directly per delivered template message (Marketing, Utility, or Authentication) based on the customer's country. Replies inside an active 24-hour customer service window and eligible Click-to-WhatsApp Ad entry windows follow Meta's rules. Desper adds zero markup on WhatsApp messaging fees.",
   },
   {
     id: "optin-window",
     question: "How do customer permission and the 24-hour reply window work?",
     answer:
-      "You should only message customers who have clearly given permission (opt-in) to hear from your business. Whenever a customer messages you, a 24-hour reply window opens where you can chat freely. Once 24 hours pass, Zest switches you to approved WhatsApp message templates so your account stays protected.",
+      "You should only message customers who have clearly given permission (opt-in) to hear from your business. Whenever a customer messages you, a 24-hour reply window opens where you can chat freely. Once 24 hours pass, Desper switches you to approved WhatsApp message templates so your account stays protected.",
   },
   {
     id: "existing-number",

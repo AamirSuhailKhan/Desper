@@ -21,7 +21,7 @@ export default function HelpPage() {
             Help &amp; setup
           </span>
           <h1 className="mt-4 font-display text-4xl font-bold tracking-[-0.04em] text-[#17181A]">
-            Get started smoothly with Zest.
+            Get started smoothly with Desper.
           </h1>
           <p className="mt-3 text-base leading-relaxed text-[#62666D]">
             Clear answers for connecting your business WhatsApp number, understanding reply windows,
@@ -74,7 +74,7 @@ export default function HelpPage() {
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#62666D]">
             When a customer messages you, a 24-hour window opens for normal replies. After 24 hours
-            with no new message from the customer, Zest prompts you to pick a pre-approved message
+            with no new message from the customer, Desper prompts you to pick a pre-approved message
             template so your business stays within WhatsApp rules.
           </p>
           <p className="mt-4 rounded-xl border border-[#DADCE0] bg-[#F4F5F6] p-4 text-xs leading-relaxed text-[#17181A]">
@@ -94,7 +94,7 @@ export default function HelpPage() {
             Always optional, always reviewed by your team
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#62666D]">
-            Zest works completely without AI. If you turn on AI reply suggestions on Growth,
+            Desper works completely without AI. If you turn on AI reply suggestions on Growth,
             Business, or Agency plans, you connect your own AI account and your team reviews drafts
             before sending.
           </p>

@@ -67,7 +67,7 @@ export function PricingClient() {
           Simple workspace plans. No hidden message markup.
         </h1>
         <p className="mt-4 text-base leading-relaxed text-[#62666D] sm:text-lg">
-          Pay Zest one monthly or annual fee starting at{" "}
+          Pay Desper one monthly or annual fee starting at{" "}
           <strong className="text-[#17181A]">{formatInr(PRICING_PLANS[0].monthlyPriceInr)}/month</strong>.
           WhatsApp messaging charges are billed directly to you by Meta at official rates.
         </p>
@@ -294,9 +294,9 @@ export function PricingClient() {
         <div className="rounded-2xl border border-[#DADCE0] bg-white p-5">
           <h3 className="text-sm font-bold text-[#17181A]">WhatsApp messaging charges</h3>
           <p className="mt-2 text-xs leading-relaxed text-[#62666D]">
-            Not included in Zest plans. Meta bills you directly at official rates (1,000 free
+            Not included in Desper plans. Meta bills you directly at official rates (1,000 free
             service replies per number each month; utility templates inside 24h windows and replies
-            above 1,000 are billed by Meta). Zest adds <strong className="text-[#17181A]">0% markup</strong>.
+            above 1,000 are billed by Meta). Desper adds <strong className="text-[#17181A]">0% markup</strong>.
           </p>
         </div>
         <div className="rounded-2xl border border-[#DADCE0] bg-white p-5">

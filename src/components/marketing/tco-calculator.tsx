@@ -129,7 +129,7 @@ export function TcoCalculator({ compact = false }: { compact?: boolean }) {
             </div>
             <div className="flex flex-wrap items-baseline justify-between gap-4">
               <div>
-                <p className="text-xs text-text-secondary">Estimated Zest all-in (incl. 18% GST)</p>
+                <p className="text-xs text-text-secondary">Estimated Desper all-in (incl. 18% GST)</p>
                 <p className="font-display text-3xl font-semibold text-foreground tabular-nums">
                   {formatInr(result.zest.monthlyTotalInr)}
                   <span className="text-sm font-normal text-text-secondary">/mo</span>
@@ -213,7 +213,7 @@ export function TcoCalculator({ compact = false }: { compact?: boolean }) {
             *Includes estimated 18% GST. Uses verified Oct 1, 2026 India Meta rates (₹0.8631 Mkt /
             ₹0.115 Util &amp; Svc &gt;1K free per number). Competitor rates verified{" "}
             {BENCHMARK_VERIFIED_DATE}; confirm current vendor pricing before purchasing. 0% Meta
-            Markup — Calculated with Zest.
+            Markup — Calculated with Desper.
           </p>
         </div>
       </div>

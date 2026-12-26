@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildFailedRowsCsv, getSwitchPreset, normalizeSwitchPhone } from "./presets";
 
-describe("Zest Switch presets & phone normalization", () => {
+describe("Desper Switch presets & phone normalization", () => {
   it("normalizes Indian 10-digit and full E.164 phone numbers safely", () => {
     expect(normalizeSwitchPhone("98200 00101")).toBe("919820000101");
     expect(normalizeSwitchPhone("+91 (98200) 00101")).toBe("919820000101");

@@ -169,7 +169,7 @@ export function BillingPanel() {
     <section className="max-w-4xl space-y-6">
       <SettingsPanelHead
         title="Plan & billing"
-        description="Manage your Zest INR plan, live usage limits, guided onboarding add-on, 1-click cancellation, and full data export."
+        description="Manage your Desper INR plan, live usage limits, guided onboarding add-on, 1-click cancellation, and full data export."
       />
 
       {sub?.status === "past_due" ? (
@@ -340,7 +340,7 @@ export function BillingPanel() {
             </p>
             {sub?.concierge_setup_unlocked ? (
               <p className="text-xs text-text-secondary">
-                1:1 Guided Meta Setup &amp; Zest Switch Concierge is unlocked for your workspace.
+                1:1 Guided Meta Setup &amp; Desper Switch Concierge is unlocked for your workspace.
               </p>
             ) : (
               <p className="text-xs text-text-secondary">

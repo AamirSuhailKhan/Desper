@@ -4,7 +4,7 @@ import { MarketingShell } from "@/components/marketing/marketing-shell";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "Zest SaaS terms covering direct Meta Cloud API billing, 0% markup, 1-click cancellation, refunds, DPDP duties, and MIT attribution.",
+    "Desper SaaS terms covering direct Meta Cloud API billing, 0% markup, 1-click cancellation, refunds, DPDP duties, and MIT attribution.",
   alternates: { canonical: "/terms" },
   robots: { index: true, follow: true },
 };
@@ -26,7 +26,7 @@ export default function TermsPage() {
             Terms of Service
           </h1>
           <p className="text-xs text-text-tertiary">
-            Effective Date: December 24, 2026 · Operator: [LEGAL_ENTITY_NAME] · Registered Office:{" "}
+            Effective Date: December 24, 2026 · Operator: Desper · Registered Office:{" "}
             [REGISTERED_ADDRESS]
           </p>
         </header>
@@ -36,16 +36,16 @@ export default function TermsPage() {
             1. Direct Meta Cloud API Billing &amp; WABA Ownership (0% Markup)
           </h2>
           <p>
-            Zest provides CRM, shared inbox, pipeline, automation, and cost-guard software only.
+            Desper provides CRM, shared inbox, pipeline, automation, and cost-guard software only.
             You retain <strong>100% ownership and administrative control</strong> of your WhatsApp
             Business Account (WABA), phone numbers, approved templates, and Meta Business Manager.
           </p>
           <p>
-            Zest charges <strong>0% markup</strong> on WhatsApp Business messages and maintains{" "}
+            Desper charges <strong>0% markup</strong> on WhatsApp Business messages and maintains{" "}
             <strong>no prepaid messaging wallet</strong>. All Meta conversation/per-message fees
             (including post-October 1, 2026 utility and service reply charges above Meta&apos;s
             1,000 monthly free service-reply allowance per number) are billed directly to you by
-            Meta Platforms, Inc. Cost estimates shown in Zest are informational aids only.
+            Meta Platforms, Inc. Cost estimates shown in Desper are informational aids only.
           </p>
         </section>
 
@@ -67,7 +67,7 @@ export default function TermsPage() {
             </li>
             <li>
               <strong>Zero Lock-In Guarantee:</strong> Even if a subscription becomes{" "}
-              <code>past_due</code>, <code>canceled</code>, or <code>expired</code>, Zest never
+              <code>past_due</code>, <code>canceled</code>, or <code>expired</code>, Desper never
               blocks inbound WhatsApp webhook ingestion, historical inbox reading, or 1-click full
               workspace data export (contacts, deals, templates, conversation metadata).
             </li>
@@ -89,8 +89,8 @@ export default function TermsPage() {
             You agree to comply with Meta&apos;s WhatsApp Business Messaging Policy, Commerce
             Policy, and India&apos;s DPDP Act &amp; Rules 2025. Specifically, you must obtain prior
             opt-in consent before messaging recipients, honor opt-out requests immediately, avoid
-            unsolicited bulk spam, and refrain from using Zest for illegal, deceptive, or harmful
-            campaigns. Zest may suspend abusive sending features to protect platform integrity.
+            unsolicited bulk spam, and refrain from using Desper for illegal, deceptive, or harmful
+            campaigns. Desper may suspend abusive sending features to protect platform integrity.
           </p>
         </section>
 
@@ -99,7 +99,7 @@ export default function TermsPage() {
             4. Third-Party Sub-Processors &amp; Optional AI Keys
           </h2>
           <p>
-            Zest integrates with Vercel, Supabase, Meta Platforms, Razorpay, and Resend to deliver
+            Desper integrates with Vercel, Supabase, Meta Platforms, Razorpay, and Resend to deliver
             the service (see our Privacy Policy for details). Bring-Your-Own AI integrations bill
             directly to your chosen LLM provider; you remain responsible for reviewing AI-assisted
             drafts before sending to customers.
@@ -111,12 +111,12 @@ export default function TermsPage() {
             5. Open-Source MIT Attribution &amp; Liability
           </h2>
           <p>
-            Zest builds on upstream MIT-licensed software. Original copyright attribution for{" "}
+            Desper builds on upstream MIT-licensed software. Original copyright attribution for{" "}
             <strong>Arnas Donauskas</strong> (<code>ArnasDon/wacrm</code>) is preserved verbatim in
-            the repository <code>LICENSE</code> file alongside Zest&apos;s copyright notice.
+            the repository <code>LICENSE</code> file alongside Desper&apos;s copyright notice.
           </p>
           <p>
-            To the maximum extent permitted by law, [LEGAL_ENTITY_NAME]&apos;s aggregate liability
+            To the maximum extent permitted by law, Desper&apos;s aggregate liability
             arising from the service is limited to subscription fees paid by you in the three (3)
             months preceding the claim. Nothing in these terms limits liability that cannot be
             excluded under applicable Indian law.
@@ -127,7 +127,7 @@ export default function TermsPage() {
           <h2 className="text-base font-semibold text-foreground">6. Contact &amp; Grievances</h2>
           <p className="text-xs text-foreground">
             Support: [SUPPORT_EMAIL] · Grievance Officer: [GRIEVANCE_OFFICER_NAME] (
-            [GRIEVANCE_EMAIL]) · Entity: [LEGAL_ENTITY_NAME], [REGISTERED_ADDRESS]
+            [GRIEVANCE_EMAIL]) · Entity: Desper, [REGISTERED_ADDRESS]
           </p>
         </section>
       </div>

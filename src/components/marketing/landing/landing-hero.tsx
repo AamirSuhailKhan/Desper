@@ -101,7 +101,7 @@ export function LandingHero() {
                 <span className="size-2.5 rounded-full bg-[#DADCE0]" aria-hidden="true" />
                 <span className="size-2.5 rounded-full bg-[#DADCE0]" aria-hidden="true" />
                 <span className="size-2.5 rounded-full bg-[#DADCE0]" aria-hidden="true" />
-                <span className="ml-2 text-xs font-semibold text-[#17181A]">Zest workspace</span>
+                <span className="ml-2 text-xs font-semibold text-[#17181A]">Desper workspace</span>
               </div>
               <span className="rounded-full border border-[#DADCE0] bg-white px-3 py-0.5 text-[11px] font-medium text-[#62666D]">
                 Example preview · Fictional data

@@ -33,7 +33,7 @@ describe("Oct-2026 TCO savings calculator", () => {
     const rich = res.competitors.find((c) => c.slug === "richautomate")!;
     expect(wati.annualSavingsVsVendorInr).toBeGreaterThan(80_000);
     expect(aisensy.annualSavingsVsVendorInr).toBeGreaterThan(50_000);
-    // RichAutomate flat ₹0.10/msg crosses over well above Zest past 5K utility msgs
+    // RichAutomate flat ₹0.10/msg crosses over well above Desper past 5K utility msgs
     expect(rich.flatFeeInr).toBe(1700);
     expect(rich.monthlyTotalInr).toBeGreaterThan(res.zest.monthlyTotalInr);
   });

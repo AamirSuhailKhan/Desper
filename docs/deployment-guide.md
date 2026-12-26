@@ -1,4 +1,4 @@
-# Production Deployment & Operations Guide — Zest
+# Production Deployment & Operations Guide — Desper
 
 ## 1. Prerequisites
 - Node.js `>= 22.12.0` (`npm@10+`)

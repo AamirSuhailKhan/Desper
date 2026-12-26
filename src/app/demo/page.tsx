@@ -5,7 +5,7 @@ import { MarketingShell } from "@/components/marketing/marketing-shell";
 export const metadata: Metadata = {
   title: "Product Tour",
   description:
-    "Explore Zest's shared inbox, sales pipeline, and follow-up automation right in your browser—no signup needed.",
+    "Explore Desper's shared inbox, sales pipeline, and follow-up automation right in your browser—no signup needed.",
   alternates: { canonical: "/demo" },
   robots: { index: true, follow: true },
 };

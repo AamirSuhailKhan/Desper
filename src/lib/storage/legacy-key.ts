@@ -1,5 +1,5 @@
 /**
- * Reads a preference from Web Storage using the primary Zest key, falling back
+ * Reads a preference from Web Storage using the primary Desper key, falling back
  * once to a legacy key and silently copying the value forward when present.
  */
 export function readWithLegacyMigration(

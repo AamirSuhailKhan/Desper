@@ -13,7 +13,7 @@ export function ZestFooter() {
           <div className="max-w-xs space-y-4">
             <Link
               href="/"
-              aria-label="Go to Zest homepage"
+              aria-label="Go to Desper homepage"
               className="inline-flex w-fit items-center rounded-md focus-visible:ring-2 focus-visible:ring-[#FFD426] focus-visible:outline-none"
             >
               <ZestLogo size="lg" tone="inverse" />
@@ -79,32 +79,32 @@ export function ZestFooter() {
                 </li>
                 <li>
                   <Link href="/compare/wati" className="hover:text-white">
-                    Zest vs WATI
+                    Desper vs WATI
                   </Link>
                 </li>
                 <li>
                   <Link href="/compare/interakt" className="hover:text-white">
-                    Zest vs Interakt
+                    Desper vs Interakt
                   </Link>
                 </li>
                 <li>
                   <Link href="/compare/aisensy" className="hover:text-white">
-                    Zest vs AiSensy
+                    Desper vs AiSensy
                   </Link>
                 </li>
                 <li>
                   <Link href="/compare/gallabox" className="hover:text-white">
-                    Zest vs Gallabox
+                    Desper vs Gallabox
                   </Link>
                 </li>
                 <li>
                   <Link href="/compare/respond-io" className="hover:text-white">
-                    Zest vs Respond.io
+                    Desper vs Respond.io
                   </Link>
                 </li>
                 <li>
                   <Link href="/compare/kommo" className="hover:text-white">
-                    Zest vs Kommo
+                    Desper vs Kommo
                   </Link>
                 </li>
               </ul>
@@ -149,7 +149,7 @@ export function ZestFooter() {
         </div>
 
         <div className="flex flex-col items-start justify-between gap-2 pt-6 text-xs text-[#9CA3AF] sm:flex-row sm:items-center">
-          <p>© {year} Zest. Built on open-source software (MIT notice preserved in LICENSE).</p>
+          <p>© {year} Desper. Built on open-source software (MIT notice preserved in LICENSE).</p>
           <p>Connected directly to your official WhatsApp Business account.</p>
         </div>
       </div>

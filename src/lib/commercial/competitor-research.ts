@@ -1,11 +1,11 @@
 /**
- * Evidence-based competitor research dossiers for Zest comparison pages.
+ * Evidence-based competitor research dossiers for Desper comparison pages.
  *
  * Rules:
  * - Never invent prices, ratings, testimonials, or missing features.
  * - Use explicit honest statuses: Available | Limited | Add-on | Not available | Not verified.
  * - Always record official source URL, country/currency context, and verification date.
- * - Audit Zest's own entries honestly (do not auto-grant checkmarks for missing/planned features).
+ * - Audit Desper's own entries honestly (do not auto-grant checkmarks for missing/planned features).
  */
 
 export type FeatureAvailability =
@@ -79,7 +79,7 @@ export const COMPETITOR_DOSSIERS: readonly CompetitorDossier[] = [
       {
         label: "Additional messaging charges",
         zestStatus: "Available",
-        zestDetail: "Direct Meta billing with 0% Zest markup (1,000 free replies/mo/number)",
+        zestDetail: "Direct Meta billing with 0% Desper markup (1,000 free replies/mo/number)",
         competitorStatus: "Limited",
         competitorDetail: "Separate WATI rate card; published India rates carry markup above base Meta rates",
       },
@@ -190,7 +190,7 @@ export const COMPETITOR_DOSSIERS: readonly CompetitorDossier[] = [
       {
         label: "Additional messaging charges",
         zestStatus: "Available",
-        zestDetail: "Direct Meta billing with 0% Zest markup",
+        zestDetail: "Direct Meta billing with 0% Desper markup",
         competitorStatus: "Limited",
         competitorDetail: "Published India rates carry markup above base Meta rates",
       },
@@ -301,7 +301,7 @@ export const COMPETITOR_DOSSIERS: readonly CompetitorDossier[] = [
       {
         label: "Additional messaging charges",
         zestStatus: "Available",
-        zestDetail: "Direct Meta billing with 0% Zest markup",
+        zestDetail: "Direct Meta billing with 0% Desper markup",
         competitorStatus: "Limited",
         competitorDetail: "Published India rates carry markup above base Meta rates",
       },
@@ -412,7 +412,7 @@ export const COMPETITOR_DOSSIERS: readonly CompetitorDossier[] = [
       {
         label: "Additional messaging charges",
         zestStatus: "Available",
-        zestDetail: "Direct Meta billing with 0% Zest markup",
+        zestDetail: "Direct Meta billing with 0% Desper markup",
         competitorStatus: "Limited",
         competitorDetail: "Prepaid wallet with markup above base Meta India rates",
       },
@@ -509,7 +509,7 @@ export const COMPETITOR_DOSSIERS: readonly CompetitorDossier[] = [
     sourceLabel: "respond.io/pricing",
     lastVerified: RESEARCH_VERIFIED_DATE,
     summary:
-      "Respond.io is a strong fit for global omnichannel teams messaging across WhatsApp, Instagram, TikTok, email, and voice. For India-focused WhatsApp sales teams, USD subscriptions plus Monthly Active Contact (MAC) metering cost significantly more than Zest.",
+      "Respond.io is a strong fit for global omnichannel teams messaging across WhatsApp, Instagram, TikTok, email, and voice. For India-focused WhatsApp sales teams, USD subscriptions plus Monthly Active Contact (MAC) metering cost significantly more than Desper.",
     caveat:
       "USD pricing verified on December 24, 2026. Check respond.io/pricing for current active-contact tier pricing.",
     dimensions: [
@@ -523,7 +523,7 @@ export const COMPETITOR_DOSSIERS: readonly CompetitorDossier[] = [
       {
         label: "Additional messaging charges",
         zestStatus: "Available",
-        zestDetail: "Direct Meta billing with 0% Zest markup",
+        zestDetail: "Direct Meta billing with 0% Desper markup",
         competitorStatus: "Available",
         competitorDetail: "Meta charges billed separately (no platform fee waiver beyond Meta rules)",
       },
@@ -634,7 +634,7 @@ export const COMPETITOR_DOSSIERS: readonly CompetitorDossier[] = [
       {
         label: "Additional messaging charges",
         zestStatus: "Available",
-        zestDetail: "Direct Meta billing with 0% Zest markup",
+        zestDetail: "Direct Meta billing with 0% Desper markup",
         competitorStatus: "Available",
         competitorDetail: "External WhatsApp provider / Meta fees billed separately",
       },

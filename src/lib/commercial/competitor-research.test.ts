@@ -37,7 +37,7 @@ describe("competitor-research dossiers", () => {
     }
   });
 
-  it("does not falsely claim native Shopify/Instagram/mobile-app availability for Zest", () => {
+  it("does not falsely claim native Shopify/Instagram/mobile-app availability for Desper", () => {
     const wati = getCompetitorDossierBySlug("wati")!;
     const storefront = wati.dimensions.find((d) => d.label === "Storefront integrations")!;
     expect(storefront.zestStatus).toBe("Not available");

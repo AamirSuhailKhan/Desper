@@ -10,7 +10,7 @@ import { createFadeUpVariants, TRANSITION, useReducedMotion } from "@/lib/motion
 import { cn } from "@/lib/utils";
 
 /**
- * Clean split-card authentication shell in Zest's yellow, silver, light-grey,
+ * Clean split-card authentication shell in Desper's yellow, silver, light-grey,
  * and charcoal design system — zero blue grids, zero dot matrices.
  */
 export function AuthScreen({ children }: { children: ReactNode }) {
@@ -25,7 +25,7 @@ export function AuthScreen({ children }: { children: ReactNode }) {
           <div className="mx-auto w-full max-w-[360px]">
             <Link
               href="/"
-              aria-label="Go to Zest homepage"
+              aria-label="Go to Desper homepage"
               className="mb-7 inline-flex items-center rounded-lg focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
             >
               <ZestLogo size="md" />

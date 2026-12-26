@@ -44,7 +44,7 @@ export default function JoinLayout({ children }: { children: ReactNode }) {
       <ZestGlobalBackground subtle />
       <Link
         href="/"
-        aria-label="Go to Zest homepage"
+        aria-label="Go to Desper homepage"
         className="relative z-10 mb-8 inline-flex items-center rounded-md focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
       >
         <ZestLogo size="md" />

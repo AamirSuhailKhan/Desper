@@ -185,7 +185,7 @@ async function sendBatch(
   billingMonth: string,
   receipts: Receipt[],
 ): Promise<string[]> {
-  const from = process.env.RESEND_FROM_EMAIL?.trim() || "Zest <noreply@zest.app>";
+  const from = process.env.RESEND_FROM_EMAIL?.trim() || "Desper <noreply@zest.app>";
   const siteUrl = resolveSiteUrl();
   const accountIds = receipts.map((r) => r.accountId);
   const idempotencyKey = `roi-${billingMonth}-${crypto
@@ -199,7 +199,7 @@ async function sendBatch(
       receipts.map(({ accountName, recipients, metrics }) => ({
         from,
         to: recipients,
-        subject: `Your ${billingMonth} Zest ROI & Savings Receipt`,
+        subject: `Your ${billingMonth} Desper ROI & Savings Receipt`,
         html: renderRoiReceiptHtml({
           accountName,
           metrics,

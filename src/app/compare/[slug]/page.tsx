@@ -55,8 +55,8 @@ export async function generateMetadata({
   const dossier = getCompetitorDossierBySlug(slug);
   if (dossier) {
     return {
-      title: `Zest vs ${dossier.name} — Verified Pricing & Features`,
-      description: `Side-by-side comparison of Zest vs ${dossier.name} (${dossier.regionContext}), last verified ${dossier.lastVerified}.`,
+      title: `Desper vs ${dossier.name} — Verified Pricing & Features`,
+      description: `Side-by-side comparison of Desper vs ${dossier.name} (${dossier.regionContext}), last verified ${dossier.lastVerified}.`,
       alternates: { canonical: `/compare/${dossier.slug}` },
       robots: { index: true, follow: true },
     };
@@ -64,8 +64,8 @@ export async function generateMetadata({
   const bench = getCompetitorBySlug(slug);
   if (!bench) return { title: "Compare" };
   return {
-    title: `Zest vs ${bench.name}`,
-    description: `Compare Zest with ${bench.name}: ${bench.publishedSummary}.`,
+    title: `Desper vs ${bench.name}`,
+    description: `Compare Desper with ${bench.name}: ${bench.publishedSummary}.`,
     alternates: { canonical: `/compare/${bench.slug}` },
     robots: { index: true, follow: true },
   };
@@ -101,7 +101,7 @@ export default async function CompetitorComparePage({
               </span>
             </div>
             <h1 className="font-display text-4xl font-bold tracking-[-0.04em] text-[#17181A] sm:text-5xl">
-              Zest vs {dossier.name}
+              Desper vs {dossier.name}
             </h1>
             <p className="max-w-2xl text-base leading-relaxed text-[#62666D]">
               {dossier.summary}
@@ -123,7 +123,7 @@ export default async function CompetitorComparePage({
             </div>
           </div>
 
-          {/* Side-by-side table with subtle yellow Zest column */}
+          {/* Side-by-side table with subtle yellow Desper column */}
           <div className="overflow-x-auto rounded-2xl border border-[#DADCE0] bg-white">
             <table className="w-full min-w-[680px] border-collapse text-left text-sm">
               <thead>
@@ -132,7 +132,7 @@ export default async function CompetitorComparePage({
                     Category
                   </th>
                   <th scope="col" className="w-[38%] bg-[#FFF5CC] px-5 py-4 text-[#17181A]">
-                    Zest
+                    Desper
                   </th>
                   <th scope="col" className="w-[38%] px-5 py-4 text-[#17181A]">
                     {dossier.name}
@@ -186,7 +186,7 @@ export default async function CompetitorComparePage({
               href="/pricing"
               className="inline-flex h-11 items-center rounded-full border border-[#DADCE0] bg-white px-6 text-sm font-semibold text-[#17181A] hover:bg-[#F4F5F6]"
             >
-              See Zest pricing
+              See Desper pricing
             </Link>
           </div>
         </div>
@@ -206,7 +206,7 @@ export default async function CompetitorComparePage({
             Last verified: {RESEARCH_VERIFIED_DATE}
           </span>
           <h1 className="font-display text-4xl font-bold tracking-[-0.04em] text-[#17181A] sm:text-5xl">
-            Zest vs {comp.name}
+            Desper vs {comp.name}
           </h1>
           <p className="max-w-2xl text-base leading-relaxed text-[#62666D]">
             {comp.tagline}. {comp.publishedSummary}.
@@ -218,7 +218,7 @@ export default async function CompetitorComparePage({
             <thead>
               <tr className="border-b border-[#DADCE0] bg-[#E4E7EB]/60 text-xs font-semibold text-[#62666D]">
                 <th className="px-5 py-4">Capability</th>
-                <th className="bg-[#FFF5CC] px-5 py-4 text-[#17181A]">Zest</th>
+                <th className="bg-[#FFF5CC] px-5 py-4 text-[#17181A]">Desper</th>
                 <th className="px-5 py-4 text-[#17181A]">{comp.name}</th>
               </tr>
             </thead>

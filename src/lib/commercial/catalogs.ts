@@ -95,7 +95,7 @@ export const SOLUTIONS_CATALOG: readonly SolutionVertical[] = [
     workflowSteps: [
       {
         step: "Instant enquiry capture",
-        detail: "Portal or ad enquiries arrive in Zest with source context, location tags, and budget notes.",
+        detail: "Portal or ad enquiries arrive in Desper with source context, location tags, and budget notes.",
       },
       {
         step: "Territory assignment",
@@ -312,7 +312,7 @@ export const COMPARISON_DATE = "December 2026";
 export const COMPARISON_ROWS: readonly ComparisonRow[] = [
   {
     capability: "Meta Cloud API billing",
-    zest: "Direct to Meta at official July 2025+ per-message rates (0% Zest markup)",
+    zest: "Direct to Meta at official July 2025+ per-message rates (0% Desper markup)",
     typicalResellers: "Often bundled with per-message markups or wallet lock-ins",
   },
   {

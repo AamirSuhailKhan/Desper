@@ -53,20 +53,20 @@ export interface ConciergeSetupAddon {
 
 export const CONCIERGE_SETUP_ADDON: ConciergeSetupAddon = {
   code: "concierge_setup",
-  name: "Guided Meta Setup & Zest Switch Concierge",
+  name: "Guided Meta Setup & Desper Switch Concierge",
   amountPaise: 249_900,
   amountInr: 2_499,
   gstExclusive: true,
   description:
-    "1:1 onboarding call for Meta Business Manager setup, Cloud API registration, webhook verification, and Zest Switch contact migration.",
+    "1:1 onboarding call for Meta Business Manager setup, Cloud API registration, webhook verification, and Desper Switch contact migration.",
   freeOnAnnualPlans: ["growth", "business", "agency"],
 };
 
 /**
- * Single centralized source of truth for Zest commercial INR plans, paise amounts,
+ * Single centralized source of truth for Desper commercial INR plans, paise amounts,
  * resource entitlements, and support tier gating.
  *
- * Notice: No ₹299 tier exists anywhere in Zest. Floor is ₹499/mo self-serve.
+ * Notice: No ₹299 tier exists anywhere in Desper. Floor is ₹499/mo self-serve.
  */
 export const PRICING_PLANS: readonly PlanEntitlements[] = [
   {
@@ -100,7 +100,7 @@ export const PRICING_PLANS: readonly PlanEntitlements[] = [
   {
     id: "growth",
     name: "Growth",
-    tagline: "Recommended hero tier for sales & coaching teams closing deals inside Zest.",
+    tagline: "Recommended hero tier for sales & coaching teams closing deals inside Desper.",
     monthlyPaise: 99_900,
     annualMonthlyPaise: 79_900,
     monthlyPriceInr: 999,
@@ -120,7 +120,7 @@ export const PRICING_PLANS: readonly PlanEntitlements[] = [
     features: [
       "1 connected WhatsApp Cloud API number (0% markup)",
       "Up to 5 team seats with role permissions",
-      "Up to 10,000 contacts + Zest Switch CSV migration",
+      "Up to 10,000 contacts + Desper Switch CSV migration",
       "Up to 15 active Flows, Pipelines & SLA alerts",
       "Outgoing signed webhooks & REST API v1",
       "Optional BYO AI key (OpenAI/Anthropic/compatible)",
@@ -201,7 +201,7 @@ export const BILLING_TRANSPARENCY = {
   billingStatus:
     "14-day free trial included. Cancel renewal anytime in 1 click and export all workspace data with zero lock-in.",
   metaCharges:
-    "Post-October 1, 2026: Meta gives 1,000 free monthly service replies per number; utility templates inside 24h windows and replies above 1,000 are billed directly by Meta at official rates. Zest adds 0% markup.",
+    "Post-October 1, 2026: Meta gives 1,000 free monthly service replies per number; utility templates inside 24h windows and replies above 1,000 are billed directly by Meta at official rates. Desper adds 0% markup.",
   aiCharges:
     "AI reply drafting is optional and Bring-Your-Own-Key (Growth, Business, Agency). Provider usage bills directly to your OpenAI/Anthropic/compatible account.",
   taxesAndCancellation:

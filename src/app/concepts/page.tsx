@@ -21,7 +21,7 @@ export default function ConceptsPrototypePage() {
             Phase 2 Internal Prototypes · Not Indexed
           </Badge>
           <h1 className="font-display text-3xl font-semibold text-foreground sm:text-4xl">
-            Three Zest Creative Directions Side-by-Side
+            Three Desper Creative Directions Side-by-Side
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-text-secondary">
             Live browser-renderable hero prototypes comparing editorial warmth, dark cinematic
@@ -64,7 +64,7 @@ export default function ConceptsPrototypePage() {
           <section className="rounded-3xl border border-[#282C32] bg-[#0D0E10] p-8 text-[#F5F3EE]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2A150E] px-3 py-1 text-xs font-semibold text-[#FF6B3D]">
-                Concept B — Premium Cinematic (Adopted as Zest Dark Mode)
+                Concept B — Premium Cinematic (Adopted as Desper Dark Mode)
               </span>
               <span className="font-mono text-xs text-[#A6A198]">#0D0E10 / #141619 / #FF6B3D</span>
             </div>

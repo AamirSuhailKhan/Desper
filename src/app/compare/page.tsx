@@ -11,9 +11,9 @@ import {
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Compare Zest with Alternatives",
+  title: "Compare Desper with Alternatives",
   description:
-    "Evidence-based pricing and feature comparison between Zest, WATI, Interakt, AiSensy, Gallabox, Respond.io, and Kommo.",
+    "Evidence-based pricing and feature comparison between Desper, WATI, Interakt, AiSensy, Gallabox, Respond.io, and Kommo.",
   alternates: { canonical: "/compare" },
   robots: { index: true, follow: true },
 };
@@ -60,7 +60,7 @@ export default function ComparePage() {
           <p className="text-base leading-relaxed text-[#62666D]">
             Every competitor entry below comes from official pricing pages checked on{" "}
             {RESEARCH_VERIFIED_DATE}. Where we could not confirm a feature on a vendor&apos;s entry
-            plan, we mark it <strong className="text-[#17181A]">Not verified</strong>—and where Zest
+            plan, we mark it <strong className="text-[#17181A]">Not verified</strong>—and where Desper
             lacks a feature, we say so plainly.
           </p>
         </div>
@@ -88,10 +88,10 @@ export default function ComparePage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E4E7EB]">
-              {/* Highlighted Zest row */}
+              {/* Highlighted Desper row */}
               <tr className="bg-[#FFF5CC]/65">
                 <th scope="row" className="px-5 py-4 font-bold text-[#17181A]">
-                  Zest
+                  Desper
                   <span className="ml-2 rounded-full bg-[#FFD426] px-2 py-0.5 text-[10px] font-bold text-[#17181A]">
                     Direct Meta
                   </span>
@@ -100,11 +100,11 @@ export default function ComparePage() {
                   ₹499/mo (Starter, 2 seats) · ₹999/mo (Growth, 5 seats), excl. 18% GST
                 </td>
                 <td className="px-5 py-4 text-[#17181A]">
-                  Direct Meta billing · 0% Zest markup
+                  Direct Meta billing · 0% Desper markup
                 </td>
                 <td className="px-5 py-4 text-xs text-[#62666D]">
                   <Link href="/pricing" className="underline hover:text-[#17181A]">
-                    Zest pricing
+                    Desper pricing
                   </Link>
                 </td>
                 <td className="px-5 py-4 text-right">
@@ -175,7 +175,7 @@ export default function ComparePage() {
               className="group flex flex-col justify-between rounded-2xl border border-[#DADCE0] bg-white p-6 transition-colors hover:border-[#17181A]"
             >
               <div>
-                <p className="text-xs font-semibold text-[#62666D]">Zest vs {comp.name}</p>
+                <p className="text-xs font-semibold text-[#62666D]">Desper vs {comp.name}</p>
                 <h2 className="mt-2 font-display text-xl font-bold text-[#17181A]">
                   {comp.tagline}
                 </h2>

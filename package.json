@@ -1,11 +1,11 @@
 {
-  "name": "zest",
+  "name": "desper",
   "version": "1.0.0",
   "private": true,
   "description": "Zero-markup WhatsApp Sales CRM and Post-October-2026 Cost Guard built on Next.js 16 and Supabase.",
   "license": "MIT",
   "keywords": [
-    "zest",
+    "desper",
     "crm",
     "whatsapp",
     "whatsapp-business-api",

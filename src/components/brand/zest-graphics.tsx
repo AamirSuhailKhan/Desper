@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Clean, dot-free architectural background accents using restrained silver
- * gradients on the Zest Light Grey / White / Charcoal system.
+ * gradients on the Desper Light Grey / White / Charcoal system.
  */
 export function HeroHalftoneCanvas({
   className,

@@ -57,7 +57,7 @@ export function LandingFeaturesGrid() {
               Running your business shouldn&apos;t mean managing everything manually.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#62666D]">
-              Click any familiar problem to see how Zest keeps your team organized without changing
+              Click any familiar problem to see how Desper keeps your team organized without changing
               how your customers message you.
             </p>
           </div>

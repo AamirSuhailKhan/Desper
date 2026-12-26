@@ -285,7 +285,7 @@ export function InteractiveDemoClient() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="font-display text-lg font-semibold text-foreground sm:text-xl">
-                Zest Product Tour
+                Desper Product Tour
               </h1>
               <Badge variant="outline">Workspace Preview</Badge>
             </div>

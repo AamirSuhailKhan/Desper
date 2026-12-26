@@ -1,4 +1,4 @@
-# Commercial Readiness & Unit Economics — Zest
+# Commercial Readiness & Unit Economics — Desper
 
 ## 1. Provisional Plan Structure & Revenue Separation
 
@@ -12,9 +12,9 @@ Centralized in `src/lib/commercial/plans.ts` (`PRICING_PLANS`, `BILLING_TRANSPAR
 | **Agency** | ₹3,999 | ₹3,199/mo | 25 | 10 | 100,000 | Unlimited | Dedicated agency support, 20% referral share, MCP |
 
 ### Cost Separation Model
-- **Software Subscription:** Covers Zest CRM workspace hosting, realtime sync, storage quota, and support.
-- **Meta WhatsApp API Fees:** Customer connects their own WABA credentials and pays Meta directly at official July 1, 2025+ per-delivered-template rates (`0%` Zest markup).
-- **AI Provider Usage:** Completely optional; customer brings own OpenAI/Anthropic/compatible API key (`₹0` Zest fee).
+- **Software Subscription:** Covers Desper CRM workspace hosting, realtime sync, storage quota, and support.
+- **Meta WhatsApp API Fees:** Customer connects their own WABA credentials and pays Meta directly at official July 1, 2025+ per-delivered-template rates (`0%` Desper markup).
+- **AI Provider Usage:** Completely optional; customer brings own OpenAI/Anthropic/compatible API key (`₹0` Desper fee).
 - **Sandbox Mode Notice:** No payment processor (Razorpay/Stripe/Cashfree) is activated or collecting real money yet.
 
 ## 2. What Must Happen Before Accepting Paying Customers
@@ -22,7 +22,7 @@ Centralized in `src/lib/commercial/plans.ts` (`PRICING_PLANS`, `BILLING_TRANSPAR
 1. **Enforce server-side entitlements & quota checks:** Currently `PRICING_PLANS` enforces UI presentation only — Postgres/API insert handlers for contacts, members, automations, and storage uploads must enforce account plan limits before paid signups open.
 2. **Integrate sandbox payment gateway & idempotent webhooks:** Wire Razorpay/Cashfree/Stripe subscriptions in test mode with signed webhook verification, invoice records, GST calculation, and cancellation handlers only after business entity & merchant KYC approval.
 3. **Multi-number & multi-workspace tenancy (Business/Agency plans):** Relax single-account-per-user (`profiles.account_id`) to many-to-many organization memberships and relax `whatsapp_config` `UNIQUE(account_id)` before advertising multi-client agency workspace switching as live.
-4. **Business & Legal Setup:** Provisional "Zest" name trademark/domain clearance, GST invoicing setup, finalized Terms/Privacy review by counsel, and Meta Tech Provider / Embedded Signup review if centralized onboarding is desired later.
+4. **Business & Legal Setup:** Provisional "Desper" name trademark/domain clearance, GST invoicing setup, finalized Terms/Privacy review by counsel, and Meta Tech Provider / Embedded Signup review if centralized onboarding is desired later.
 
 ## 3. Future Operating Cost Factors (For Owner Planning)
 

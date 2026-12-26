@@ -14,7 +14,7 @@ interface CostStatusPayload {
 }
 
 /**
- * Live "This Month's Zest ROI & Savings" dashboard card (Module 7).
+ * Live "This Month's Desper ROI & Savings" dashboard card (Module 7).
  */
 export function RoiSavingsCard() {
   const [status, setStatus] = useState<CostStatusPayload | null>(null);
@@ -40,7 +40,7 @@ export function RoiSavingsCard() {
         <div className="flex items-center gap-2">
           <ShieldCheck className="size-4 text-status-good" aria-hidden="true" />
           <p className="text-sm font-semibold text-foreground">
-            This Month&apos;s Zest Cost Guard ({status.billingMonth})
+            This Month&apos;s Desper Cost Guard ({status.billingMonth})
           </p>
           <Badge variant="outline">0% Meta Markup</Badge>
         </div>

@@ -207,7 +207,7 @@ export default function OnboardingPage() {
           <div className="flex items-start gap-2.5 rounded-xl border border-sky-500/30 bg-sky-500/10 p-3.5 text-xs leading-relaxed text-foreground">
             <Info className="mt-0.5 size-4 shrink-0 text-sky-600 dark:text-sky-400" aria-hidden="true" />
             <p>
-              Honest heads-up: Zest shines brightest for <strong>2+ sales/counselling reps</strong> or
+              Honest heads-up: Desper shines brightest for <strong>2+ sales/counselling reps</strong> or
               active broadcast &amp; API users. Solo businesses with light chat volume may find the
               free WhatsApp Business App simpler — you&apos;re still welcome to test our Cost Guard!
             </p>

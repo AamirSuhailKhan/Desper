@@ -84,8 +84,8 @@ export function renderRoiReceiptHtml(input: {
 
   return `
     <div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;color:#17181A;line-height:1.5;">
-      <h2 style="margin-bottom:4px;">Your Monthly Zest Savings Summary (${input.metrics.billingMonth})</h2>
-      <p style="color:#62666D;margin-top:0;">Workspace: ${escapeHtml(input.accountName)} · 0% Zest message markup</p>
+      <h2 style="margin-bottom:4px;">Your Monthly Desper Savings Summary (${input.metrics.billingMonth})</h2>
+      <p style="color:#62666D;margin-top:0;">Workspace: ${escapeHtml(input.accountName)} · 0% Desper message markup</p>
       <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;">
         <tr><td style="padding:8px;border-bottom:1px solid #DADCE0;">Sales Won</td><td style="padding:8px;border-bottom:1px solid #DADCE0;text-align:right;"><strong>${input.metrics.dealsWonCount} (₹${wonInr})</strong></td></tr>
         <tr><td style="padding:8px;border-bottom:1px solid #DADCE0;">Free 1,000 Service Replies Used</td><td style="padding:8px;border-bottom:1px solid #DADCE0;text-align:right;">${input.metrics.freeServiceUsed}</td></tr>
@@ -93,7 +93,7 @@ export function renderRoiReceiptHtml(input: {
         <tr><td style="padding:8px;border-bottom:1px solid #E2E6ED;">Est. Meta Direct Spend</td><td style="padding:8px;border-bottom:1px solid #E2E6ED;text-align:right;">₹${metaInr}</td></tr>
         <tr><td style="padding:8px;background:#FEF9C3;"><strong>Illustrative Savings vs +25% BSP*</strong></td><td style="padding:8px;background:#FEF9C3;text-align:right;"><strong>₹${savingsInr}</strong></td></tr>
       </table>
-      <p style="font-size:12px;color:#64748B;">*Illustrative comparison vs a +25% markup BSP using verified Oct 1, 2026 India Meta rates. Zest adds 0% markup and zero exit lock-in.</p>
+      <p style="font-size:12px;color:#64748B;">*Illustrative comparison vs a +25% markup BSP using verified Oct 1, 2026 India Meta rates. Desper adds 0% markup and zero exit lock-in.</p>
       <p style="margin-top:16px;">
         <a href="${escapeHtml(input.dashboardUrl)}" style="color:#0369A1;font-weight:600;">Open Dashboard</a> ·
         <a href="${escapeHtml(input.billingUrl)}" style="color:#0369A1;">Manage Billing / Export Data</a>

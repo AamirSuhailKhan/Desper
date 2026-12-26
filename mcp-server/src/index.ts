@@ -33,13 +33,13 @@ async function main(): Promise<void> {
 
   // Stderr only — stdout is reserved for the MCP protocol.
   console.error(
-    `Zest MCP server v${VERSION} ready — instance ${config.baseUrl}, ` +
+    `Desper MCP server v${VERSION} ready — instance ${config.baseUrl}, ` +
       `tool groups: ${groups.join(', ')}` +
       (config.enableWrites ? '' : ' (read-only; set ZEST_ENABLE_WRITES to allow changes)'),
   );
 }
 
 main().catch((err) => {
-  console.error(`Failed to start Zest MCP server: ${(err as Error).message}`);
+  console.error(`Failed to start Desper MCP server: ${(err as Error).message}`);
   process.exit(1);
 });

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { resolveSiteUrl } from "@/lib/site-url";
 
 /**
- * Allow search engines to index Zest's public marketing, pricing, demo,
+ * Allow search engines to index Desper's public marketing, pricing, demo,
  * solution, comparison, and help pages while disallowing authenticated
  * workspace screens, auth flows, invite tokens, internal prototypes, and APIs.
  */

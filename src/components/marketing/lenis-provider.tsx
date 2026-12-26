@@ -7,7 +7,7 @@ import Lenis from "lenis";
 import { useReducedMotion } from "@/lib/motion";
 
 /**
- * Smooth scrolling wrapper for public Zest marketing routes.
+ * Smooth scrolling wrapper for public Desper marketing routes.
  * Preserves native scroll containers inside interactive widgets (`data-lenis-prevent`),
  * honors `prefers-reduced-motion`, and resets scroll smoothly across route changes.
  */

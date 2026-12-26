@@ -1,19 +1,19 @@
-# Zest MCP Server (`wacrm-mcp`)
+# Desper MCP Server (`wacrm-mcp`)
 
-A [Model Context Protocol](https://modelcontextprotocol.io) server for **Zest — Zero-Markup WhatsApp CRM & Oct-2026 Cost Guard**. It lets MCP clients (Claude Desktop, Claude Code, Cursor, and other MCP hosts) query and operate your workspace over Zest's public [`/api/v1`](../docs/public-api.md) REST API.
+A [Model Context Protocol](https://modelcontextprotocol.io) server for **Desper — Zero-Markup WhatsApp CRM & Oct-2026 Cost Guard**. It lets MCP clients (Claude Desktop, Claude Code, Cursor, and other MCP hosts) query and operate your workspace over Desper's public [`/api/v1`](../docs/public-api.md) REST API.
 
 > **Package compatibility:** The npm package / binary identifier remains `wacrm-mcp`, API keys keep prefix `wacrm_live_`, and both `ZEST_*` (preferred) and `WACRM_*` (legacy alias) environment variables are supported.
 
 ## Prerequisites
 
-1. A running Zest workspace (Business or Agency plan required when `ENFORCE_PLAN_LIMITS=true`).
+1. A running Desper workspace (Business or Agency plan required when `ENFORCE_PLAN_LIMITS=true`).
 2. An API key created under **Settings → Power / Developer → API Keys** with the minimum required scopes.
 
 ## Configuration
 
 | Variable | Legacy Alias | Required | Purpose |
 | --- | --- | --- | --- |
-| `ZEST_BASE_URL` | `WACRM_BASE_URL` | yes | Base URL of your Zest instance, e.g. `https://app.example.com` |
+| `ZEST_BASE_URL` | `WACRM_BASE_URL` | yes | Base URL of your Desper instance, e.g. `https://app.example.com` |
 | `ZEST_API_KEY` | `WACRM_API_KEY` | yes | Workspace API key (`wacrm_live_...`) |
 | `ZEST_ENABLE_WRITES` | `WACRM_ENABLE_WRITES` | no | `true` to expose contact writes and single-message sending |
 | `ZEST_ENABLE_BROADCASTS` | `WACRM_ENABLE_BROADCASTS` | no | `true` to expose mass broadcasts (requires writes enabled) |

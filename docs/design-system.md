@@ -1,4 +1,4 @@
-# Zest Design System & Verified Tokens
+# Desper Design System & Verified Tokens
 
 ## 1. Emerald & Warm Ivory Palette (WCAG 2.2 AA Checked)
 
