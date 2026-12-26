@@ -117,15 +117,15 @@ export function LandingWorkspace() {
     <section
       id="tour"
       ref={ref}
-      className="border-y border-[#DADCE0] bg-[#17181A] py-20 text-white sm:py-24"
+      className="border-y border-[#CFD4DC] bg-[#E4E7EB] py-20 text-[#17181A] sm:py-24"
     >
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#FFD426]">
+            <span className="inline-flex items-center rounded-full border border-[#F2C313] bg-[#FFF5CC] px-3 py-1 text-xs font-semibold text-[#17181A]">
               Interactive tour
             </span>
-            <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.04em] sm:text-5xl">
+            <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.04em] text-[#17181A] sm:text-5xl">
               See what your day looks like with Desper.
             </h2>
           </div>
@@ -134,7 +134,7 @@ export function LandingWorkspace() {
             type="button"
             onClick={() => setPaused((p) => !p)}
             aria-label={paused ? "Resume automatic tour rotation" : "Pause automatic tour rotation"}
-            className="inline-flex h-10 w-fit items-center gap-1.5 rounded-full border border-white/20 px-4 text-xs font-semibold text-white hover:bg-white/10"
+            className="inline-flex h-10 w-fit items-center gap-1.5 rounded-full border border-[#C9CFD8] bg-white px-4 text-xs font-semibold text-[#17181A] hover:bg-[#F4F5F6]"
           >
             {paused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
             <span>{paused ? "Resume rotation" : "Pause rotation"}</span>
@@ -163,8 +163,8 @@ export function LandingWorkspace() {
                 className={cn(
                   "inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors",
                   selected
-                    ? "bg-[#FFD426] text-[#17181A]"
-                    : "border border-white/15 bg-white/5 text-[#E4E7EB] hover:bg-white/10",
+                    ? "bg-[#FFD426] text-[#17181A] shadow-xs"
+                    : "border border-[#C9CFD8] bg-white/80 text-[#4E535B] hover:bg-white hover:text-[#17181A]",
                 )}
               >
                 <Icon className="size-3.5" aria-hidden="true" />
@@ -175,7 +175,7 @@ export function LandingWorkspace() {
         </div>
 
         {/* Clean single-view panel — zero nested scrollbars */}
-        <div className="mt-6 rounded-2xl border border-white/15 bg-white p-6 text-[#17181A] sm:p-8">
+        <div className="mt-6 rounded-2xl border border-[#CFD4DC] bg-white p-6 text-[#17181A] shadow-[0_12px_32px_-16px_rgba(23,24,26,0.1)] sm:p-8">
           <AnimatePresence mode="wait">
             <motion.div
               key={active.id}

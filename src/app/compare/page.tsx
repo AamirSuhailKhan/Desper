@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
@@ -8,6 +9,8 @@ import {
   RESEARCH_VERIFIED_DATE,
   type FeatureAvailability,
 } from "@/lib/commercial/competitor-research";
+import { detectVisitorCurrency } from "@/lib/geo";
+import { formatPrice, getGeoPlanPrice } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -45,6 +48,18 @@ const SUMMARY_ROWS = [
   { label: "Sales tracking", key: "sales" },
   { label: "Data export & portability", key: "export" },
 ] as const;
+
+async function CompareDesperPrice() {
+  const currency = await detectVisitorCurrency();
+  const starter = formatPrice(getGeoPlanPrice("starter", currency, "monthly"), currency);
+  const growth = formatPrice(getGeoPlanPrice("growth", currency, "monthly"), currency);
+  const taxText = currency === "USD" ? "excl. local taxes" : "excl. 18% GST";
+  return (
+    <>
+      {starter}/mo (Starter, 2 seats) · {growth}/mo (Growth, 5 seats), {taxText}
+    </>
+  );
+}
 
 export default function ComparePage() {
   return (
@@ -97,7 +112,9 @@ export default function ComparePage() {
                   </span>
                 </th>
                 <td className="px-5 py-4 font-medium text-[#17181A]">
-                  ₹499/mo (Starter, 2 seats) · ₹999/mo (Growth, 5 seats), excl. 18% GST
+                  <Suspense fallback="₹499/mo (Starter, 2 seats) · ₹999/mo (Growth, 5 seats), excl. 18% GST">
+                    <CompareDesperPrice />
+                  </Suspense>
                 </td>
                 <td className="px-5 py-4 text-[#17181A]">
                   Direct Meta billing · 0% Desper markup
@@ -192,12 +209,12 @@ export default function ComparePage() {
         </div>
 
         {/* Silence unused SUMMARY_ROWS note: keep link to calculator */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#17181A] p-8 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#CFD4DC] bg-[#E4E7EB] p-8 text-[#17181A]">
           <div className="max-w-xl">
             <h2 className="font-display text-2xl font-bold">
               Want to check numbers for your own team size?
             </h2>
-            <p className="mt-2 text-sm text-[#B8BCC4]">
+            <p className="mt-2 text-sm text-[#4E535B]">
               Use our simple monthly estimator to compare subscription fees and message volume
               under Meta&apos;s October 2026 rules.
             </p>

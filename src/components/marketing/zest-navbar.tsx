@@ -140,17 +140,15 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
   };
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 w-full border-b transition-colors duration-200",
-        scrolled || !heroOverlay
-          ? "border-[#DADCE0] bg-white/95 backdrop-blur-md"
-          : "border-transparent bg-white/80 backdrop-blur-sm",
-      )}
-    >
+    <header className="pointer-events-none sticky top-0 z-50 w-full px-4 pt-3 sm:px-6 sm:pt-4">
       <div
         ref={navRef}
-        className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
+        className={cn(
+          "pointer-events-auto mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 rounded-xl border px-4 backdrop-blur-md transition-[border-color,box-shadow,background-color] duration-200 sm:px-6",
+          scrolled || !heroOverlay
+            ? "border-[#C9CFD8] bg-[#E4E7EB]/92 shadow-[0_12px_32px_-12px_rgba(23,24,26,0.18)]"
+            : "border-[#D0D5DD] bg-[#E4E7EB]/85 shadow-sm",
+        )}
       >
         <div className="flex items-center gap-8">
           <Link
@@ -159,7 +157,7 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
             onClick={() => setOpenMenu(null)}
             className="inline-flex min-h-[44px] items-center rounded-md focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none md:min-h-0"
           >
-            <ZestLogo size="md" />
+            <ZestLogo size="sm" />
           </Link>
 
           <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
@@ -173,8 +171,8 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none",
                   openMenu === "product"
-                    ? "bg-[#E4E7EB] text-[#17181A]"
-                    : "text-[#17181A] hover:bg-[#F4F5F6]",
+                    ? "bg-white text-[#17181A] shadow-xs"
+                    : "text-[#17181A] hover:bg-white/70",
                 )}
               >
                 <span>Product</span>
@@ -242,8 +240,8 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none",
                   openMenu === "solutions"
-                    ? "bg-[#E4E7EB] text-[#17181A]"
-                    : "text-[#17181A] hover:bg-[#F4F5F6]",
+                    ? "bg-white text-[#17181A] shadow-xs"
+                    : "text-[#17181A] hover:bg-white/70",
                 )}
               >
                 <span>Solutions</span>
@@ -306,7 +304,7 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
             <Link
               href="/compare"
               onClick={() => setOpenMenu(null)}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[#17181A] transition-colors hover:bg-[#F4F5F6] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-[#17181A] transition-colors hover:bg-white/70 focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
             >
               Compare
             </Link>
@@ -314,7 +312,7 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
             <Link
               href="/pricing"
               onClick={() => setOpenMenu(null)}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[#17181A] transition-colors hover:bg-[#F4F5F6] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-[#17181A] transition-colors hover:bg-white/70 focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
             >
               Pricing
             </Link>
@@ -329,8 +327,8 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none",
                   openMenu === "resources"
-                    ? "bg-[#E4E7EB] text-[#17181A]"
-                    : "text-[#17181A] hover:bg-[#F4F5F6]",
+                    ? "bg-white text-[#17181A] shadow-xs"
+                    : "text-[#17181A] hover:bg-white/70",
                 )}
               >
                 <span>Resources</span>
@@ -387,14 +385,14 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
           {!isAuthenticated ? (
             <Link
               href="/login"
-              className="rounded-lg px-3.5 py-2 text-sm font-medium text-[#17181A] transition-colors hover:bg-[#F4F5F6] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
+              className="rounded-lg px-3.5 py-2 text-sm font-medium text-[#17181A] transition-colors hover:bg-white/70 focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
             >
               Sign in
             </Link>
           ) : null}
           <Link
             href={authCta.primaryHref}
-            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#FFD426] px-5 text-sm font-semibold text-[#17181A] transition-colors hover:bg-[#F2C313] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#FFD426] px-5 text-sm font-semibold text-[#17181A] transition-colors hover:bg-[#F2C313] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
           >
             <span>{isAuthenticated ? "Open dashboard" : "Get started"}</span>
             <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -418,7 +416,7 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
           <SheetHeader className="border-b border-[#E4E7EB] px-5 py-4 text-left">
             <SheetTitle>
               <Link href="/" onClick={() => setMobileOpen(false)}>
-                <ZestLogo size="md" />
+                <ZestLogo size="sm" />
               </Link>
             </SheetTitle>
           </SheetHeader>
@@ -491,7 +489,7 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="flex min-h-[44px] items-center justify-center rounded-full border border-[#DADCE0] bg-white font-semibold text-[#17181A]"
+                  className="flex min-h-[44px] items-center justify-center rounded-lg border border-[#DADCE0] bg-white font-semibold text-[#17181A]"
                 >
                   Sign in
                 </Link>
@@ -499,7 +497,7 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
               <Link
                 href={authCta.primaryHref}
                 onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[#FFD426] font-semibold text-[#17181A] hover:bg-[#F2C313]"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#FFD426] font-semibold text-[#17181A] hover:bg-[#F2C313]"
               >
                 <span>{isAuthenticated ? "Open dashboard" : "Get started"}</span>
                 <ArrowRight className="size-4" aria-hidden="true" />

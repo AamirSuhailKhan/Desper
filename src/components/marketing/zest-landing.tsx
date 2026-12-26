@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { MotionConfig, motion, useScroll, useSpring } from "motion/react";
 
 import { LenisProvider } from "@/components/marketing/lenis-provider";
@@ -20,7 +21,13 @@ import { LandingWorkspace } from "@/components/marketing/landing/landing-workspa
 import { useReducedMotion } from "@/lib/motion";
 import "./zest-landing.css";
 
-export function ZestLanding() {
+export function ZestLanding({
+  compareSlot,
+  pricingSlot,
+}: {
+  compareSlot?: ReactNode;
+  pricingSlot?: ReactNode;
+} = {}) {
   const reducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -57,8 +64,8 @@ export function ZestLanding() {
             <LandingWorkspace />
             <LandingAutomationSection />
             <LandingIndustries />
-            <LandingComparePreview />
-            <LandingPricingOverview />
+            {compareSlot ?? <LandingComparePreview />}
+            {pricingSlot ?? <LandingPricingOverview />}
             <LandingFaqSection />
             <LandingClosingAndFooter />
           </main>

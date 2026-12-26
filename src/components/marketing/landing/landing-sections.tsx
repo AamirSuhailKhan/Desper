@@ -5,13 +5,21 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Check, ChevronDown } from "lucide-react";
 
+import { CurrencySwitcher } from "@/components/marketing/currency-switcher";
 import { ZestFooter } from "@/components/marketing/zest-footer";
 import { SOLUTIONS_CATALOG } from "@/lib/commercial/catalogs";
 import {
   COMPETITOR_DOSSIERS,
   RESEARCH_VERIFIED_DATE,
 } from "@/lib/commercial/competitor-research";
-import { formatInr, PLAN_DEFAULTS, PRICING_PLANS } from "@/lib/commercial/plans";
+import { PLAN_DEFAULTS, PRICING_PLANS } from "@/lib/commercial/plans";
+import {
+  formatCount,
+  formatPrice,
+  getGeoPlanPrice,
+  getPricingSubtitle,
+  type SupportedCurrency,
+} from "@/lib/pricing";
 import { EASING, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -63,7 +71,14 @@ export function LandingIndustries() {
   );
 }
 
-export function LandingComparePreview() {
+export function LandingComparePreview({
+  initialCurrency = "INR",
+}: {
+  initialCurrency?: SupportedCurrency;
+} = {}) {
+  const starterPrice = formatPrice(getGeoPlanPrice("starter", initialCurrency, "monthly"), initialCurrency);
+  const growthPrice = formatPrice(getGeoPlanPrice("growth", initialCurrency, "monthly"), initialCurrency);
+
   return (
     <section className="mx-auto max-w-[1280px] px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -101,7 +116,7 @@ export function LandingComparePreview() {
             <tr className="bg-[#FFF5CC]/65">
               <th className="px-5 py-4 font-bold text-[#17181A]">Desper</th>
               <td className="px-5 py-4 font-semibold text-[#17181A]">
-                ₹499/mo (Starter) · ₹999/mo (Growth)
+                {starterPrice}/mo (Starter) · {growthPrice}/mo (Growth)
               </td>
               <td className="px-5 py-4 text-[#17181A]">Direct Meta rates (0% Desper markup)</td>
               <td className="px-5 py-4 text-right">
@@ -134,7 +149,13 @@ export function LandingComparePreview() {
   );
 }
 
-export function LandingPricingOverview() {
+export function LandingPricingOverview({
+  initialCurrency = "INR",
+}: {
+  initialCurrency?: SupportedCurrency;
+} = {}) {
+  const [currency, setCurrency] = useState<SupportedCurrency>(initialCurrency);
+
   return (
     <section className="border-y border-[#DADCE0] bg-white py-20 sm:py-24">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
@@ -146,9 +167,11 @@ export function LandingPricingOverview() {
             Simple plans. Zero message markup.
           </h2>
           <p className="mt-3 text-base text-[#62666D]">
-            Start with a {PLAN_DEFAULTS.trialDays}-day free trial. Prices exclude 18% GST and
-            WhatsApp messaging charges paid directly to Meta.
+            {getPricingSubtitle(currency, PLAN_DEFAULTS.trialDays)}
           </p>
+          <div className="mt-5 flex justify-center">
+            <CurrencySwitcher currency={currency} onChange={setCurrency} />
+          </div>
         </div>
 
         <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -158,7 +181,7 @@ export function LandingPricingOverview() {
               className={cn(
                 "flex flex-col justify-between rounded-2xl border p-6",
                 plan.highlighted
-                  ? "border-[#17181A] bg-[#17181A] text-white"
+                  ? "border-2 border-[#FFD426] bg-[#E4E7EB] text-[#17181A] shadow-[0_16px_36px_-16px_rgba(23,24,26,0.14)]"
                   : "border-[#DADCE0] bg-[#F4F5F6] text-[#17181A]",
               )}
             >
@@ -172,11 +195,11 @@ export function LandingPricingOverview() {
                   ) : null}
                 </div>
                 <p className="mt-4 font-display text-3xl font-bold tabular-nums">
-                  {formatInr(plan.monthlyPriceInr)}
+                  {formatPrice(getGeoPlanPrice(plan.id, currency, "monthly"), currency)}
                   <span
                     className={cn(
                       "ml-1 text-xs font-normal",
-                      plan.highlighted ? "text-[#B8BCC4]" : "text-[#62666D]",
+                      plan.highlighted ? "text-[#4E535B]" : "text-[#62666D]",
                     )}
                   >
                     /mo
@@ -185,30 +208,21 @@ export function LandingPricingOverview() {
                 <ul className="mt-5 space-y-2 text-xs">
                   <li className="flex items-center gap-2">
                     <Check
-                      className={cn(
-                        "size-3.5 shrink-0",
-                        plan.highlighted ? "text-[#FFD426]" : "text-[#15803D]",
-                      )}
+                      className="size-3.5 shrink-0 text-[#15803D]"
                     />
                     <span>{plan.seats} team members</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Check
-                      className={cn(
-                        "size-3.5 shrink-0",
-                        plan.highlighted ? "text-[#FFD426]" : "text-[#15803D]",
-                      )}
+                      className="size-3.5 shrink-0 text-[#15803D]"
                     />
                     <span>{plan.whatsappNumbers} WhatsApp number{plan.whatsappNumbers > 1 ? "s" : ""}</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Check
-                      className={cn(
-                        "size-3.5 shrink-0",
-                        plan.highlighted ? "text-[#FFD426]" : "text-[#15803D]",
-                      )}
+                      className="size-3.5 shrink-0 text-[#15803D]"
                     />
-                    <span>{plan.maxContacts.toLocaleString("en-IN")} customers</span>
+                    <span>{formatCount(plan.maxContacts, currency)} customers</span>
                   </li>
                 </ul>
               </div>
@@ -350,12 +364,12 @@ export function LandingClosingAndFooter() {
   return (
     <>
       <section className="mx-auto max-w-[1280px] px-4 pb-20 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-start justify-between gap-8 rounded-[28px] bg-[#17181A] p-8 text-white sm:p-14 md:flex-row md:items-center">
+        <div className="flex flex-col items-start justify-between gap-8 rounded-[28px] border border-[#CFD4DC] bg-[#E4E7EB] p-8 text-[#17181A] sm:p-14 md:flex-row md:items-center">
           <div className="max-w-xl">
             <h2 className="font-display text-3xl font-bold tracking-[-0.04em] sm:text-5xl">
               Bring your team&apos;s WhatsApp work into one calm place.
             </h2>
-            <p className="mt-4 text-base text-[#B8BCC4]">
+            <p className="mt-4 text-base text-[#4E535B]">
               Start with our 14-day free trial or explore the interactive tour first.
             </p>
           </div>
@@ -369,7 +383,7 @@ export function LandingClosingAndFooter() {
             </Link>
             <Link
               href="/demo"
-              className="inline-flex h-12 items-center rounded-full border border-white/25 px-7 text-sm font-semibold text-white hover:bg-white/10"
+              className="inline-flex h-12 items-center rounded-full border border-[#C9CFD8] bg-white px-7 text-sm font-semibold text-[#17181A] hover:bg-[#F4F5F6]"
             >
               See product tour
             </Link>

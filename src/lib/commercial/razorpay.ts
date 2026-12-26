@@ -1,4 +1,9 @@
 import crypto from "node:crypto";
+import {
+  getInrRazorpayPlanEnvKey,
+  getUsdRazorpayPlanEnvKey,
+  type SupportedCurrency,
+} from "@/lib/pricing";
 import type { PlanId } from "./plans";
 
 export interface RazorpayConfig {
@@ -17,8 +22,12 @@ export function getRazorpayCredentials(): { keyId: string; keySecret: string } |
 export function getRazorpayPlanId(
   planCode: PlanId,
   billingCycle: "monthly" | "annual",
+  currency: SupportedCurrency = "INR",
 ): string | null {
-  const envKey = `RAZORPAY_PLAN_${planCode.toUpperCase()}_${billingCycle.toUpperCase()}`;
+  const envKey =
+    currency === "USD"
+      ? getUsdRazorpayPlanEnvKey(planCode, billingCycle)
+      : getInrRazorpayPlanEnvKey(planCode, billingCycle);
   const value = process.env[envKey]?.trim();
   return value || null;
 }

@@ -17,9 +17,9 @@ const MARK_SIZE = {
 } as const;
 
 const WORDMARK_SIZE = {
-  sm: "text-base",
-  md: "text-lg",
-  lg: "text-2xl",
+  sm: "text-[17px] leading-none",
+  md: "text-[19px] leading-none",
+  lg: "text-2xl leading-none",
 } as const;
 
 /**
@@ -36,10 +36,10 @@ export function ZestMark({
   const frontFill = tone === "mono" ? "fill-[#17181A] dark:fill-[#F4F5F6]" : "fill-[#FFD426]";
   const foldFill =
     tone === "inverse"
-      ? "fill-[#3F444E]"
+      ? "fill-[#FFFFFF]"
       : tone === "mono"
         ? "fill-[#62666D] dark:fill-[#9CA3AF]"
-        : "fill-[#17181A] dark:fill-[#3F444E]";
+        : "fill-[#17181A] dark:fill-[#FFFFFF]";
 
   return (
     <span
@@ -114,7 +114,7 @@ export function ZestLogo({
   }
 
   return (
-    <span className={cn("inline-flex items-center gap-2.5 select-none", className)}>
+    <span className={cn("inline-flex items-center gap-2 select-none", className)}>
       <ZestMark tone={tone} className={MARK_SIZE[size]} />
       <span
         className={cn(

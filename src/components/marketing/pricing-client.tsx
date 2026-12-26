@@ -5,72 +5,103 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { ArrowRight, Check, Info } from "lucide-react";
 
+import { CurrencySwitcher } from "@/components/marketing/currency-switcher";
 import {
   BILLING_TRANSPARENCY,
   CONCIERGE_SETUP_ADDON,
   PLAN_DEFAULTS,
   formatInr,
-  getPlanPriceInr,
   PRICING_PLANS,
 } from "@/lib/commercial/plans";
+import {
+  formatCount,
+  formatPrice,
+  getGeoPlanPrice,
+  getPricingSubtitle,
+  type SupportedCurrency,
+} from "@/lib/pricing";
 import { EASING, SPRING, getStaggerDelay, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-const PLAIN_PLAN_HIGHLIGHTS: Record<string, readonly string[]> = {
-  starter: [
-    "1 WhatsApp Business number",
-    "2 team members included",
-    "Up to 2,000 customers",
-    "Up to 3 automatic tasks",
-    "Live monthly free-reply tracker",
-    "Export your data anytime",
-  ],
-  growth: [
-    "1 WhatsApp Business number",
-    "5 team members included",
-    "Up to 10,000 customers",
-    "Up to 15 automatic tasks",
-    "Sales boards & follow-up reminders",
-    "Optional AI reply helper (your own account)",
-    "Guided setup included free on annual billing",
-  ],
-  business: [
-    "Up to 3 WhatsApp Business numbers",
-    "15 team members included",
-    "Up to 50,000 customers",
-    "Unlimited automatic tasks",
-    "Optional AI reply helper",
-    "Priority email support & free annual setup",
-  ],
-  agency: [
-    "Up to 10 WhatsApp Business numbers",
-    "25 team members included",
-    "Up to 100,000 customers",
-    "Unlimited automatic tasks",
-    "20% recurring referral share",
-    "Dedicated onboarding & free annual setup",
-  ],
-};
+function getPlainPlanHighlights(planId: string, currency: SupportedCurrency): readonly string[] {
+  const maxContacts = formatCount(
+    PRICING_PLANS.find((p) => p.id === planId)?.maxContacts ?? 0,
+    currency,
+  );
+  switch (planId) {
+    case "starter":
+      return [
+        "1 WhatsApp Business number",
+        "2 team members included",
+        `Up to ${maxContacts} customers`,
+        "Up to 3 automatic tasks",
+        "Live monthly free-reply tracker",
+        "Export your data anytime",
+      ];
+    case "growth":
+      return [
+        "1 WhatsApp Business number",
+        "5 team members included",
+        `Up to ${maxContacts} customers`,
+        "Up to 15 automatic tasks",
+        "Sales boards & follow-up reminders",
+        "Optional AI reply helper (your own account)",
+        "Guided setup included free on annual billing",
+      ];
+    case "business":
+      return [
+        "Up to 3 WhatsApp Business numbers",
+        "15 team members included",
+        `Up to ${maxContacts} customers`,
+        "Unlimited automatic tasks",
+        "Optional AI reply helper",
+        "Priority email support & free annual setup",
+      ];
+    case "agency":
+      return [
+        "Up to 10 WhatsApp Business numbers",
+        "25 team members included",
+        `Up to ${maxContacts} customers`,
+        "Unlimited automatic tasks",
+        "20% recurring referral share",
+        "Dedicated onboarding & free annual setup",
+      ];
+    default:
+      return [];
+  }
+}
 
-export function PricingClient() {
+export function PricingClient({
+  initialCurrency = "INR",
+}: {
+  initialCurrency?: SupportedCurrency;
+} = {}) {
   const reducedMotion = useReducedMotion();
   const [interval, setInterval] = useState<"monthly" | "annual">("monthly");
+  const [currency, setCurrency] = useState<SupportedCurrency>(initialCurrency);
+  const taxNote = currency === "USD" ? "Local taxes may apply" : "+18% GST";
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
       {/* Header */}
       <div className="mx-auto max-w-3xl text-center">
         <span className="inline-flex items-center rounded-full border border-[#F2C313] bg-[#FFF5CC] px-3 py-1 text-xs font-semibold text-[#17181A]">
-          Clear INR pricing
+          Clear {currency} pricing
         </span>
         <h1 className="mt-4 font-display text-4xl font-bold tracking-[-0.04em] text-[#17181A] sm:text-5xl">
           Simple workspace plans. No hidden message markup.
         </h1>
         <p className="mt-4 text-base leading-relaxed text-[#62666D] sm:text-lg">
           Pay Desper one monthly or annual fee starting at{" "}
-          <strong className="text-[#17181A]">{formatInr(PRICING_PLANS[0].monthlyPriceInr)}/month</strong>.
-          WhatsApp messaging charges are billed directly to you by Meta at official rates.
+          <strong className="text-[#17181A]">
+            {formatPrice(getGeoPlanPrice("starter", currency, "monthly"), currency)}/month
+          </strong>
+          . {getPricingSubtitle(currency, PLAN_DEFAULTS.trialDays)}
         </p>
+
+        <div className="mt-5 flex justify-center">
+          <CurrencySwitcher currency={currency} onChange={setCurrency} />
+        </div>
 
         {/* Monthly / Annual switch */}
         <div
@@ -112,8 +143,8 @@ export function PricingClient() {
       {/* Pricing cards grid */}
       <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         {PRICING_PLANS.map((plan, planIdx) => {
-          const price = getPlanPriceInr(plan, interval);
-          const highlights = PLAIN_PLAN_HIGHLIGHTS[plan.id] ?? plan.features;
+          const price = getGeoPlanPrice(plan.id, currency, interval);
+          const highlights = getPlainPlanHighlights(plan.id, currency);
 
           return (
             <motion.div
@@ -128,7 +159,7 @@ export function PricingClient() {
               className={cn(
                 "flex flex-col justify-between rounded-2xl border p-6",
                 plan.highlighted
-                  ? "border-[#17181A] bg-[#17181A] text-white shadow-[0_20px_44px_-16px_rgba(23,24,26,0.28)]"
+                  ? "border-2 border-[#FFD426] bg-[#E4E7EB] text-[#17181A] shadow-[0_20px_44px_-16px_rgba(23,24,26,0.14)]"
                   : "border-[#DADCE0] bg-white text-[#17181A]",
               )}
             >
@@ -144,7 +175,7 @@ export function PricingClient() {
                 <p
                   className={cn(
                     "mt-2 text-xs leading-relaxed",
-                    plan.highlighted ? "text-[#B8BCC4]" : "text-[#62666D]",
+                    plan.highlighted ? "text-[#4E535B]" : "text-[#62666D]",
                   )}
                 >
                   {plan.tagline}
@@ -152,12 +183,12 @@ export function PricingClient() {
 
                 <div className="mt-6 flex items-baseline gap-1">
                   <span className="font-display text-4xl font-bold tracking-[-0.04em] tabular-nums">
-                    {formatInr(price)}
+                    {formatPrice(price, currency)}
                   </span>
                   <span
                     className={cn(
                       "text-xs",
-                      plan.highlighted ? "text-[#B8BCC4]" : "text-[#62666D]",
+                      plan.highlighted ? "text-[#4E535B]" : "text-[#62666D]",
                     )}
                   >
                     / month
@@ -166,25 +197,22 @@ export function PricingClient() {
                 <p
                   className={cn(
                     "mt-1 text-[11px]",
-                    plan.highlighted ? "text-[#B8BCC4]" : "text-[#62666D]",
+                    plan.highlighted ? "text-[#4E535B]" : "text-[#62666D]",
                   )}
                 >
                   {interval === "annual"
-                    ? `Billed annually (${formatInr(price * 12)}/yr) · +18% GST`
-                    : "Billed monthly · +18% GST"}
+                    ? `Billed annually (${formatPrice(price * 12, currency)}/yr) · ${taxNote}`
+                    : `Billed monthly · ${taxNote}`}
                 </p>
 
                 <ul className="mt-6 space-y-2.5 text-xs">
                   {highlights.map((item) => (
                     <li key={item} className="flex items-start gap-2">
                       <Check
-                        className={cn(
-                          "mt-0.5 size-3.5 shrink-0",
-                          plan.highlighted ? "text-[#FFD426]" : "text-[#15803D]",
-                        )}
+                        className="mt-0.5 size-3.5 shrink-0 text-[#15803D]"
                         aria-hidden="true"
                       />
-                      <span className={plan.highlighted ? "text-[#E4E7EB]" : "text-[#17181A]"}>
+                      <span className="text-[#17181A]">
                         {item}
                       </span>
                     </li>
@@ -251,7 +279,7 @@ export function PricingClient() {
               <th className="px-5 py-3.5 font-semibold text-[#17181A]">Customer limit</th>
               {PRICING_PLANS.map((p) => (
                 <td key={p.id} className={cn("px-5 py-3.5 tabular-nums", p.highlighted && "bg-[#FFF5CC]/40 font-semibold")}>
-                  {p.maxContacts.toLocaleString("en-IN")}
+                  {formatCount(p.maxContacts, currency)}
                 </td>
               ))}
             </tr>
@@ -310,9 +338,9 @@ export function PricingClient() {
         <div className="rounded-2xl border border-[#DADCE0] bg-white p-5">
           <h3 className="text-sm font-bold text-[#17181A]">Taxes &amp; cancellation</h3>
           <p className="mt-2 text-xs leading-relaxed text-[#62666D]">
-            All listed prices exclude 18% GST. Cancel renewal in one click anytime before your next
-            billing date. Your past messages and full customer export stay available even if a plan
-            is paused or canceled.
+            {currency === "USD"
+              ? "Prices exclude WhatsApp messaging charges paid directly to Meta. Local taxes may apply. International credit/debit cards are accepted for USD plans (UPI AutoPay is INR-only)."
+              : "All listed prices exclude 18% GST. Cancel renewal in one click anytime before your next billing date. Your past messages and full customer export stay available even if a plan is paused or canceled."}
           </p>
         </div>
       </div>

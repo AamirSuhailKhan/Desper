@@ -37,11 +37,17 @@ vi.mock("@/lib/commercial/razorpay", async (importOriginal) => ({
 
 import { POST } from "./route";
 
-const checkout = (planCode: string, billingCycle = "monthly") =>
+const checkout = (
+  planCode: string,
+  billingCycle = "monthly",
+  headers: Record<string, string> = {},
+  extraBody: Record<string, unknown> = {},
+) =>
   POST(
     new Request("http://localhost/api/billing/checkout", {
       method: "POST",
-      body: JSON.stringify({ planCode, billingCycle }),
+      headers,
+      body: JSON.stringify({ planCode, billingCycle, ...extraBody }),
     }),
   );
 
@@ -82,6 +88,42 @@ describe("POST /api/billing/checkout", () => {
   it("does not create a subscription when the current one cannot be read", async () => {
     h.readError = { message: "timeout" };
     expect((await checkout("growth")).status).toBe(500);
+    expect(h.create).not.toHaveBeenCalled();
+  });
+
+  it("derives USD plan and ignores any spoofed client amount for international visitors", async () => {
+    vi.stubEnv("RAZORPAY_PLAN_GROWTH_USD", "plan_g_usd");
+    const res = await checkout(
+      "growth",
+      "monthly",
+      { "x-vercel-ip-country": "US" },
+      { amount: 1, currency: "INR" },
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body).toMatchObject({
+      currency: "USD",
+      amount: 19,
+    });
+    expect(body.paymentMethodNote).toContain("UPI AutoPay is available for INR billing only");
+    expect(h.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        planId: "plan_g_usd",
+        notes: expect.objectContaining({ currency: "USD" }),
+      }),
+    );
+  });
+
+  it("respects desper_currency=USD cookie override and returns 503 when USD plan env is missing", async () => {
+    vi.stubEnv("RAZORPAY_PLAN_GROWTH_USD", "");
+    const res = await checkout("growth", "monthly", {
+      "x-vercel-ip-country": "IN",
+      cookie: "desper_currency=USD",
+    });
+    expect(res.status).toBe(503);
+    const body = await res.json();
+    expect(body.code).toBe("BILLING_NOT_CONFIGURED");
+    expect(body.error).toContain("RAZORPAY_PLAN_GROWTH_USD");
     expect(h.create).not.toHaveBeenCalled();
   });
 });

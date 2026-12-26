@@ -11,6 +11,13 @@ import {
   getRazorpayCredentials,
   getRazorpayPlanId,
 } from "@/lib/commercial/razorpay";
+import { detectCurrencyFromRequest } from "@/lib/geo";
+import {
+  getCheckoutPaymentMethodNote,
+  getGeoPlanPrice,
+  getInrRazorpayPlanEnvKey,
+  getUsdRazorpayPlanEnvKey,
+} from "@/lib/pricing";
 
 const CheckoutSchema = z.object({
   planCode: z.enum(["starter", "growth", "business", "agency"]),
@@ -32,15 +39,24 @@ export async function POST(request: Request) {
 
     const { planCode, billingCycle } = parsed.data;
     const plan = PLAN_BY_ID[planCode];
+    // Never trust a client-supplied price or currency: derive currency strictly
+    // server-side from the desper_currency override cookie or geo IP headers.
+    const currency = detectCurrencyFromRequest(request);
+    const monthlyAmount = getGeoPlanPrice(planCode, currency, billingCycle);
+    const expectedEnvKey =
+      currency === "USD"
+        ? getUsdRazorpayPlanEnvKey(planCode, billingCycle)
+        : getInrRazorpayPlanEnvKey(planCode, billingCycle);
     const creds = getRazorpayCredentials();
-    const razorpayPlanId = getRazorpayPlanId(planCode, billingCycle);
+    const razorpayPlanId = getRazorpayPlanId(planCode, billingCycle, currency);
 
     if (!creds || !razorpayPlanId) {
       return NextResponse.json(
         {
           error:
-            "Razorpay billing is not configured in this environment yet. Set RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, and plan ID env vars to enable live checkout.",
+            `Razorpay ${currency} billing is not configured in this environment yet. Set RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, and ${expectedEnvKey} to enable live ${currency} checkout.`,
           code: "BILLING_NOT_CONFIGURED",
+          currency,
         },
         { status: 503 },
       );
@@ -79,6 +95,7 @@ export async function POST(request: Request) {
         account_id: ctx.accountId,
         plan_code: planCode,
         billing_cycle: billingCycle,
+        currency,
       },
     });
 
@@ -93,6 +110,9 @@ export async function POST(request: Request) {
       planCode,
       planName: plan.name,
       billingCycle,
+      currency,
+      amount: billingCycle === "annual" ? monthlyAmount * 12 : monthlyAmount,
+      paymentMethodNote: getCheckoutPaymentMethodNote(currency),
       conciergeSetupIncludedFree: isConciergeSetupFree(planCode, billingCycle),
     });
   } catch (err) {

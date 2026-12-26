@@ -37,56 +37,56 @@ export function AuthScreen({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        {/* Right column: charcoal editorial showcase */}
+        {/* Right column: light silver editorial showcase */}
         <aside
           aria-hidden="true"
-          className="relative hidden flex-col justify-between overflow-hidden bg-[#17181A] p-10 text-white lg:flex"
+          className="relative hidden flex-col justify-between overflow-hidden border-l border-[#CFD4DC] bg-[#E4E7EB] p-10 text-[#17181A] lg:flex"
         >
-          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-[#FFD426]">
+          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#F2C313] bg-[#FFF5CC] px-3 py-1 text-xs font-medium text-[#17181A]">
             <span className="size-1.5 rounded-full bg-[#FFD426]" />
             <span>Simple WhatsApp workspace</span>
           </div>
 
           <div className="space-y-6">
-            <h2 className="font-display text-3xl font-bold leading-tight tracking-[-0.03em]">
+            <h2 className="font-display text-3xl font-bold leading-tight tracking-[-0.03em] text-[#17181A]">
               More customers.
               <br />
               Less busywork.
             </h2>
 
             <div className="space-y-3">
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+              <div className="rounded-2xl border border-[#CFD4DC] bg-white p-4">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-2 font-semibold text-white">
-                    <MessageSquare className="size-3.5 text-[#FFD426]" />
+                  <span className="inline-flex items-center gap-2 font-semibold text-[#17181A]">
+                    <MessageSquare className="size-3.5 text-[#17181A]" />
                     <span>Rohan Kulkarni</span>
                   </span>
                   <span className="rounded-full bg-[#FFD426] px-2 py-0.5 text-[10px] font-bold text-[#17181A]">
                     Assigned
                   </span>
                 </div>
-                <p className="mt-2 text-xs text-[#B8BCC4]">
+                <p className="mt-2 text-xs text-[#62666D]">
                   “Saturday 11 AM works well. Please share the directions.”
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+              <div className="rounded-2xl border border-[#CFD4DC] bg-white p-4">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-2 font-semibold text-white">
-                    <Users className="size-3.5 text-[#FFD426]" />
+                  <span className="inline-flex items-center gap-2 font-semibold text-[#17181A]">
+                    <Users className="size-3.5 text-[#17181A]" />
                     <span>Shared team workspace</span>
                   </span>
-                  <span className="text-[11px] text-[#B8BCC4]">Example</span>
+                  <span className="text-[11px] text-[#62666D]">Example</span>
                 </div>
-                <div className="mt-2.5 flex items-center gap-2 text-xs text-[#E4E7EB]">
-                  <Check className="size-3.5 text-[#FFD426]" />
+                <div className="mt-2.5 flex items-center gap-2 text-xs text-[#4E535B]">
+                  <Check className="size-3.5 text-[#15803D]" />
                   <span>Every chat, customer note, and follow-up in one place</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <p className="text-xs text-[#9CA3AF]">
+          <p className="text-xs text-[#4E535B]">
             Direct Meta WhatsApp connection · Cancel anytime in one click.
           </p>
         </aside>

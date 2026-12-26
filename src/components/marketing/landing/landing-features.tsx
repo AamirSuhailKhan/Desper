@@ -158,26 +158,30 @@ export function LandingFeaturesGrid() {
             {/* 2. Customers */}
             <article
               id="customers"
-              className="flex flex-col justify-between rounded-2xl border border-[#DADCE0] bg-[#17181A] p-6 text-white sm:p-8 lg:col-span-5"
+              className="flex flex-col justify-between rounded-2xl border border-[#CFD4DC] bg-[#E4E7EB] p-6 text-[#17181A] sm:p-8 lg:col-span-5"
             >
               <div>
-                <span className="inline-flex size-10 items-center justify-center rounded-xl bg-white/10 text-[#FFD426]">
+                <span className="inline-flex size-10 items-center justify-center rounded-xl bg-[#FFD426] text-[#17181A]">
                   <Users className="size-5" aria-hidden="true" />
                 </span>
-                <h3 className="mt-4 font-display text-2xl font-bold">Know every customer.</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#B8BCC4]">
+                <h3 className="mt-4 font-display text-2xl font-bold text-[#17181A]">
+                  Know every customer.
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#4E535B]">
                   Keep customer information and previous conversations together so nobody has to
                   repeat themselves.
                 </p>
               </div>
-              <div className="mt-6 rounded-xl border border-white/15 bg-white/5 p-4 text-xs">
-                <p className="font-semibold text-white">Rohan Kulkarni · Example</p>
-                <p className="mt-1 text-[#B8BCC4]">Interested in 3BHK · Prefers Saturday morning</p>
+              <div className="mt-6 rounded-xl border border-[#CFD4DC] bg-white p-4 text-xs">
+                <p className="font-semibold text-[#17181A]">Rohan Kulkarni · Example</p>
+                <p className="mt-1 text-[#62666D]">Interested in 3BHK · Prefers Saturday morning</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   <span className="rounded-full bg-[#FFD426] px-2 py-0.5 text-[10px] font-bold text-[#17181A]">
                     Site visit
                   </span>
-                  <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px]">Returning</span>
+                  <span className="rounded-full border border-[#DADCE0] bg-[#F4F5F6] px-2 py-0.5 text-[10px] font-medium text-[#17181A]">
+                    Returning
+                  </span>
                 </div>
               </div>
             </article>

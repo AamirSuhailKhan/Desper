@@ -19,6 +19,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { CurrencySwitcher } from "@/components/marketing/currency-switcher";
 import { SettingsPanelHead } from "@/components/settings/settings-panel-head";
 import { useAuth } from "@/hooks/use-auth";
 import {
@@ -27,9 +28,17 @@ import {
   PLAN_DEFAULTS,
   PRICING_PLANS,
   formatInr,
-  getPlanPriceInr,
   type PlanId,
 } from "@/lib/commercial/plans";
+import {
+  CURRENCY_COOKIE_NAME,
+  formatCount,
+  formatPrice,
+  getCheckoutPaymentMethodNote,
+  getGeoPlanPrice,
+  parseCurrencyOverride,
+  type SupportedCurrency,
+} from "@/lib/pricing";
 import type { AccountUsageSnapshot } from "@/lib/commercial/entitlements";
 import { cn } from "@/lib/utils";
 
@@ -82,7 +91,19 @@ export function BillingPanel() {
   const [snapshot, setSnapshot] = useState<AccountUsageSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [cycle, setCycle] = useState<"monthly" | "annual">("annual");
+  const [currency, setCurrency] = useState<SupportedCurrency>("INR");
   const [busyAction, setBusyAction] = useState<string | null>(null);
+
+  useEffect(() => {
+    const match = document.cookie
+      .split(";")
+      .map((part) => part.trim())
+      .find((part) => part.startsWith(`${CURRENCY_COOKIE_NAME}=`));
+    const parsed = parseCurrencyOverride(match?.split("=")[1] ?? null);
+    if (parsed) {
+      setCurrency(parsed);
+    }
+  }, []);
 
   const loadStatus = useCallback(async () => {
     try {
@@ -169,7 +190,7 @@ export function BillingPanel() {
     <section className="max-w-4xl space-y-6">
       <SettingsPanelHead
         title="Plan & billing"
-        description="Manage your Desper INR plan, live usage limits, guided onboarding add-on, 1-click cancellation, and full data export."
+        description={`Manage your Desper ${currency} plan, live usage limits, guided onboarding add-on, 1-click cancellation, and full data export.`}
       />
 
       {sub?.status === "past_due" ? (
@@ -246,7 +267,9 @@ export function BillingPanel() {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-semibold text-foreground">Upgrade or switch plan</p>
-          <div className="inline-flex rounded-lg border border-border bg-surface p-0.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <CurrencySwitcher currency={currency} onChange={setCurrency} />
+            <div className="inline-flex rounded-lg border border-border bg-surface p-0.5 text-xs">
             {(["monthly", "annual"] as const).map((option) => (
               <button
                 key={option}
@@ -264,13 +287,15 @@ export function BillingPanel() {
                   : "Monthly"}
               </button>
             ))}
+            </div>
           </div>
         </div>
+        <p className="text-xs text-text-secondary">{getCheckoutPaymentMethodNote(currency)}</p>
 
         <div className="grid gap-3 sm:grid-cols-2">
           {PRICING_PLANS.map((plan) => {
             const isCurrent = plan.id === activePlan.id;
-            const price = getPlanPriceInr(plan, cycle);
+            const price = getGeoPlanPrice(plan.id, currency, cycle);
             return (
               <div
                 key={plan.id}
@@ -285,7 +310,7 @@ export function BillingPanel() {
                       {plan.name}
                     </p>
                     <Badge variant={plan.highlighted ? "default" : "outline"} className="tabular-nums">
-                      {formatInr(price)}/mo
+                      {formatPrice(price, currency)}/mo
                     </Badge>
                   </div>
                   <p className="mt-1 text-xs text-text-secondary">{plan.tagline}</p>
@@ -294,7 +319,7 @@ export function BillingPanel() {
                       <CheckCircle2 className="size-3.5 text-status-good" aria-hidden="true" />
                       <span>
                         {plan.seats} seats · {plan.whatsappNumbers} WABA{plan.whatsappNumbers > 1 ? "s" : ""} ·{" "}
-                        {plan.maxContacts.toLocaleString("en-IN")} contacts
+                        {formatCount(plan.maxContacts, currency)} contacts
                       </span>
                     </li>
                     <li className="flex items-center gap-1.5">

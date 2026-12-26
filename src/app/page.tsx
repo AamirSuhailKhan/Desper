@@ -1,4 +1,11 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import {
+  LandingCompareServer,
+  LandingPricingServer,
+} from "@/components/marketing/landing/landing-pricing-server";
+import { LandingComparePreview } from "@/components/marketing/landing/landing-sections";
+import { LandingPricingSkeleton } from "@/components/marketing/pricing-grid-skeleton";
 import { ZestLanding } from "@/components/marketing/zest-landing";
 import { BRAND } from "@/lib/brand";
 import { resolveSiteUrl } from "@/lib/site-url";
@@ -41,7 +48,18 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <ZestLanding />
+      <ZestLanding
+        compareSlot={
+          <Suspense fallback={<LandingComparePreview />}>
+            <LandingCompareServer />
+          </Suspense>
+        }
+        pricingSlot={
+          <Suspense fallback={<LandingPricingSkeleton />}>
+            <LandingPricingServer />
+          </Suspense>
+        }
+      />
     </>
   );
 }

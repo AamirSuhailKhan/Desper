@@ -55,11 +55,11 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[#17181A] p-8 text-white sm:p-10">
+        <div className="rounded-2xl border border-[#CFD4DC] bg-[#E4E7EB] p-8 text-[#17181A] sm:p-10">
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
             <div>
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FFD426]">
-                <ShieldCheck className="size-4" />
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#17181A]">
+                <ShieldCheck className="size-4 text-[#15803D]" />
                 <span>See it first</span>
               </p>
               <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em]">
