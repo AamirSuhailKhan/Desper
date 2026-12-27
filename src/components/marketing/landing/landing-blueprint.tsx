@@ -1,22 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   Check,
   CheckCheck,
+  CheckCircle2,
+  ChevronLeft,
   Copy,
   Gauge,
   Layers,
   Megaphone,
   MessageSquare,
+  MoreVertical,
   Pause,
+  Phone,
   Play,
+  Send,
   ShieldCheck,
+  Smile,
   Sparkles,
-  Workflow,
   Zap,
   type LucideIcon,
 } from "lucide-react";
@@ -99,194 +104,249 @@ function BlueprintSectionShell({
   );
 }
 
-/* Animated connector rail between columns on desktop */
-function LiveFlowPipe({
+/* Crisp WhatsApp bubble glyph matching the architectural hero mockup */
+function WhatsAppIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className={cn("size-5", className)}
+    >
+      <path
+        d="M12 2.5C6.75 2.5 2.5 6.66 2.5 11.79c0 1.84.55 3.63 1.59 5.15L2.8 21.5l4.74-1.23a9.64 9.64 0 0 0 4.46 1.09c5.25 0 9.5-4.16 9.5-9.29 0-5.13-4.25-9.57-9.5-9.57Z"
+        fill="#25D366"
+      />
+      <path
+        d="M9.42 8.2c-.19-.42-.39-.43-.57-.44h-.49c-.17 0-.45.06-.68.32-.24.26-.9.87-.9 2.13 0 1.25.92 2.46 1.05 2.63.13.17 1.78 2.83 4.4 3.85 2.18.85 2.62.68 3.09.64.47-.04 1.53-.62 1.74-1.22.22-.6.22-1.11.15-1.22-.06-.1-.23-.17-.49-.3-.26-.13-1.53-.75-1.76-.84-.24-.08-.41-.13-.58.13-.17.26-.66.84-.81 1.01-.15.17-.3.19-.55.06-.26-.13-1.08-.39-2.06-1.26-.76-.67-1.28-1.5-1.43-1.76-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.45.13-.15.17-.26.26-.43.08-.17.04-.32-.02-.45-.06-.13-.56-1.39-.79-1.9Z"
+        fill="#FFFFFF"
+      />
+    </svg>
+  );
+}
+
+/* Curved SVG branch connectors (3 leads -> Desper hub -> 2 readout cards) */
+function LeftBranchConnectors({
+  activeIdx,
+  pulseKey,
+  reducedMotion,
+}: {
+  activeIdx: number;
+  pulseKey: string;
+  reducedMotion: boolean;
+}) {
+  const paths = [
+    "M 0 36 C 22 36, 20 112, 42 112",
+    "M 0 112 L 42 112",
+    "M 0 188 C 22 188, 20 112, 42 112",
+  ];
+  return (
+    <svg
+      viewBox="0 0 46 224"
+      fill="none"
+      aria-hidden="true"
+      className="hidden h-[224px] w-[46px] shrink-0 overflow-visible md:block"
+    >
+      {paths.map((d, i) => {
+        const isActive = i === activeIdx;
+        return (
+          <g key={d}>
+            <path
+              d={d}
+              stroke={isActive ? "#D4A700" : "#CBD2DC"}
+              strokeWidth={isActive ? 1.8 : 1.25}
+              strokeLinecap="round"
+            />
+            {isActive && !reducedMotion ? (
+              <motion.path
+                key={`${pulseKey}-l-${i}`}
+                d={d}
+                stroke="#FFD426"
+                strokeWidth={2.8}
+                strokeLinecap="round"
+                initial={{ pathLength: 0.25, pathOffset: 0, opacity: 0.9 }}
+                animate={{ pathLength: 0.28, pathOffset: 0.78, opacity: [0.2, 1, 0] }}
+                transition={{ duration: 0.85, ease: "easeInOut" }}
+              />
+            ) : null}
+          </g>
+        );
+      })}
+      {/* Small chevron arrowhead entering the Desper hub */}
+      <path
+        d="M 38 108 L 43 112 L 38 116"
+        stroke="#A0A8B5"
+        strokeWidth={1.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function RightBranchConnectors({
   pulseKey,
   reducedMotion,
 }: {
   pulseKey: string;
   reducedMotion: boolean;
 }) {
+  const paths = [
+    "M 2 112 C 22 112, 20 52, 42 52",
+    "M 2 112 C 22 112, 20 172, 42 172",
+  ];
   return (
-    <div
+    <svg
+      viewBox="0 0 46 224"
+      fill="none"
       aria-hidden="true"
-      className="relative hidden h-[2px] w-7 shrink-0 items-center overflow-hidden bg-[#DADCE0] lg:flex"
+      className="hidden h-[224px] w-[46px] shrink-0 overflow-visible md:block"
     >
-      {reducedMotion ? (
-        <span className="h-full w-full bg-[#FFD426]" />
-      ) : (
-        <motion.span
-          key={pulseKey}
-          initial={{ x: "-100%", opacity: 0.2 }}
-          animate={{ x: "180%", opacity: [0.3, 1, 0.3] }}
-          transition={{ duration: 0.95, ease: "easeInOut" }}
-          className="h-full w-4 rounded-full bg-[#FFD426] shadow-[0_0_8px_#FFD426]"
-        />
-      )}
-    </div>
+      {paths.map((d, i) => (
+        <g key={d}>
+          <path d={d} stroke="#CBD2DC" strokeWidth={1.35} strokeLinecap="round" />
+          {!reducedMotion ? (
+            <motion.path
+              key={`${pulseKey}-r-${i}`}
+              d={d}
+              stroke="#FFD426"
+              strokeWidth={2.6}
+              strokeLinecap="round"
+              initial={{ pathLength: 0.26, pathOffset: 0, opacity: 0.9 }}
+              animate={{ pathLength: 0.28, pathOffset: 0.78, opacity: [0.2, 1, 0] }}
+              transition={{ duration: 0.85, delay: 0.14, ease: "easeInOut" }}
+            />
+          ) : null}
+        </g>
+      ))}
+      <path
+        d="M 38 48 L 43 52 L 38 56"
+        stroke="#A0A8B5"
+        strokeWidth={1.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 38 168 L 43 172 L 38 176"
+        stroke="#A0A8B5"
+        strokeWidth={1.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
 /* ============================================================================
- * BAND 1 — Live Interactive Blueprint Hero
- * Every left trigger card is clickable + auto-cycles smoothly (pause/resume).
- * Drives the center hub glow, API JSON, Cost Guard meter & phone live!
+ * BAND 1 — Live Asymmetric Blueprint Hero (Flow Diagram + Interactive iPhone)
+ * Clicking any lead switches the curved SVG flow, billing/cost cards, and
+ * WhatsApp phone chat. Typing & sending inside the iPhone works live and
+ * updates the Monthly Free Pool counter!
  * ========================================================================== */
 
-interface HeroEventScenario {
+interface ChatMessage {
   id: string;
-  sender: string;
+  direction: "in" | "out";
   text: string;
-  tag: string;
-  icon: LucideIcon;
-  iconBg: string;
-  ringColor: string;
-  routeLabel: string;
-  apiLabel: string;
-  apiJson: string;
-  costLabel: string;
-  costBadge: string;
-  costPct: number;
-  costCount: string;
-  phoneHeader: string;
-  bubbles: readonly {
-    kicker: string;
-    body: string;
-    tone: "green" | "yellow" | "neutral" | "dark" | "red";
-    align?: "left" | "right";
-  }[];
+  time: string;
 }
 
-const HERO_EVENTS: readonly HeroEventScenario[] = [
+interface HeroLeadScenario {
+  id: string;
+  name: string;
+  initials: string;
+  avatarBg: string;
+  senderLabel: string;
+  preview: string;
+  assignedNote: string;
+  billingTitle: string;
+  billingBadge: string;
+  billingSub: string;
+  costStatus: string;
+  windowTag: string;
+  quickReplies: readonly string[];
+  initialMessages: readonly ChatMessage[];
+}
+
+const BASE_FREE_POOL_USED = 842;
+
+const HERO_LEADS: readonly HeroLeadScenario[] = [
   {
-    id: "ctwa",
-    sender: "ROHAN · CTWA AD",
-    text: "Is the 3BHK sample flat open?",
-    tag: "72h FREE",
-    icon: MessageSquare,
-    iconBg: "bg-[#ECFDF3] text-[#15803D] border-[#BBF7D0]",
-    ringColor: "border-[#15803D]/60 bg-[#ECFDF3]/40",
-    routeLabel: "0% Markup · CTWA",
-    apiLabel: "At-Cost Direct",
-    apiJson: `{
-  "source": "ctwa_ad",
-  "window": "72h_free",
-  "markup": "0%",
-  "billing": "direct_meta"
-}`,
-    costLabel: "842 / 1,000 Free Replies",
-    costBadge: "₹0 Ad Window",
-    costPct: 84,
-    costCount: "₹0.00 charged",
-    phoneHeader: "Meta Direct API",
-    bubbles: [
-      { kicker: "CTWA · 72H FREE", body: "Is the 3BHK flat open Saturday?", tone: "green" },
-      { kicker: "DESPER · 2S DRAFT", body: "Yes, 11 AM is free. Shall I book it?", tone: "yellow", align: "right" },
-      { kicker: "Rohan Kulkarni", body: "Please reserve Saturday 11 AM.", tone: "neutral" },
-      { kicker: "ANANYA · SALES JOINED", body: "Confirmed! Gate directions queued.", tone: "dark", align: "right" },
+    id: "aarav",
+    name: "Aarav",
+    initials: "AR",
+    avatarBg: "bg-[#E0F2FE] text-[#0369A1]",
+    senderLabel: "Aarav · New Lead",
+    preview: "Is medium back in stock?",
+    assignedNote: "Assigned to Maya · Replied in 12s",
+    billingTitle: "Platform Markup: 0%",
+    billingBadge: "0% Markup · Active",
+    billingSub: "You pay Meta's wholesale rates directly",
+    costStatus: "Protected",
+    windowTag: "72h CTWA Free Window",
+    quickReplies: [
+      "Yes, 4 pieces left. Want the link?",
+      "COD & express dispatch available!",
+    ],
+    initialMessages: [
+      { id: "a1", direction: "in", text: "Is medium back in stock?", time: "10:42 AM" },
+      { id: "a2", direction: "out", text: "Yes! Here is your checkout link.", time: "10:42 AM" },
     ],
   },
   {
-    id: "keyword",
-    sender: "MEERA · KEYWORD",
-    text: "Evening batch fee schedule?",
-    tag: "FLOW",
-    icon: Workflow,
-    iconBg: "bg-[#FFF5CC] text-[#17181A] border-[#F2C313]",
-    ringColor: "border-[#F2C313] bg-[#FFF5CC]/45",
-    routeLabel: "0% Markup · Flow",
-    apiLabel: "Flow Dispatched",
-    apiJson: `{
-  "trigger": "keyword_match",
-  "keyword": "FEES",
-  "flow": "coaching_admissions",
-  "markup": "0%"
-}`,
-    costLabel: "843 / 1,000 Free Replies",
-    costBadge: "1 Free Pool Reply",
-    costPct: 84.3,
-    costCount: "157 free left",
-    phoneHeader: "Admissions Flow",
-    bubbles: [
-      { kicker: "KEYWORD · FEES", body: "Share evening NEET batch fees?", tone: "neutral" },
-      { kicker: "FLOW · INSTANT REPLY", body: "Fee PDF sent. Tap Morning or Evening.", tone: "yellow", align: "right" },
-      { kicker: "BUTTON TAP", body: "Evening Batch (6–8 PM)", tone: "green" },
-      { kicker: "VIKRAM · ASSIGNED", body: "Counselor call booked for 5 PM.", tone: "dark", align: "right" },
+    id: "priya",
+    name: "Priya",
+    initials: "PN",
+    avatarBg: "bg-[#FCE7F3] text-[#BE185D]",
+    senderLabel: "Priya · Order Help",
+    preview: "Can I get my tracking link?",
+    assignedNote: "Assigned to Vikram · Replied in 9s",
+    billingTitle: "Platform Markup: 0%",
+    billingBadge: "0% Markup · Active",
+    billingSub: "Utility templates billed at direct Meta rate",
+    costStatus: "Protected",
+    windowTag: "24h Free Service Window",
+    quickReplies: [
+      "Dispatched! Tracking shared in one message.",
+      "Arriving tomorrow by 6 PM.",
+    ],
+    initialMessages: [
+      { id: "p1", direction: "in", text: "Can I get my tracking link?", time: "11:05 AM" },
+      { id: "p2", direction: "out", text: "Sent! Parcel reaches you by Friday.", time: "11:05 AM" },
     ],
   },
   {
-    id: "optout",
-    sender: "AMAN · OPT-OUT",
-    text: "Replied STOP — paused safely",
-    tag: "DPDP",
-    icon: ShieldCheck,
-    iconBg: "bg-[#F4F5F6] text-[#17181A] border-[#DADCE0]",
-    ringColor: "border-[#17181A]/50 bg-[#F4F5F6]",
-    routeLabel: "Opt-Out Enforced",
-    apiLabel: "Consent Updated",
-    apiJson: `{
-  "consent_status": "opted_out",
-  "action": "suppress_outbound",
-  "broadcasts": "skipped",
-  "ai_autoreply": "paused"
-}`,
-    costLabel: "843 / 1,000 Free Replies",
-    costBadge: "Protected · ₹0",
-    costPct: 84.3,
-    costCount: "Broadcast skipped",
-    phoneHeader: "DPDP Consent Guard",
-    bubbles: [
-      { kicker: "PROMO BROADCAST", body: "Weekend open house invites live.", tone: "neutral", align: "right" },
-      { kicker: "Aman Verma", body: "STOP", tone: "red" },
-      { kicker: "DPDP GUARD · SAVED", body: "consent_status → opted_out", tone: "yellow", align: "right" },
-      { kicker: "SAFETY ACTIVE", body: "Flows, AI & broadcasts paused.", tone: "dark", align: "right" },
+    id: "rohan",
+    name: "Rohan",
+    initials: "RK",
+    avatarBg: "bg-[#FFF5CC] text-[#92400E]",
+    senderLabel: "Rohan · Sales Quote",
+    preview: "Need prices for 50 units",
+    assignedNote: "Assigned to Ananya · Stage: Quoted",
+    billingTitle: "Platform Markup: 0%",
+    billingBadge: "0% Markup · Active",
+    billingSub: "Zero per-seat AI or wallet lock-in fees",
+    costStatus: "Protected",
+    windowTag: "24h Session Window Open",
+    quickReplies: [
+      "Bulk rate: ₹820/unit + 18% GST.",
+      "Shall I send the formal PDF quote?",
     ],
-  },
-  {
-    id: "sla",
-    sender: "PRIYA · SLA ALERT",
-    text: "Lead waiting 2h without reply",
-    tag: "ALERT",
-    icon: Zap,
-    iconBg: "bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]",
-    ringColor: "border-[#DC2626]/50 bg-[#FEF2F2]/55",
-    routeLabel: "SLA Escalated",
-    apiLabel: "Alert Raised",
-    apiJson: `{
-  "sla_rule": "unanswered_2h",
-  "assignee": "priya_sales",
-  "status": "escalated",
-  "markup": "0%"
-}`,
-    costLabel: "844 / 1,000 Free Replies",
-    costBadge: "SLA Triggered",
-    costPct: 84.4,
-    costCount: "Saved from drop",
-    phoneHeader: "SLA Alert Queue",
-    bubbles: [
-      { kicker: "KIRAN TRADERS · 2H AGO", body: "Need quote for 200 office chairs.", tone: "neutral" },
-      { kicker: "SLA ALERT · > 2H", body: "Unanswered chat flagged to team.", tone: "red", align: "right" },
-      { kicker: "PRIYA · REPLIED IN 4M", body: "Sorry for the wait — quote sent!", tone: "yellow", align: "right" },
-      { kicker: "DEAL UPDATED", body: "Stage → Negotiation (₹3,25,000)", tone: "dark", align: "right" },
+    initialMessages: [
+      { id: "r1", direction: "in", text: "Need prices for 50 units", time: "11:18 AM" },
+      { id: "r2", direction: "out", text: "Best bulk rate is ₹820/unit. Sharing PDF now.", time: "11:19 AM" },
     ],
   },
 ];
 
-const BUBBLE_TONES = {
-  green: "border border-[#BBF7D0] bg-[#ECFDF3] text-[#17181A]",
-  yellow: "border border-[#F2C313] bg-[#FFF5CC] text-[#17181A]",
-  neutral: "border border-[#E4E7EB] bg-[#F4F5F6] text-[#17181A]",
-  dark: "bg-[#17181A] text-white",
-  red: "border border-[#FECACA] bg-[#FEF2F2] text-[#17181A]",
-} as const;
-
-const KICKER_TONES = {
-  green: "text-[#15803D]",
-  yellow: "text-[#17181A]",
-  neutral: "text-[#4E535B]",
-  dark: "text-[#FFD426]",
-  red: "text-[#DC2626]",
-} as const;
+function formatLiveClock(): string {
+  const now = new Date();
+  let hours = now.getHours();
+  const minutes = String(now.getMinutes()).padStart(2, "0");
+  const period = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12 || 12;
+  return `${hours}:${minutes} ${period}`;
+}
 
 export function BlueprintHero() {
   const reducedMotion = useReducedMotion();
@@ -296,273 +356,533 @@ export function BlueprintHero() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
+  const [isTypingFocused, setIsTypingFocused] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [showQuickChips, setShowQuickChips] = useState(false);
+  const [showChatMenu, setShowChatMenu] = useState(false);
+  const [pulseSeq, setPulseSeq] = useState(0);
+
+  const [threads, setThreads] = useState<Record<string, ChatMessage[]>>(() =>
+    Object.fromEntries(HERO_LEADS.map((lead) => [lead.id, [...lead.initialMessages]])),
+  );
+  const [extraRepliesSent, setExtraRepliesSent] = useState(0);
+  const [assignedOverrides, setAssignedOverrides] = useState<Record<string, string>>({});
+
+  const chatEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (reducedMotion || !autoPlay || isHovered) return;
+    if (reducedMotion || !autoPlay || isHovered || isTypingFocused || showChatMenu) return;
     const timer = window.setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % HERO_EVENTS.length);
-    }, 3800);
+      setActiveIdx((prev) => (prev + 1) % HERO_LEADS.length);
+      setPulseSeq((s) => s + 1);
+    }, 4200);
     return () => window.clearInterval(timer);
-  }, [reducedMotion, autoPlay, isHovered]);
+  }, [reducedMotion, autoPlay, isHovered, isTypingFocused, showChatMenu]);
 
-  const active = HERO_EVENTS[activeIdx];
+  const active = HERO_LEADS[activeIdx];
+  const messages = threads[active.id] ?? active.initialMessages;
+  const freePoolUsed = Math.min(1000, BASE_FREE_POOL_USED + extraRepliesSent);
+  const freePoolPct = Math.round((freePoolUsed / 1000) * 1000) / 10;
+  const activeAssignedNote = assignedOverrides[active.id] ?? active.assignedNote;
+
+  const selectLead = (idx: number) => {
+    setActiveIdx(idx);
+    setAutoPlay(false);
+    setShowChatMenu(false);
+    setPulseSeq((s) => s + 1);
+  };
+
+  const nextReplySeq = useRef(0);
+
+  const sendMessage = (rawText: string) => {
+    const text = rawText.trim();
+    if (!text) return;
+    nextReplySeq.current += 1;
+    const newMsg: ChatMessage = {
+      id: `user-${active.id}-${nextReplySeq.current}`,
+      direction: "out",
+      text,
+      time: formatLiveClock(),
+    };
+    setThreads((prev) => ({
+      ...prev,
+      [active.id]: [...(prev[active.id] ?? active.initialMessages), newMsg],
+    }));
+    setAssignedOverrides((prev) => ({
+      ...prev,
+      [active.id]: "Sent via Desper · 0% markup · Free Pool",
+    }));
+    setExtraRepliesSent((c) => c + 1);
+    setDraft("");
+    setShowQuickChips(false);
+    setAutoPlay(false);
+    setPulseSeq((s) => s + 1);
+    window.setTimeout(() => {
+      chatEndRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "end" });
+    }, 60);
+  };
+
+  const handleResetActiveChat = () => {
+    setThreads((prev) => ({ ...prev, [active.id]: [...active.initialMessages] }));
+    setAssignedOverrides((prev) => {
+      const next = { ...prev };
+      delete next[active.id];
+      return next;
+    });
+    setShowChatMenu(false);
+  };
 
   return (
     <BlueprintSectionShell ariaLabel="Desper Zero-Markup WhatsApp Sales CRM">
-      <div className="px-5 pt-14 pb-12 sm:px-10 sm:pt-20 sm:pb-16">
-        <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: EASING.emphasizedOut }}
-          className="mx-auto max-w-3xl text-center"
-        >
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#F2C313] bg-[#FFF5CC] px-3.5 py-1 text-[11px] font-bold tracking-[0.06em] text-[#17181A] uppercase">
-            <span className="size-1.5 rotate-45 bg-[#17181A]" aria-hidden="true" />
-            <span>Official Meta WhatsApp Cloud API · 0% Markup</span>
-          </span>
-
-          <h1 className="mt-5 font-display text-4xl font-bold tracking-[-0.045em] text-[#17181A] sm:text-6xl">
-            Zero-Markup WhatsApp Sales CRM
-          </h1>
-
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#4E535B] sm:text-lg">
-            Pay direct Meta rates with built-in Cost Guard, shared team inbox, and automated sales
-            playbooks.
-          </p>
-
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href={cta.primaryHref}
-              className="inline-flex h-11 items-center gap-2 rounded-lg border border-[#E5B800] bg-[#FFD426] px-6 text-sm font-semibold text-[#17181A] shadow-[0_2px_0_rgba(23,24,26,0.08)] transition-colors hover:bg-[#F2C313]"
+      <div
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        className="px-5 pt-10 pb-10 sm:px-8 sm:pt-14 sm:pb-12 lg:px-10 lg:pt-14 lg:pb-14"
+      >
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.52fr)_minmax(300px,0.74fr)] lg:gap-8 xl:gap-10">
+          {/* LEFT COLUMN: Copy + CTAs + Architectural Flow Diagram */}
+          <div className="min-w-0">
+            <motion.div
+              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: EASING.emphasizedOut }}
             >
-              <span>{isAuthenticated ? "Open dashboard" : "Start 14-day free trial"}</span>
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/pricing"
-              className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-[#CFD4DC] bg-white px-6 text-sm font-semibold text-[#17181A] transition-colors hover:bg-[#F4F5F6]"
-            >
-              <span>Compare plans</span>
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          </div>
-
-          <p className="mt-3.5 text-xs text-[#62666D]">
-            No credit card required · 14-day free trial ·{" "}
-            <Link
-              href="/calculator"
-              className="font-semibold text-[#17181A] underline decoration-[#FFD426] decoration-2 underline-offset-2 hover:decoration-[#17181A]"
-            >
-              Check ₹ savings vs WATI
-            </Link>
-          </p>
-        </motion.div>
-
-        {/* Live Interactive Architectural Flow Diagram */}
-        <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1, ease: EASING.emphasizedOut }}
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-          className="relative mx-auto mt-12 rounded-2xl border border-[#DADCE0] bg-[#F8F9FA]/95 p-4 sm:p-6 lg:p-7"
-        >
-          <DiamondNode className="absolute -top-[4px] -left-[4px]" />
-          <DiamondNode className="absolute -top-[4px] -right-[4px]" />
-          <DiamondNode className="absolute -bottom-[4px] -left-[4px]" />
-          <DiamondNode className="absolute -right-[4px] -bottom-[4px]" />
-
-          {/* Tiny interactive hint bar */}
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <span className="inline-flex items-center gap-2 font-semibold text-[#4E535B]">
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#15803D] opacity-60 motion-reduce:hidden" />
-                <span className="relative inline-flex size-2 rounded-full bg-[#15803D]" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#E6CA5A] bg-[#FFF8DC] px-3.5 py-1 text-[10.5px] font-bold tracking-[0.06em] text-[#17181A] uppercase sm:text-[11px]">
+                <span className="size-1.5 rotate-45 bg-[#FFD426]" aria-hidden="true" />
+                <span>Official Meta WhatsApp Cloud API · 0% Markup</span>
               </span>
-              <span>Live flow simulation — click any WhatsApp event below</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setAutoPlay((v) => !v)}
-              aria-pressed={!autoPlay}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#DADCE0] bg-white px-2.5 py-1 text-[10px] font-bold text-[#17181A] hover:bg-[#E4E7EB]/60"
+
+              <h1 className="mt-4 font-display text-4xl leading-[1.06] font-bold tracking-[-0.045em] text-balance text-[#17181A] sm:text-5xl lg:text-[44px] xl:text-[48px]">
+                Zero-Markup WhatsApp Sales CRM
+              </h1>
+
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-[#4E535B] sm:text-[17px]">
+                Pay direct Meta rates with built-in Cost Guard, shared team inbox, and automated
+                sales playbooks.
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Link
+                  href={cta.primaryHref}
+                  className="inline-flex h-11 items-center gap-2 rounded-lg border border-[#E5B800] bg-[#FFD426] px-5 text-sm font-semibold text-[#17181A] shadow-[0_2px_0_rgba(23,24,26,0.08)] transition-colors hover:bg-[#F2C313]"
+                >
+                  <span>{isAuthenticated ? "Open dashboard" : "Start 14-day free trial"}</span>
+                </Link>
+                <Link
+                  href="/pricing"
+                  className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-[#CFD4DC] bg-white px-5 text-sm font-semibold text-[#17181A] transition-colors hover:bg-[#F4F5F6]"
+                >
+                  <span>Compare plans</span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <p className="mt-3 text-xs text-[#62666D]">
+                No credit card required · 14-day free trial · Setup in 5 minutes ·{" "}
+                <Link
+                  href="/calculator"
+                  className="font-semibold text-[#17181A] underline decoration-[#FFD426] decoration-2 underline-offset-2 hover:decoration-[#17181A]"
+                >
+                  ₹ Savings calculator
+                </Link>
+              </p>
+            </motion.div>
+
+            {/* Architectural Live Flow Diagram Card */}
+            <motion.div
+              initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.08, ease: EASING.emphasizedOut }}
+              className="relative mt-8 rounded-2xl border border-[#DADCE0] bg-[#F8F9FA]/95 p-4 sm:p-5"
             >
-              {autoPlay ? (
-                <>
-                  <Pause className="size-3" aria-hidden="true" />
-                  <span>Auto-cycle On</span>
-                </>
-              ) : (
-                <>
-                  <Play className="size-3" aria-hidden="true" />
-                  <span>Paused</span>
-                </>
-              )}
-            </button>
+              <DiamondNode className="absolute -top-[4px] -left-[4px]" />
+              <DiamondNode className="absolute -top-[4px] -right-[4px]" />
+              <DiamondNode className="absolute -bottom-[4px] -left-[4px]" />
+              <DiamondNode className="absolute -right-[4px] -bottom-[4px]" />
+
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#4E535B]">
+                  <span className="relative flex size-1.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#15803D] opacity-65 motion-reduce:hidden" />
+                    <span className="relative inline-flex size-1.5 rounded-full bg-[#15803D]" />
+                  </span>
+                  <span>Live routing — click a chat or reply inside the phone</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAutoPlay((v) => !v)}
+                  aria-pressed={!autoPlay}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#DADCE0] bg-white px-2 py-0.5 text-[10px] font-bold text-[#17181A] hover:bg-[#E4E7EB]/60"
+                >
+                  {autoPlay ? (
+                    <>
+                      <Pause className="size-2.5" aria-hidden="true" />
+                      <span>Auto</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="size-2.5" aria-hidden="true" />
+                      <span>Paused</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="flex flex-col items-stretch gap-3 md:flex-row md:items-center md:gap-0">
+                {/* 3 Clickable WhatsApp Lead Cards */}
+                <div className="min-w-0 flex-1 space-y-2.5">
+                  {HERO_LEADS.map((lead, idx) => {
+                    const isSelected = idx === activeIdx;
+                    return (
+                      <button
+                        key={lead.id}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => selectLead(idx)}
+                        className={cn(
+                          "flex w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-all focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none",
+                          isSelected
+                            ? "border-[#E6BE1A] bg-white shadow-[0_8px_20px_-12px_rgba(23,24,26,0.22)] ring-1 ring-[#FFD426]/65"
+                            : "border-[#DADCE0] bg-white/95 hover:border-[#17181A]/35",
+                        )}
+                      >
+                        <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#E7FBEF]">
+                          <WhatsAppIcon className="size-5" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="truncate text-[12px] font-bold text-[#17181A]">
+                              {lead.senderLabel}
+                            </span>
+                            <span
+                              className={cn(
+                                "shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold tracking-wide",
+                                isSelected
+                                  ? "bg-[#17181A] text-[#FFD426]"
+                                  : "bg-[#EFF1F5] text-[#4E535B]",
+                              )}
+                            >
+                              NOW
+                            </span>
+                          </div>
+                          <p className="mt-0.5 truncate text-[11px] text-[#4E535B]">
+                            {lead.preview}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Curved SVG Connector (3 -> 1) */}
+                <LeftBranchConnectors
+                  activeIdx={activeIdx}
+                  pulseKey={`p-${pulseSeq}-${active.id}`}
+                  reducedMotion={reducedMotion}
+                />
+
+                {/* Center Desper 0% Markup Hub */}
+                <div className="flex shrink-0 justify-center">
+                  <motion.div
+                    key={`hub-${pulseSeq}`}
+                    initial={reducedMotion ? false : { scale: 0.96 }}
+                    animate={{ scale: 1 }}
+                    transition={{ duration: 0.28, ease: EASING.emphasizedOut }}
+                    className="flex w-[108px] flex-col items-center rounded-2xl border-2 border-[#FFD426] bg-white px-3 py-4 shadow-[0_14px_34px_-12px_rgba(242,195,19,0.55)]"
+                  >
+                    <ZestMark className="size-9" />
+                    <span className="mt-1.5 font-display text-xs font-bold text-[#17181A]">
+                      Desper
+                    </span>
+                    <span className="text-[10px] font-medium text-[#62666D]">0% Markup</span>
+                  </motion.div>
+                </div>
+
+                {/* Curved SVG Connector (1 -> 2) */}
+                <RightBranchConnectors
+                  pulseKey={`p-${pulseSeq}-${active.id}`}
+                  reducedMotion={reducedMotion}
+                />
+
+                {/* 2 Stacked Live Readout Cards */}
+                <div className="min-w-0 flex-1 space-y-2.5">
+                  <div className="rounded-xl border border-[#DADCE0] bg-white p-3.5 shadow-[0_2px_10px_-6px_rgba(23,24,26,0.12)]">
+                    <p className="text-[12.5px] font-bold text-[#17181A]">Direct Meta Billing</p>
+                    <p className="mt-0.5 text-[11px] text-[#4E535B]">{active.billingTitle}</p>
+                    <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#FFD426] px-2.5 py-0.5 text-[10.5px] font-bold text-[#17181A]">
+                      <CheckCircle2 className="size-3 fill-[#17181A] text-[#FFD426]" aria-hidden="true" />
+                      <span>{active.billingBadge}</span>
+                    </span>
+                    <p className="mt-2 text-[10.5px] text-[#62666D]">{active.billingSub}</p>
+                  </div>
+
+                  <div className="rounded-xl border border-[#F2C313] bg-[#FFFDF2] p-3.5 shadow-[0_2px_10px_-6px_rgba(23,24,26,0.1)]">
+                    <p className="text-[12.5px] font-bold text-[#17181A]">Cost Guard</p>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] text-[#4E535B]">
+                      <span>Monthly Free Pool:</span>
+                      <span className="inline-flex items-center gap-1 font-bold text-[#15803D]">
+                        <span className="size-1.5 rounded-full bg-[#15803D]" aria-hidden="true" />
+                        {active.costStatus}
+                      </span>
+                    </p>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E4E7EB]">
+                      <motion.div
+                        initial={false}
+                        animate={{ width: `${freePoolPct}%` }}
+                        transition={{ duration: 0.35, ease: EASING.emphasizedOut }}
+                        className="h-full rounded-full bg-[#FFD426]"
+                      />
+                    </div>
+                    <p className="mt-1.5 text-[10.5px] font-medium text-[#62666D] tabular-nums">
+                      {freePoolUsed.toLocaleString("en-IN")} / 1,000 free replies · Zero waste
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
           </div>
 
-          <div className="flex flex-col items-stretch gap-5 lg:flex-row lg:items-center lg:gap-0">
-            {/* Left: 4 Interactive Event Buttons */}
-            <div className="flex-1 space-y-2.5">
-              {HERO_EVENTS.map((ev, idx) => {
-                const Icon = ev.icon;
-                const isSelected = idx === activeIdx;
-                return (
-                  <button
-                    key={ev.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => {
-                      setActiveIdx(idx);
-                      setAutoPlay(false);
-                    }}
-                    className="group flex w-full items-center gap-2.5 text-left focus-visible:outline-none"
-                  >
-                    <div
-                      className={cn(
-                        "flex min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 transition-all",
-                        isSelected
-                          ? cn(
-                              "shadow-[0_8px_22px_-12px_rgba(23,24,26,0.22)] ring-1 ring-[#FFD426]/60",
-                              ev.ringColor,
-                            )
-                          : "border-[#DADCE0] bg-white hover:border-[#17181A]/35",
-                      )}
+          {/* RIGHT COLUMN: Tall Interactive Realistic WhatsApp iPhone Mockup */}
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.14, ease: EASING.emphasizedOut }}
+            className="mx-auto w-full max-w-[328px]"
+          >
+            <div className="relative rounded-[44px] border-[7px] border-[#E4E7EB] bg-white p-1.5 shadow-[0_30px_70px_-24px_rgba(23,24,26,0.32),0_0_0_1px_#C9CFD8]">
+              {/* Side buttons purely decorative */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-24 -left-[10px] h-10 w-[3px] rounded-l bg-[#CFD4DC]"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-38 -left-[10px] h-10 w-[3px] rounded-l bg-[#CFD4DC]"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-28 -right-[10px] h-14 w-[3px] rounded-r bg-[#CFD4DC]"
+              />
+
+              <div className="relative flex flex-col overflow-hidden rounded-[34px] border border-[#E4E7EB] bg-[#EFEAE2]">
+                {/* iOS Status Bar + Notch */}
+                <div className="relative flex items-center justify-between bg-white px-6 pt-3 pb-1.5 text-[11px] font-bold text-[#17181A]">
+                  <span className="tabular-nums">9:41</span>
+                  <span
+                    aria-hidden="true"
+                    className="h-4 w-24 rounded-full bg-[#17181A]/95"
+                  />
+                  <span className="flex items-center gap-1" aria-hidden="true">
+                    <svg viewBox="0 0 16 10" className="h-2.5 w-3.5 fill-[#17181A]">
+                      <rect x="0" y="6" width="2.5" height="4" rx="0.6" />
+                      <rect x="4" y="4" width="2.5" height="6" rx="0.6" />
+                      <rect x="8" y="2" width="2.5" height="8" rx="0.6" />
+                      <rect x="12" y="0" width="2.5" height="10" rx="0.6" />
+                    </svg>
+                    <svg viewBox="0 0 22 11" className="h-2.5 w-5 fill-[#17181A]">
+                      <rect
+                        x="0.7"
+                        y="0.7"
+                        width="17.6"
+                        height="9.6"
+                        rx="2.4"
+                        fill="none"
+                        stroke="#17181A"
+                        strokeWidth="1.2"
+                      />
+                      <rect x="2.6" y="2.6" width="13.8" height="5.8" rx="1.2" />
+                      <rect x="19.5" y="3.5" width="1.8" height="4" rx="0.6" />
+                    </svg>
+                  </span>
+                </div>
+
+                {/* WhatsApp Chat Header */}
+                <div className="relative z-20 flex items-center justify-between border-b border-[#E4E7EB] bg-white px-2.5 py-2">
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => selectLead((activeIdx - 1 + HERO_LEADS.length) % HERO_LEADS.length)}
+                      aria-label="Previous WhatsApp lead"
+                      className="inline-flex size-7 items-center justify-center rounded-full text-[#17181A] hover:bg-[#F4F5F6]"
                     >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate text-[10px] font-bold tracking-[0.06em] text-[#62666D] uppercase">
-                            {ev.sender}
-                          </span>
-                          <span
-                            className={cn(
-                              "rounded px-1.5 py-0.5 text-[9px] font-bold",
-                              isSelected ? "bg-[#17181A] text-[#FFD426]" : "bg-[#F4F5F6] text-[#17181A]",
-                            )}
-                          >
-                            {ev.tag}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 truncate text-xs font-medium text-[#17181A]">
-                          {ev.text}
-                        </p>
-                      </div>
-                    </div>
+                      <ChevronLeft className="size-4.5" aria-hidden="true" />
+                    </button>
                     <span
                       className={cn(
-                        "inline-flex size-9 shrink-0 items-center justify-center rounded-lg border transition-transform",
-                        ev.iconBg,
-                        isSelected && "scale-105 shadow-xs",
+                        "flex size-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold",
+                        active.avatarBg,
                       )}
                     >
-                      <Icon className="size-4" aria-hidden="true" />
+                      {active.initials}
                     </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <LiveFlowPipe pulseKey={`p1-${active.id}`} reducedMotion={reducedMotion} />
-
-            {/* Center: Live Hub */}
-            <div className="flex shrink-0 flex-col items-center justify-center">
-              <motion.div
-                key={`hub-${active.id}`}
-                initial={reducedMotion ? false : { scale: 0.96 }}
-                animate={{ scale: 1 }}
-                transition={{ duration: 0.28, ease: EASING.emphasizedOut }}
-                className="relative flex w-[132px] flex-col items-center rounded-2xl border-2 border-[#FFD426] bg-white px-4 py-4 shadow-[0_18px_40px_-14px_rgba(242,195,19,0.55)]"
-              >
-                <ZestMark className="size-10" />
-                <span className="mt-2 text-center text-[10px] leading-tight font-bold text-[#17181A]">
-                  {active.routeLabel}
-                </span>
-              </motion.div>
-            </div>
-
-            <LiveFlowPipe pulseKey={`p2-${active.id}`} reducedMotion={reducedMotion} />
-
-            {/* Middle-Right: Live JSON + Cost Guard Readout */}
-            <div className="w-full shrink-0 space-y-3 lg:w-[235px]">
-              <div className="rounded-xl border border-[#DADCE0] bg-white p-3.5 shadow-[0_2px_10px_-6px_rgba(23,24,26,0.12)]">
-                <p className="text-[9px] font-bold tracking-[0.08em] text-[#62666D] uppercase">
-                  Live Meta Cloud API
-                </p>
-                <p className="mt-0.5 text-xs font-bold text-[#17181A]">{active.apiLabel}</p>
-                <AnimatePresence mode="wait">
-                  <motion.pre
-                    key={active.id}
-                    initial={reducedMotion ? false : { opacity: 0, y: 4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                    transition={{ duration: 0.18 }}
-                    className="mt-2 overflow-hidden rounded-lg border border-[#E4E7EB] bg-[#F4F5F6] p-2 font-mono text-[9.5px] leading-relaxed text-[#4E535B]"
-                  >
-                    {active.apiJson}
-                  </motion.pre>
-                </AnimatePresence>
-              </div>
-
-              <div className="rounded-xl border border-[#F2C313] bg-white p-3.5 shadow-[0_2px_10px_-6px_rgba(23,24,26,0.12)]">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-[9px] font-bold tracking-[0.08em] text-[#62666D] uppercase">
-                    Cost Guard
-                  </p>
-                  <span className="text-[9px] font-bold text-[#15803D]">{active.costBadge}</span>
-                </div>
-                <p className="mt-1 text-xs font-bold text-[#17181A] tabular-nums">
-                  {active.costLabel}
-                </p>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E4E7EB]">
-                  <motion.div
-                    initial={false}
-                    animate={{ width: `${active.costPct}%` }}
-                    transition={{ duration: 0.35, ease: EASING.emphasizedOut }}
-                    className="h-full rounded-full bg-[#FFD426]"
-                  />
-                </div>
-                <p className="mt-1.5 text-[9.5px] font-medium text-[#62666D]">{active.costCount}</p>
-              </div>
-            </div>
-
-            <LiveFlowPipe pulseKey={`p3-${active.id}`} reducedMotion={reducedMotion} />
-
-            {/* Right: Live Phone Mockup */}
-            <div className="mx-auto w-full max-w-[258px] shrink-0 rounded-[28px] border-[3px] border-[#17181A] bg-white p-3 shadow-[0_24px_50px_-20px_rgba(23,24,26,0.28)]">
-              <div className="flex items-center justify-between border-b border-[#E4E7EB] pb-2 text-[10px] font-bold text-[#17181A]">
-                <span>9:41</span>
-                <span>{active.phoneHeader}</span>
-                <span className="text-[#15803D]">●</span>
-              </div>
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={active.id}
-                  initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2 }}
-                  className="mt-2.5 min-h-[228px] space-y-2 text-[10px] leading-snug"
-                >
-                  {active.bubbles.map((b, bi) => (
-                    <div
-                      key={`${active.id}-${bi}`}
-                      className={cn(
-                        "rounded-lg p-2",
-                        b.align === "right" ? "ml-3" : "mr-2",
-                        BUBBLE_TONES[b.tone],
-                      )}
-                    >
-                      <p className={cn("text-[9px] font-bold", KICKER_TONES[b.tone])}>
-                        {b.kicker}
+                    <div className="min-w-0">
+                      <p className="truncate text-[13px] leading-tight font-bold text-[#17181A]">
+                        {active.name}
                       </p>
-                      <p className="mt-0.5">{b.body}</p>
+                      <p className="text-[10.5px] leading-tight text-[#15803D]">online</p>
                     </div>
-                  ))}
-                </motion.div>
-              </AnimatePresence>
+                  </div>
+                  <div className="flex items-center gap-0.5 text-[#4E535B]">
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex size-7 items-center justify-center rounded-full"
+                    >
+                      <Phone className="size-4" />
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Chat info and reset"
+                      onClick={() => setShowChatMenu((v) => !v)}
+                      className="inline-flex size-7 items-center justify-center rounded-full hover:bg-[#F4F5F6]"
+                    >
+                      <MoreVertical className="size-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  {/* Working chat info popover */}
+                  <AnimatePresence>
+                    {showChatMenu ? (
+                      <motion.div
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.14 }}
+                        className="absolute top-full right-2 z-30 mt-1 w-48 rounded-xl border border-[#DADCE0] bg-white p-2.5 text-[11px] shadow-lg"
+                      >
+                        <p className="font-bold text-[#17181A]">{active.windowTag}</p>
+                        <p className="mt-0.5 text-[#62666D]">Direct Meta Cloud API · 0%</p>
+                        <button
+                          type="button"
+                          onClick={handleResetActiveChat}
+                          className="mt-2 w-full rounded-lg border border-[#DADCE0] bg-[#F4F5F6] px-2 py-1 font-semibold text-[#17181A] hover:bg-[#FFF5CC]"
+                        >
+                          Reset conversation
+                        </button>
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
+                </div>
+
+                {/* WhatsApp Doodle Wallpaper + Scrollable Live Messages */}
+                <div
+                  className="relative flex h-[340px] flex-col overflow-y-auto px-3.5 py-4"
+                  style={{
+                    backgroundImage:
+                      "radial-gradient(rgba(120,108,88,0.12) 1px, transparent 1px), radial-gradient(rgba(120,108,88,0.08) 1px, transparent 1px)",
+                    backgroundSize: "18px 18px",
+                    backgroundPosition: "0 0, 9px 9px",
+                  }}
+                >
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={active.id}
+                      initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18 }}
+                      className="space-y-2.5"
+                    >
+                      {messages.map((m) => (
+                        <div
+                          key={m.id}
+                          className={cn(
+                            "max-w-[88%] rounded-xl px-3 py-2 text-[12px] leading-snug text-[#17181A] shadow-[0_1px_1.5px_rgba(23,24,26,0.08)]",
+                            m.direction === "out"
+                              ? "ml-auto rounded-tr-xs bg-[#D9FDD3]"
+                              : "mr-auto rounded-tl-xs bg-white",
+                          )}
+                        >
+                          <p>{m.text}</p>
+                          <p className="mt-1 flex items-center justify-end gap-1 text-[9.5px] text-[#5B626A] tabular-nums">
+                            <span>{m.time}</span>
+                            {m.direction === "out" ? (
+                              <CheckCheck className="size-3 text-[#2B8DC6]" aria-hidden="true" />
+                            ) : null}
+                          </p>
+                        </div>
+                      ))}
+                    </motion.div>
+                  </AnimatePresence>
+
+                  <p className="mt-3 text-center text-[10.5px] font-medium text-[#5B626A]">
+                    {activeAssignedNote}
+                  </p>
+                  <div ref={chatEndRef} />
+                </div>
+
+                {/* Toggleable Quick Reply Chips */}
+                <AnimatePresence>
+                  {showQuickChips ? (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      className="overflow-hidden border-t border-[#E4E7EB] bg-white/95 px-2.5"
+                    >
+                      <div className="flex flex-wrap gap-1.5 py-2">
+                        {active.quickReplies.map((qr) => (
+                          <button
+                            key={qr}
+                            type="button"
+                            onClick={() => sendMessage(qr)}
+                            className="rounded-full border border-[#E6CA5A] bg-[#FFF8DC] px-2.5 py-1 text-[10.5px] font-semibold text-[#17181A] hover:bg-[#FFD426]"
+                          >
+                            {qr}
+                          </button>
+                        ))}
+                      </div>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+
+                {/* Live Working Composer */}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    sendMessage(draft);
+                  }}
+                  className="flex items-center gap-1.5 bg-[#F4F5F6] px-2.5 py-2"
+                >
+                  <div className="flex flex-1 items-center gap-1.5 rounded-full border border-[#DADCE0] bg-white px-2.5 py-1.5">
+                    <button
+                      type="button"
+                      aria-label="Toggle quick replies"
+                      onClick={() => setShowQuickChips((v) => !v)}
+                      className="text-[#5B626A] hover:text-[#17181A]"
+                    >
+                      <Smile className="size-4" aria-hidden="true" />
+                    </button>
+                    <input
+                      type="text"
+                      value={draft}
+                      onFocus={() => setIsTypingFocused(true)}
+                      onBlur={() => setIsTypingFocused(false)}
+                      onChange={(e) => setDraft(e.target.value)}
+                      placeholder="Message"
+                      aria-label={`Reply to ${active.name}`}
+                      className="w-full min-w-0 bg-transparent text-[12px] text-[#17181A] placeholder:text-[#6B7280] focus:outline-none"
+                    />
+                  </div>
+                  <button
+                    type={draft.trim() ? "submit" : "button"}
+                    aria-label={draft.trim() ? "Send WhatsApp reply" : "Insert quick reply"}
+                    onClick={() => {
+                      if (!draft.trim()) setShowQuickChips((v) => !v);
+                    }}
+                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[#15803D] text-white shadow-xs transition-colors hover:bg-[#166534]"
+                  >
+                    <Send className="size-3.5" aria-hidden="true" />
+                  </button>
+                </form>
+
+                {/* Home indicator bar */}
+                <div className="flex justify-center bg-[#F4F5F6] pb-2">
+                  <span className="h-1 w-24 rounded-full bg-[#17181A]/20" aria-hidden="true" />
+                </div>
+              </div>
             </div>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
     </BlueprintSectionShell>
   );
