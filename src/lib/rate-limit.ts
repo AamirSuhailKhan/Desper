@@ -224,6 +224,10 @@ export const RATE_LIMITS = {
   onboardingSandbox: { limit: 10, windowMs: 60_000 },
   /** Vertical playbook install & rollback actions. */
   playbooks: { limit: 20, windowMs: 60_000 },
+  /** Authenticated appointment CRUD & schedule updates. */
+  appointments: { limit: 60, windowMs: 60_000 },
+  /** Public clinic booking link slot lookup & submissions (per IP). */
+  publicBooking: { limit: 20, windowMs: 60_000 },
 } as const;
 
 /** Test-only helper. Clears the in-memory state so unit tests don't

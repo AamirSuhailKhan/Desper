@@ -1,7 +1,8 @@
 export type PlaybookSlug =
   | "real-estate-closer"
   | "coaching-admissions"
-  | "interior-b2b-closer";
+  | "interior-b2b-closer"
+  | "clinic-appointments";
 
 export interface PlaybookDefinition {
   slug: PlaybookSlug;
@@ -254,6 +255,79 @@ export const PLAYBOOK_DEFINITIONS: readonly PlaybookDefinition[] = [
       { name: "Arjun Shetty (Sample)", phone: "+919820000303", company: "CTWA Ad Lead", dealTitle: "3BHK Modular + Living", dealValueInr: 1_150_000 },
       { name: "Pooja Chawla (Sample)", phone: "+919820000304", company: "Architect Ref", dealTitle: "Boutique Cafe Fit-out", dealValueInr: 1_900_000 },
       { name: "Ritesh Agarwal (Sample)", phone: "+919820000305", company: "Repeat Client", dealTitle: "Penthouse Refresh", dealValueInr: 3_200_000 },
+    ],
+  },
+  {
+    slug: "clinic-appointments",
+    name: "Hospital & Clinic Desk",
+    vertical: "Hospital / Clinic",
+    summary:
+      "Handle patient appointment requests, share your self-service booking link, confirm OPD slots, and send reminders safely on WhatsApp.",
+    pipelineName: "Patient Appointments",
+    stages: [
+      { name: "New Request", color: "#38BDF8" },
+      { name: "Slot Offered", color: "#0EA5E9" },
+      { name: "Appointment Confirmed", color: "#10B981" },
+      { name: "Visited", color: "#22C55E" },
+      { name: "Follow-up Due", color: "#F59E0B" },
+      { name: "Closed / Cancelled", color: "#94A3B8" },
+    ],
+    tags: [
+      { name: "OPD", color: "#0EA5E9" },
+      { name: "Returning-Patient", color: "#10B981" },
+      { name: "Follow-Up", color: "#F59E0B" },
+      { name: "Non-Emergency-Warned", color: "#EF4444" },
+    ],
+    quickReplies: [
+      {
+        title: "OPD Booking Link + Disclaimer",
+        contentText:
+          "Thanks for contacting our front desk! You can pick your preferred doctor and live time slot directly on our booking link. Note: For medical emergencies, please call emergency services immediately.",
+      },
+      {
+        title: "Appointment Confirmed",
+        contentText:
+          "Your consultation slot is confirmed. Please arrive 10 minutes early with any previous prescriptions. Reply RESCHEDULE if you need another time.",
+      },
+      {
+        title: "Reschedule Helper",
+        contentText:
+          "Happy to move your appointment. Share your preferred day (morning or evening) and doctor name so reception can confirm a new open slot.",
+      },
+      {
+        title: "Post-Visit Recall Reminder",
+        contentText:
+          "Hope you are feeling better! Reply BOOK if you'd like to reserve your follow-up consultation slot.",
+      },
+    ],
+    draftFlow: {
+      name: "Patient Appointment Intake (Draft)",
+      description: "Greets patients with emergency notice and routes OPD vs follow-up requests.",
+      triggerType: "keyword",
+      keywords: ["appointment", "doctor", "opd", "book", "slot"],
+      entryNodeKey: "ask_visit_type",
+      nodes: [
+        {
+          node_key: "ask_visit_type",
+          node_type: "send_buttons",
+          config: {
+            kind: "buttons",
+            body: "Welcome! For emergencies call emergency services immediately. How can reception help?",
+            buttons: [
+              { id: "apt_new", title: "Book OPD Visit" },
+              { id: "apt_resched", title: "Reschedule" },
+              { id: "apt_hours", title: "Clinic Timings" },
+            ],
+          },
+        },
+      ],
+    },
+    sampleLeads: [
+      { name: "Suresh Iyer (Sample)", phone: "+919820000401", company: "Dental OPD", dealTitle: "Dental Checkup", dealValueInr: 800 },
+      { name: "Kavita Sharma (Sample)", phone: "+919820000402", company: "Cardiology", dealTitle: "Heart Consultation", dealValueInr: 1_500 },
+      { name: "Mohit Verma (Sample)", phone: "+919820000403", company: "Orthopedics", dealTitle: "Knee Follow-up", dealValueInr: 1_000 },
+      { name: "Farah Khan (Sample)", phone: "+919820000404", company: "Pediatrics", dealTitle: "Routine Checkup", dealValueInr: 900 },
+      { name: "Deepak Rao (Sample)", phone: "+919820000405", company: "General OPD", dealTitle: "Morning Consultation", dealValueInr: 600 },
     ],
   },
 ] as const;

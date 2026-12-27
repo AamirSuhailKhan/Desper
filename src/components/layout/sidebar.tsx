@@ -7,6 +7,7 @@ import { LayoutGroup, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import {
   Bot,
+  CalendarDays,
   ChevronDown,
   ChevronRight,
   Crown,
@@ -117,6 +118,7 @@ export function Sidebar({
     { href: "/inbox", label: "Messages", icon: MessageSquare, badgeHref: "/inbox" },
     { href: "/contacts", label: "Customers", icon: Users },
     { href: "/pipelines", label: "Sales", icon: GitBranch },
+    { href: "/appointments", label: "Appointments", icon: CalendarDays },
     { href: "/playbooks", label: "Follow-ups", icon: Layers },
     { href: "/broadcasts", label: "Campaigns", icon: Radio },
     { href: "/agents", label: "AI assistant", icon: Bot },

@@ -1,0 +1,992 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  CalendarDays,
+  Check,
+  Clock,
+  Copy,
+  ExternalLink,
+  Plus,
+  Stethoscope,
+  UserCheck,
+  X,
+} from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+interface ProviderRow {
+  id: string;
+  name: string;
+  department: string;
+  slot_duration_minutes: number;
+  fee_inr: number | null;
+  working_days: number[];
+  day_start_time: string;
+  day_end_time: string;
+  break_start_time: string | null;
+  break_end_time: string | null;
+  is_active: boolean;
+}
+
+interface AppointmentRow {
+  id: string;
+  provider_id: string;
+  contact_id: string | null;
+  patient_name: string;
+  patient_phone: string;
+  reason: string | null;
+  source: string;
+  slot_start: string;
+  slot_end: string;
+  status: "pending" | "confirmed" | "rescheduled" | "completed" | "cancelled" | "no_show";
+  booking_code: string;
+  confirmation_sent_at: string | null;
+  reminder_sent_at: string | null;
+  notes: string | null;
+  appointment_providers:
+    | { id: string; name: string; department: string; slot_duration_minutes: number }
+    | null;
+}
+
+interface BookingSettings {
+  public_slug: string;
+  clinic_name: string;
+  timezone: string;
+  booking_enabled: boolean;
+  reminder_hours_before: number;
+  confirmation_template_name: string | null;
+  reminder_template_name: string | null;
+  template_language: string;
+  disclaimer: string;
+}
+
+interface OpenSlot {
+  startIso: string;
+  endIso: string;
+  label: string;
+}
+
+const WEEKDAYS = [
+  { id: 1, label: "Mon" },
+  { id: 2, label: "Tue" },
+  { id: 3, label: "Wed" },
+  { id: 4, label: "Thu" },
+  { id: 5, label: "Fri" },
+  { id: 6, label: "Sat" },
+  { id: 0, label: "Sun" },
+];
+
+const STATUS_BADGE: Record<AppointmentRow["status"], string> = {
+  pending: "border-[#F2C313] bg-[#FFF8DC] text-[#17181A]",
+  confirmed: "border-[#BBF7D0] bg-[#ECFDF3] text-[#15803D]",
+  rescheduled: "border-[#BAE6FD] bg-[#F0F9FF] text-[#0369A1]",
+  completed: "border-[#DADCE0] bg-[#F4F5F6] text-[#17181A]",
+  cancelled: "border-[#FECACA] bg-[#FEF2F2] text-[#DC2626]",
+  no_show: "border-[#FECACA] bg-[#FEF2F2] text-[#DC2626]",
+};
+
+function todayDateInput(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+function fmtWhen(iso: string, tz: string): string {
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: tz,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(new Date(iso));
+}
+
+export function AppointmentsWorkspace() {
+  const [tab, setTab] = useState<"schedule" | "providers" | "settings">("schedule");
+  const [loading, setLoading] = useState(true);
+  const [providers, setProviders] = useState<ProviderRow[]>([]);
+  const [appointments, setAppointments] = useState<AppointmentRow[]>([]);
+  const [settings, setSettings] = useState<BookingSettings>({
+    public_slug: "my-clinic",
+    clinic_name: "My Clinic",
+    timezone: "Asia/Kolkata",
+    booking_enabled: true,
+    reminder_hours_before: 24,
+    confirmation_template_name: "",
+    reminder_template_name: "",
+    template_language: "en",
+    disclaimer:
+      "For medical emergencies, call emergency services immediately — do not wait for WhatsApp confirmation.",
+  });
+
+  // Filters
+  const [filterDate, setFilterDate] = useState<string>("");
+  const [filterProvider, setFilterProvider] = useState<string>("");
+  const [filterStatus, setFilterStatus] = useState<string>("");
+
+  // Book appointment modal
+  const [bookOpen, setBookOpen] = useState(false);
+  const [bookProviderId, setBookProviderId] = useState("");
+  const [bookDate, setBookDate] = useState(todayDateInput);
+  const [bookSlots, setBookSlots] = useState<OpenSlot[]>([]);
+  const [bookSlotIso, setBookSlotIso] = useState("");
+  const [bookName, setBookName] = useState("");
+  const [bookPhone, setBookPhone] = useState("");
+  const [bookReason, setBookReason] = useState("");
+  const [bookSendWa, setBookSendWa] = useState(true);
+  const [bookSaving, setBookSaving] = useState(false);
+
+  // Add doctor form
+  const [provName, setProvName] = useState("");
+  const [provDept, setProvDept] = useState("General OPD");
+  const [provDur, setProvDur] = useState(30);
+  const [provFee, setProvFee] = useState("500");
+  const [provStart, setProvStart] = useState("09:00");
+  const [provEnd, setProvEnd] = useState("17:00");
+  const [provBreakStart, setProvBreakStart] = useState("13:00");
+  const [provBreakEnd, setProvBreakEnd] = useState("14:00");
+  const [provDays, setProvDays] = useState<number[]>([1, 2, 3, 4, 5, 6]);
+  const [provSaving, setProvSaving] = useState(false);
+
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const loadAll = useCallback(async () => {
+    setLoading(true);
+    try {
+      const qs = new URLSearchParams();
+      if (filterDate) qs.set("date", filterDate);
+      if (filterProvider) qs.set("providerId", filterProvider);
+      if (filterStatus) qs.set("status", filterStatus);
+
+      const [aptRes, provRes, setRes] = await Promise.all([
+        fetch(`/api/appointments?${qs.toString()}`),
+        fetch("/api/appointments/providers"),
+        fetch("/api/appointments/settings"),
+      ]);
+
+      if (aptRes.ok) {
+        const d = await aptRes.json();
+        setAppointments(d.appointments ?? []);
+      }
+      if (provRes.ok) {
+        const d = await provRes.json();
+        const list: ProviderRow[] = d.providers ?? [];
+        setProviders(list);
+        if (!bookProviderId && list.length > 0) {
+          setBookProviderId(list[0].id);
+        }
+      }
+      if (setRes.ok) {
+        const d = await setRes.json();
+        if (d.settings) setSettings(d.settings);
+      }
+    } catch {
+      toast.error("Could not load appointments — check database migration 084.");
+    } finally {
+      setLoading(false);
+    }
+  }, [filterDate, filterProvider, filterStatus, bookProviderId]);
+
+  useEffect(() => {
+    void loadAll();
+  }, [loadAll]);
+
+  // Fetch live slots whenever modal opens / provider or date changes
+  useEffect(() => {
+    if (!bookOpen || !bookProviderId || !bookDate) return;
+    let cancelled = false;
+    setBookSlotIso("");
+    fetch(`/api/appointments/slots?providerId=${bookProviderId}&date=${bookDate}`)
+      .then((r) => (r.ok ? r.json() : { slots: [] }))
+      .then((d) => {
+        if (!cancelled) setBookSlots(d.slots ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setBookSlots([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [bookOpen, bookProviderId, bookDate]);
+
+  const counts = useMemo(() => {
+    let confirmed = 0;
+    let completed = 0;
+    let closed = 0;
+    for (const a of appointments) {
+      if (a.status === "confirmed" || a.status === "rescheduled" || a.status === "pending") confirmed++;
+      else if (a.status === "completed") completed++;
+      else closed++;
+    }
+    return { total: appointments.length, confirmed, completed, closed };
+  }, [appointments]);
+
+  const bookingUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/book/${settings.public_slug}`
+      : `/book/${settings.public_slug}`;
+
+  const handleCopyBookingLink = () => {
+    if (typeof navigator === "undefined" || !navigator.clipboard) return;
+    void navigator.clipboard.writeText(bookingUrl).then(() => {
+      setCopiedLink(true);
+      toast.success("Patient booking link copied!");
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    });
+  };
+
+  async function handleCreateAppointment(e: React.FormEvent) {
+    e.preventDefault();
+    if (!bookProviderId || !bookSlotIso) {
+      toast.error("Please select a doctor and an available time slot.");
+      return;
+    }
+    setBookSaving(true);
+    try {
+      const res = await fetch("/api/appointments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          providerId: bookProviderId,
+          patientName: bookName,
+          patientPhone: bookPhone,
+          slotStart: bookSlotIso,
+          reason: bookReason || null,
+          sendConfirmation: bookSendWa,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Failed to book appointment");
+        return;
+      }
+      toast.success(
+        data.notification?.sent
+          ? `Booked (${data.appointment.booking_code}) & sent WhatsApp confirmation!`
+          : `Booked (${data.appointment.booking_code})!`,
+      );
+      setBookOpen(false);
+      setBookName("");
+      setBookPhone("");
+      setBookReason("");
+      setBookSlotIso("");
+      void loadAll();
+    } finally {
+      setBookSaving(false);
+    }
+  }
+
+  async function handleStatusChange(id: string, status: AppointmentRow["status"]) {
+    const res = await fetch(`/api/appointments/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      toast.error(data.error || "Could not update status");
+      return;
+    }
+    toast.success(`Marked as ${status.replace("_", " ")}`);
+    void loadAll();
+  }
+
+  async function handleAddProvider(e: React.FormEvent) {
+    e.preventDefault();
+    setProvSaving(true);
+    try {
+      const res = await fetch("/api/appointments/providers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: provName,
+          department: provDept,
+          slotDurationMinutes: provDur,
+          feeInr: provFee.trim() ? Number(provFee) : null,
+          workingDays: provDays,
+          dayStartTime: provStart,
+          dayEndTime: provEnd,
+          breakStartTime: provBreakStart || null,
+          breakEndTime: provBreakEnd || null,
+          isActive: true,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Could not add doctor");
+        return;
+      }
+      toast.success(`Added ${provName}`);
+      setProvName("");
+      void loadAll();
+    } finally {
+      setProvSaving(false);
+    }
+  }
+
+  async function handleSaveSettings(e: React.FormEvent) {
+    e.preventDefault();
+    setSettingsSaving(true);
+    try {
+      const res = await fetch("/api/appointments/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          publicSlug: settings.public_slug,
+          clinicName: settings.clinic_name,
+          timezone: settings.timezone,
+          bookingEnabled: settings.booking_enabled,
+          reminderHoursBefore: Number(settings.reminder_hours_before),
+          confirmationTemplateName: settings.confirmation_template_name || null,
+          reminderTemplateName: settings.reminder_template_name || null,
+          templateLanguage: settings.template_language || "en",
+          disclaimer: settings.disclaimer,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Could not save settings");
+        return;
+      }
+      setSettings(data.settings);
+      toast.success("Booking settings saved!");
+    } finally {
+      setSettingsSaving(false);
+    }
+  }
+
+  const toggleWorkingDay = (dayId: number) => {
+    setProvDays((prev) =>
+      prev.includes(dayId)
+        ? prev.length > 1
+          ? prev.filter((d) => d !== dayId)
+          : prev
+        : [...prev, dayId],
+    );
+  };
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 md:flex-row md:items-end">
+        <div>
+          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Appointments
+          </h1>
+          <p className="mt-1 text-sm text-text-secondary">
+            Manage hospital/clinic OPD slots, double-booking protection, and patient WhatsApp
+            reminders.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={handleCopyBookingLink} className="gap-1.5">
+            {copiedLink ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+            <span>Copy booking link</span>
+          </Button>
+          <Link
+            href={`/book/${settings.public_slug}`}
+            target="_blank"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-medium text-foreground hover:bg-surface-muted"
+          >
+            <span>Open link</span>
+            <ExternalLink className="size-3.5" aria-hidden="true" />
+          </Link>
+          <Button size="sm" onClick={() => setBookOpen(true)} className="gap-1.5">
+            <Plus className="size-3.5" />
+            <span>Book appointment</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* KPI Strip */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          { label: "Shown", value: counts.total, icon: CalendarDays },
+          { label: "Active / Confirmed", value: counts.confirmed, icon: UserCheck },
+          { label: "Completed", value: counts.completed, icon: Check },
+          { label: "Cancelled / No-show", value: counts.closed, icon: Clock },
+        ].map((card) => {
+          const Icon = card.icon;
+          return (
+            <div
+              key={card.label}
+              className="rounded-xl border border-border bg-surface p-4"
+            >
+              <div className="flex items-center justify-between text-xs text-text-secondary">
+                <span>{card.label}</span>
+                <Icon className="size-3.5" aria-hidden="true" />
+              </div>
+              <p className="mt-2 font-display text-2xl font-bold text-foreground tabular-nums">
+                {card.value}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-1 border-b border-border text-sm font-medium">
+        {(
+          [
+            { id: "schedule", label: "Schedule" },
+            { id: "providers", label: `Doctors & hours (${providers.length})` },
+            { id: "settings", label: "Booking settings" },
+          ] as const
+        ).map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id)}
+            className={cn(
+              "border-b-2 px-4 py-2.5 transition-colors",
+              tab === item.id
+                ? "border-primary text-foreground"
+                : "border-transparent text-text-secondary hover:text-foreground",
+            )}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {/* SCHEDULE TAB */}
+      {tab === "schedule" ? (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface p-3">
+            <input
+              type="date"
+              value={filterDate}
+              onChange={(e) => setFilterDate(e.target.value)}
+              className="h-9 rounded-md border border-border bg-background px-2.5 text-xs text-foreground"
+            />
+            <Button variant="outline" size="sm" onClick={() => setFilterDate(todayDateInput())}>
+              Today
+            </Button>
+            {filterDate ? (
+              <Button variant="ghost" size="sm" onClick={() => setFilterDate("")}>
+                All dates
+              </Button>
+            ) : null}
+            <select
+              value={filterProvider}
+              onChange={(e) => setFilterProvider(e.target.value)}
+              className="h-9 rounded-md border border-border bg-background px-2.5 text-xs text-foreground"
+            >
+              <option value="">All doctors</option>
+              {providers.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} ({p.department})
+                </option>
+              ))}
+            </select>
+            <select
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+              className="h-9 rounded-md border border-border bg-background px-2.5 text-xs text-foreground"
+            >
+              <option value="">All statuses</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="rescheduled">Rescheduled</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="no_show">No-show</option>
+            </select>
+          </div>
+
+          {loading ? (
+            <div className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-text-secondary">
+              Loading appointments...
+            </div>
+          ) : providers.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
+              <Stethoscope className="mx-auto size-8 text-text-tertiary" aria-hidden="true" />
+              <p className="mt-3 text-sm font-semibold text-foreground">
+                Add your first doctor or department
+              </p>
+              <p className="mt-1 text-xs text-text-secondary">
+                Set consultation hours and slot duration so patients can book directly.
+              </p>
+              <Button size="sm" className="mt-4" onClick={() => setTab("providers")}>
+                Add doctor
+              </Button>
+            </div>
+          ) : appointments.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center text-sm text-text-secondary">
+              No appointments match the current filters. Click{" "}
+              <strong className="text-foreground">Book appointment</strong> or share your booking
+              link.
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {appointments.map((apt) => (
+                <div
+                  key={apt.id}
+                  className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-surface p-4 sm:flex-row sm:items-center"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-foreground">
+                        {apt.booking_code}
+                      </span>
+                      <span
+                        className={cn(
+                          "rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase",
+                          STATUS_BADGE[apt.status],
+                        )}
+                      >
+                        {apt.status.replace("_", " ")}
+                      </span>
+                      <span className="text-xs text-text-secondary">
+                        {fmtWhen(apt.slot_start, settings.timezone)}
+                      </span>
+                    </div>
+                    <p className="text-sm font-semibold text-foreground">
+                      {apt.patient_name}{" "}
+                      <span className="font-normal text-text-secondary">
+                        · +{apt.patient_phone}
+                      </span>
+                    </p>
+                    <p className="text-xs text-text-secondary">
+                      {apt.appointment_providers?.name || "Doctor"} (
+                      {apt.appointment_providers?.department || "OPD"})
+                      {apt.reason ? ` · ${apt.reason}` : ""}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {apt.status !== "completed" && apt.status !== "cancelled" ? (
+                      <>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleStatusChange(apt.id, "completed")}
+                        >
+                          Complete
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleStatusChange(apt.id, "no_show")}
+                        >
+                          No-show
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-danger"
+                          onClick={() => handleStatusChange(apt.id, "cancelled")}
+                        >
+                          Cancel
+                        </Button>
+                      </>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : null}
+
+      {/* PROVIDERS TAB */}
+      {tab === "providers" ? (
+        <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr]">
+          <form
+            onSubmit={handleAddProvider}
+            className="space-y-4 rounded-xl border border-border bg-surface p-5"
+          >
+            <h2 className="font-display text-base font-bold text-foreground">
+              Add doctor / department
+            </h2>
+            <div className="space-y-3 text-xs">
+              <label className="block space-y-1">
+                <span className="font-medium text-foreground">Doctor name</span>
+                <input
+                  required
+                  value={provName}
+                  onChange={(e) => setProvName(e.target.value)}
+                  placeholder="Dr. Asha Verma"
+                  className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+                />
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block space-y-1">
+                  <span className="font-medium text-foreground">Department</span>
+                  <input
+                    required
+                    value={provDept}
+                    onChange={(e) => setProvDept(e.target.value)}
+                    placeholder="Cardiology"
+                    className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+                  />
+                </label>
+                <label className="block space-y-1">
+                  <span className="font-medium text-foreground">Fee (₹ optional)</span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={provFee}
+                    onChange={(e) => setProvFee(e.target.value)}
+                    className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+                  />
+                </label>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <label className="block space-y-1">
+                  <span className="font-medium text-foreground">Slot min</span>
+                  <select
+                    value={provDur}
+                    onChange={(e) => setProvDur(Number(e.target.value))}
+                    className="h-9 w-full rounded-md border border-border bg-background px-2 text-xs"
+                  >
+                    {[10, 15, 20, 30, 45, 60].map((m) => (
+                      <option key={m} value={m}>
+                        {m} min
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block space-y-1">
+                  <span className="font-medium text-foreground">Start</span>
+                  <input
+                    type="time"
+                    value={provStart}
+                    onChange={(e) => setProvStart(e.target.value)}
+                    className="h-9 w-full rounded-md border border-border bg-background px-2 text-xs"
+                  />
+                </label>
+                <label className="block space-y-1">
+                  <span className="font-medium text-foreground">End</span>
+                  <input
+                    type="time"
+                    value={provEnd}
+                    onChange={(e) => setProvEnd(e.target.value)}
+                    className="h-9 w-full rounded-md border border-border bg-background px-2 text-xs"
+                  />
+                </label>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block space-y-1">
+                  <span className="font-medium text-foreground">Break start</span>
+                  <input
+                    type="time"
+                    value={provBreakStart}
+                    onChange={(e) => setProvBreakStart(e.target.value)}
+                    className="h-9 w-full rounded-md border border-border bg-background px-2 text-xs"
+                  />
+                </label>
+                <label className="block space-y-1">
+                  <span className="font-medium text-foreground">Break end</span>
+                  <input
+                    type="time"
+                    value={provBreakEnd}
+                    onChange={(e) => setProvBreakEnd(e.target.value)}
+                    className="h-9 w-full rounded-md border border-border bg-background px-2 text-xs"
+                  />
+                </label>
+              </div>
+              <div className="space-y-1.5">
+                <span className="font-medium text-foreground">Working days</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {WEEKDAYS.map((day) => {
+                    const active = provDays.includes(day.id);
+                    return (
+                      <button
+                        key={day.id}
+                        type="button"
+                        onClick={() => toggleWorkingDay(day.id)}
+                        className={cn(
+                          "rounded-md border px-2.5 py-1 text-[11px] font-semibold",
+                          active
+                            ? "border-[#17181A] bg-[#FFD426] text-[#17181A]"
+                            : "border-border bg-background text-text-secondary",
+                        )}
+                      >
+                        {day.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+            <Button type="submit" disabled={provSaving} className="w-full">
+              {provSaving ? "Saving..." : "Add doctor"}
+            </Button>
+          </form>
+
+          <div className="space-y-3">
+            {providers.map((p) => (
+              <div key={p.id} className="rounded-xl border border-border bg-surface p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-semibold text-foreground">{p.name}</p>
+                    <p className="text-xs text-text-secondary">
+                      {p.department} · {p.slot_duration_minutes} min slots
+                      {p.fee_inr != null ? ` · ₹${p.fee_inr}` : ""}
+                    </p>
+                  </div>
+                  <span
+                    className={cn(
+                      "rounded-full px-2 py-0.5 text-[10px] font-bold",
+                      p.is_active
+                        ? "bg-[#ECFDF3] text-[#15803D]"
+                        : "bg-surface-muted text-text-tertiary",
+                    )}
+                  >
+                    {p.is_active ? "Active" : "Paused"}
+                  </span>
+                </div>
+                <p className="mt-2 text-xs text-text-secondary">
+                  Hours: {p.day_start_time.slice(0, 5)}–{p.day_end_time.slice(0, 5)}
+                  {p.break_start_time && p.break_end_time
+                    ? ` (break ${p.break_start_time.slice(0, 5)}–${p.break_end_time.slice(0, 5)})`
+                    : ""}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {/* SETTINGS TAB */}
+      {tab === "settings" ? (
+        <form
+          onSubmit={handleSaveSettings}
+          className="max-w-2xl space-y-4 rounded-xl border border-border bg-surface p-6 text-xs"
+        >
+          <h2 className="font-display text-base font-bold text-foreground">
+            Public booking link &amp; WhatsApp reminders
+          </h2>
+          <label className="block space-y-1">
+            <span className="font-medium text-foreground">Hospital / Clinic Name</span>
+            <input
+              required
+              value={settings.clinic_name}
+              onChange={(e) => setSettings({ ...settings, clinic_name: e.target.value })}
+              className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="font-medium text-foreground">Public Booking Slug</span>
+            <div className="flex items-center gap-2">
+              <span className="text-text-secondary">/book/</span>
+              <input
+                required
+                value={settings.public_slug}
+                onChange={(e) =>
+                  setSettings({ ...settings, public_slug: e.target.value.toLowerCase() })
+                }
+                className="h-9 flex-1 rounded-md border border-border bg-background px-3 font-mono text-sm"
+              />
+            </div>
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block space-y-1">
+              <span className="font-medium text-foreground">Timezone</span>
+              <input
+                value={settings.timezone}
+                onChange={(e) => setSettings({ ...settings, timezone: e.target.value })}
+                className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="font-medium text-foreground">Reminder lead (hours before)</span>
+              <input
+                type="number"
+                min={1}
+                max={72}
+                value={settings.reminder_hours_before}
+                onChange={(e) =>
+                  setSettings({ ...settings, reminder_hours_before: Number(e.target.value) })
+                }
+                className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+              />
+            </label>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block space-y-1">
+              <span className="font-medium text-foreground">Confirmation Meta template (opt.)</span>
+              <input
+                value={settings.confirmation_template_name ?? ""}
+                onChange={(e) =>
+                  setSettings({ ...settings, confirmation_template_name: e.target.value })
+                }
+                placeholder="apt_confirmation"
+                className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="font-medium text-foreground">Reminder Meta template (opt.)</span>
+              <input
+                value={settings.reminder_template_name ?? ""}
+                onChange={(e) =>
+                  setSettings({ ...settings, reminder_template_name: e.target.value })
+                }
+                placeholder="apt_reminder"
+                className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+              />
+            </label>
+          </div>
+          <label className="block space-y-1">
+            <span className="font-medium text-foreground">Non-emergency disclaimer</span>
+            <textarea
+              rows={2}
+              value={settings.disclaimer}
+              onChange={(e) => setSettings({ ...settings, disclaimer: e.target.value })}
+              className="w-full rounded-md border border-border bg-background p-2.5 text-sm"
+            />
+          </label>
+          <label className="flex items-center gap-2 font-medium text-foreground">
+            <input
+              type="checkbox"
+              checked={settings.booking_enabled}
+              onChange={(e) => setSettings({ ...settings, booking_enabled: e.target.checked })}
+            />
+            <span>Enable public patient booking page</span>
+          </label>
+          <Button type="submit" disabled={settingsSaving}>
+            {settingsSaving ? "Saving..." : "Save settings"}
+          </Button>
+        </form>
+      ) : null}
+
+      {/* BOOK APPOINTMENT MODAL */}
+      {bookOpen ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-lg rounded-2xl border border-border bg-surface p-6 shadow-xl">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-lg font-bold text-foreground">
+                Book patient appointment
+              </h2>
+              <button
+                type="button"
+                aria-label="Close booking dialog"
+                onClick={() => setBookOpen(false)}
+                className="rounded-md p-1 text-text-secondary hover:bg-surface-muted"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            <form onSubmit={handleCreateAppointment} className="mt-4 space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block space-y-1">
+                  <span className="font-medium text-foreground">Doctor</span>
+                  <select
+                    required
+                    value={bookProviderId}
+                    onChange={(e) => setBookProviderId(e.target.value)}
+                    className="h-9 w-full rounded-md border border-border bg-background px-2 text-xs"
+                  >
+                    <option value="">Select doctor</option>
+                    {providers
+                      .filter((p) => p.is_active)
+                      .map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <label className="block space-y-1">
+                  <span className="font-medium text-foreground">Date</span>
+                  <input
+                    required
+                    type="date"
+                    value={bookDate}
+                    onChange={(e) => setBookDate(e.target.value)}
+                    className="h-9 w-full rounded-md border border-border bg-background px-2 text-xs"
+                  />
+                </label>
+              </div>
+
+              <div className="space-y-1.5">
+                <span className="font-medium text-foreground">Available slots</span>
+                {bookSlots.length === 0 ? (
+                  <p className="rounded-md border border-dashed border-border p-2.5 text-text-secondary">
+                    No open slots for this date.
+                  </p>
+                ) : (
+                  <div className="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto">
+                    {bookSlots.map((slot) => (
+                      <button
+                        key={slot.startIso}
+                        type="button"
+                        onClick={() => setBookSlotIso(slot.startIso)}
+                        className={cn(
+                          "rounded-md border px-2.5 py-1.5 font-semibold",
+                          bookSlotIso === slot.startIso
+                            ? "border-[#17181A] bg-[#FFD426] text-[#17181A]"
+                            : "border-border bg-background text-foreground hover:bg-surface-muted",
+                        )}
+                      >
+                        {slot.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block space-y-1">
+                  <span className="font-medium text-foreground">Patient name</span>
+                  <input
+                    required
+                    value={bookName}
+                    onChange={(e) => setBookName(e.target.value)}
+                    placeholder="Ravi Kumar"
+                    className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+                  />
+                </label>
+                <label className="block space-y-1">
+                  <span className="font-medium text-foreground">WhatsApp number</span>
+                  <input
+                    required
+                    value={bookPhone}
+                    onChange={(e) => setBookPhone(e.target.value)}
+                    placeholder="+919876543210"
+                    className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+                  />
+                </label>
+              </div>
+              <label className="block space-y-1">
+                <span className="font-medium text-foreground">Visit reason (optional)</span>
+                <input
+                  value={bookReason}
+                  onChange={(e) => setBookReason(e.target.value)}
+                  placeholder="Routine checkup / follow-up"
+                  className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+                />
+              </label>
+              <label className="flex items-center gap-2 text-foreground">
+                <input
+                  type="checkbox"
+                  checked={bookSendWa}
+                  onChange={(e) => setBookSendWa(e.target.checked)}
+                />
+                <span>Send WhatsApp confirmation (respects STOP opt-out)</span>
+              </label>
+              <div className="flex justify-end gap-2 pt-2">
+                <Button type="button" variant="outline" onClick={() => setBookOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={bookSaving || !bookSlotIso}>
+                  {bookSaving ? "Booking..." : "Confirm booking"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
