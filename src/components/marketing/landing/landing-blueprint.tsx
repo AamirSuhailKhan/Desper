@@ -7,7 +7,8 @@ import {
   ArrowRight,
   Check,
   CheckCheck,
-  CheckCircle2,
+  Clock,
+  Inbox,
   ChevronLeft,
   Copy,
   Gauge,
@@ -184,52 +185,38 @@ function LeftBranchConnectors({
   );
 }
 
-function RightBranchConnectors({
+function RightSingleConnector({
   pulseKey,
   reducedMotion,
 }: {
   pulseKey: string;
   reducedMotion: boolean;
 }) {
-  const paths = [
-    "M 2 112 C 22 112, 20 52, 42 52",
-    "M 2 112 C 22 112, 20 172, 42 172",
-  ];
+  const d = "M 2 20 L 42 20";
   return (
     <svg
-      viewBox="0 0 46 224"
+      viewBox="0 0 46 40"
       fill="none"
       aria-hidden="true"
-      className="hidden h-[224px] w-[46px] shrink-0 overflow-visible md:block"
+      className="hidden h-[40px] w-[46px] shrink-0 overflow-visible md:block"
     >
-      {paths.map((d, i) => (
-        <g key={d}>
-          <path d={d} stroke="#CBD2DC" strokeWidth={1.35} strokeLinecap="round" />
-          {!reducedMotion ? (
-            <motion.path
-              key={`${pulseKey}-r-${i}`}
-              d={d}
-              stroke="#FFD426"
-              strokeWidth={2.6}
-              strokeLinecap="round"
-              initial={{ pathLength: 0.26, pathOffset: 0, opacity: 0.9 }}
-              animate={{ pathLength: 0.28, pathOffset: 0.78, opacity: [0.2, 1, 0] }}
-              transition={{ duration: 0.85, delay: 0.14, ease: "easeInOut" }}
-            />
-          ) : null}
-        </g>
-      ))}
+      <path d={d} stroke="#CBD2DC" strokeWidth={1.45} strokeLinecap="round" />
+      {!reducedMotion ? (
+        <motion.path
+          key={`${pulseKey}-r`}
+          d={d}
+          stroke="#FFD426"
+          strokeWidth={2.8}
+          strokeLinecap="round"
+          initial={{ pathLength: 0.28, pathOffset: 0, opacity: 0.9 }}
+          animate={{ pathLength: 0.3, pathOffset: 0.74, opacity: [0.2, 1, 0] }}
+          transition={{ duration: 0.8, delay: 0.12, ease: "easeInOut" }}
+        />
+      ) : null}
       <path
-        d="M 38 48 L 43 52 L 38 56"
+        d="M 38 16 L 43 20 L 38 24"
         stroke="#A0A8B5"
-        strokeWidth={1.4}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M 38 168 L 43 172 L 38 176"
-        stroke="#A0A8B5"
-        strokeWidth={1.4}
+        strokeWidth={1.45}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -259,16 +246,10 @@ interface HeroLeadScenario {
   senderLabel: string;
   preview: string;
   assignedNote: string;
-  billingTitle: string;
-  billingBadge: string;
-  billingSub: string;
-  costStatus: string;
   windowTag: string;
   quickReplies: readonly string[];
   initialMessages: readonly ChatMessage[];
 }
-
-const BASE_FREE_POOL_USED = 842;
 
 const HERO_LEADS: readonly HeroLeadScenario[] = [
   {
@@ -279,10 +260,6 @@ const HERO_LEADS: readonly HeroLeadScenario[] = [
     senderLabel: "Aarav · New Lead",
     preview: "Is medium back in stock?",
     assignedNote: "Assigned to Maya · Replied in 12s",
-    billingTitle: "Platform Markup: 0%",
-    billingBadge: "0% Markup · Active",
-    billingSub: "You pay Meta's wholesale rates directly",
-    costStatus: "Protected",
     windowTag: "72h CTWA Free Window",
     quickReplies: [
       "Yes, 4 pieces left. Want the link?",
@@ -301,10 +278,6 @@ const HERO_LEADS: readonly HeroLeadScenario[] = [
     senderLabel: "Priya · Order Help",
     preview: "Can I get my tracking link?",
     assignedNote: "Assigned to Vikram · Replied in 9s",
-    billingTitle: "Platform Markup: 0%",
-    billingBadge: "0% Markup · Active",
-    billingSub: "Utility templates billed at direct Meta rate",
-    costStatus: "Protected",
     windowTag: "24h Free Service Window",
     quickReplies: [
       "Dispatched! Tracking shared in one message.",
@@ -323,10 +296,6 @@ const HERO_LEADS: readonly HeroLeadScenario[] = [
     senderLabel: "Rohan · Sales Quote",
     preview: "Need prices for 50 units",
     assignedNote: "Assigned to Ananya · Stage: Quoted",
-    billingTitle: "Platform Markup: 0%",
-    billingBadge: "0% Markup · Active",
-    billingSub: "Zero per-seat AI or wallet lock-in fees",
-    costStatus: "Protected",
     windowTag: "24h Session Window Open",
     quickReplies: [
       "Bulk rate: ₹820/unit + 18% GST.",
@@ -381,8 +350,6 @@ export function BlueprintHero() {
 
   const active = HERO_LEADS[activeIdx];
   const messages = threads[active.id] ?? active.initialMessages;
-  const freePoolUsed = Math.min(1000, BASE_FREE_POOL_USED + extraRepliesSent);
-  const freePoolPct = Math.round((freePoolUsed / 1000) * 1000) / 10;
   const activeAssignedNote = assignedOverrides[active.id] ?? active.assignedNote;
 
   const selectLead = (idx: number) => {
@@ -410,7 +377,7 @@ export function BlueprintHero() {
     }));
     setAssignedOverrides((prev) => ({
       ...prev,
-      [active.id]: "Sent via Desper · 0% markup · Free Pool",
+      [active.id]: "Sent via Desper · 0% markup · Delivered",
     }));
     setExtraRepliesSent((c) => c + 1);
     setDraft("");
@@ -457,7 +424,7 @@ export function BlueprintHero() {
               </h1>
 
               <p className="mt-4 max-w-xl text-base leading-relaxed text-[#4E535B] sm:text-[17px]">
-                Pay direct Meta rates with built-in Cost Guard, shared team inbox, and automated
+                Pay direct Meta rates with shared team inbox, live WhatsApp messaging, and automated
                 sales playbooks.
               </p>
 
@@ -478,13 +445,7 @@ export function BlueprintHero() {
               </div>
 
               <p className="mt-3 text-xs text-[#62666D]">
-                No credit card required · 14-day free trial · Setup in 5 minutes ·{" "}
-                <Link
-                  href="/calculator"
-                  className="font-semibold text-[#17181A] underline decoration-[#FFD426] decoration-2 underline-offset-2 hover:decoration-[#17181A]"
-                >
-                  ₹ Savings calculator
-                </Link>
+                No credit card required · 14-day free trial · Setup in 5 minutes
               </p>
             </motion.div>
 
@@ -598,44 +559,51 @@ export function BlueprintHero() {
                   </motion.div>
                 </div>
 
-                {/* Curved SVG Connector (1 -> 2) */}
-                <RightBranchConnectors
+                {/* Straight Arrow SVG Connector (1 -> 1) */}
+                <RightSingleConnector
                   pulseKey={`p-${pulseSeq}-${active.id}`}
                   reducedMotion={reducedMotion}
                 />
 
-                {/* 2 Stacked Live Readout Cards */}
-                <div className="min-w-0 flex-1 space-y-2.5">
-                  <div className="rounded-xl border border-[#DADCE0] bg-white p-3.5 shadow-[0_2px_10px_-6px_rgba(23,24,26,0.12)]">
-                    <p className="text-[12.5px] font-bold text-[#17181A]">Direct Meta Billing</p>
-                    <p className="mt-0.5 text-[11px] text-[#4E535B]">{active.billingTitle}</p>
-                    <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#FFD426] px-2.5 py-0.5 text-[10.5px] font-bold text-[#17181A]">
-                      <CheckCircle2 className="size-3 fill-[#17181A] text-[#FFD426]" aria-hidden="true" />
-                      <span>{active.billingBadge}</span>
-                    </span>
-                    <p className="mt-2 text-[10.5px] text-[#62666D]">{active.billingSub}</p>
-                  </div>
-
-                  <div className="rounded-xl border border-[#F2C313] bg-[#FFFDF2] p-3.5 shadow-[0_2px_10px_-6px_rgba(23,24,26,0.1)]">
-                    <p className="text-[12.5px] font-bold text-[#17181A]">Cost Guard</p>
-                    <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] text-[#4E535B]">
-                      <span>Monthly Free Pool:</span>
-                      <span className="inline-flex items-center gap-1 font-bold text-[#15803D]">
-                        <span className="size-1.5 rounded-full bg-[#15803D]" aria-hidden="true" />
-                        {active.costStatus}
+                {/* Single Clean WhatsApp Live Messaging Card */}
+                <div className="min-w-0 flex-1">
+                  <div className="rounded-xl border border-[#DADCE0] bg-white p-4 shadow-[0_6px_22px_-12px_rgba(23,24,26,0.16)]">
+                    <div className="flex items-center gap-2.5">
+                      <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#E7FBEF]">
+                        <WhatsAppIcon className="size-5" />
                       </span>
-                    </p>
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E4E7EB]">
-                      <motion.div
-                        initial={false}
-                        animate={{ width: `${freePoolPct}%` }}
-                        transition={{ duration: 0.35, ease: EASING.emphasizedOut }}
-                        className="h-full rounded-full bg-[#FFD426]"
-                      />
+                      <p className="text-[13.5px] font-bold text-[#17181A]">
+                        WhatsApp Live Messaging
+                      </p>
                     </div>
-                    <p className="mt-1.5 text-[10.5px] font-medium text-[#62666D] tabular-nums">
-                      {freePoolUsed.toLocaleString("en-IN")} / 1,000 free replies · Zero waste
+                    <p className="mt-2 text-[11.5px] leading-snug text-[#4E535B]">
+                      Real-time team inbox · Instant customer replies
                     </p>
+
+                    <div className="mt-3 space-y-2 rounded-lg border border-[#E4E7EB] bg-[#F8F9FA] px-3 py-2.5 text-[11px]">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-2 font-semibold text-[#15803D]">
+                          <span className="relative flex size-1.5">
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#15803D] opacity-65 motion-reduce:hidden" />
+                            <span className="relative inline-flex size-1.5 rounded-full bg-[#15803D]" />
+                          </span>
+                          <span>Live Chat Active</span>
+                        </span>
+                        {extraRepliesSent > 0 ? (
+                          <span className="rounded bg-[#FFF5CC] px-1.5 py-0.5 text-[9.5px] font-bold text-[#17181A] tabular-nums">
+                            +{extraRepliesSent} sent live
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="flex items-center gap-2 text-[#4E535B]">
+                        <Inbox className="size-3.5 shrink-0 text-[#62666D]" aria-hidden="true" />
+                        <span>Shared Inbox Connected</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-[#4E535B]">
+                        <Clock className="size-3.5 shrink-0 text-[#62666D]" aria-hidden="true" />
+                        <span>Zero-delay delivery</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
