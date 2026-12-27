@@ -163,11 +163,16 @@ function LeftBranchConnectors({
                 key={`${pulseKey}-l-${i}`}
                 d={d}
                 stroke="#FFD426"
-                strokeWidth={2.8}
+                strokeWidth={3}
                 strokeLinecap="round"
-                initial={{ pathLength: 0.25, pathOffset: 0, opacity: 0.9 }}
-                animate={{ pathLength: 0.28, pathOffset: 0.78, opacity: [0.2, 1, 0] }}
-                transition={{ duration: 0.85, ease: "easeInOut" }}
+                initial={{ pathLength: 0.24, pathOffset: 0, opacity: 0.2 }}
+                animate={{ pathLength: 0.28, pathOffset: 0.85, opacity: [0.25, 1, 0.2] }}
+                transition={{
+                  duration: 1.35,
+                  ease: "easeInOut",
+                  repeat: Infinity,
+                  repeatDelay: 0.35,
+                }}
               />
             ) : null}
           </g>
@@ -206,11 +211,17 @@ function RightSingleConnector({
           key={`${pulseKey}-r`}
           d={d}
           stroke="#FFD426"
-          strokeWidth={2.8}
+          strokeWidth={3}
           strokeLinecap="round"
-          initial={{ pathLength: 0.28, pathOffset: 0, opacity: 0.9 }}
-          animate={{ pathLength: 0.3, pathOffset: 0.74, opacity: [0.2, 1, 0] }}
-          transition={{ duration: 0.8, delay: 0.12, ease: "easeInOut" }}
+          initial={{ pathLength: 0.26, pathOffset: 0, opacity: 0.2 }}
+          animate={{ pathLength: 0.3, pathOffset: 0.82, opacity: [0.25, 1, 0.2] }}
+          transition={{
+            duration: 1.35,
+            delay: 0.45,
+            ease: "easeInOut",
+            repeat: Infinity,
+            repeatDelay: 0.35,
+          }}
         />
       ) : null}
       <path
@@ -324,7 +335,6 @@ export function BlueprintHero() {
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
-  const [isHovered, setIsHovered] = useState(false);
   const [isTypingFocused, setIsTypingFocused] = useState(false);
   const [draft, setDraft] = useState("");
   const [showQuickChips, setShowQuickChips] = useState(false);
@@ -340,13 +350,13 @@ export function BlueprintHero() {
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (reducedMotion || !autoPlay || isHovered || isTypingFocused || showChatMenu) return;
+    if (reducedMotion || !autoPlay || isTypingFocused || showChatMenu) return;
     const timer = window.setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % HERO_LEADS.length);
       setPulseSeq((s) => s + 1);
-    }, 4200);
+    }, 3200);
     return () => window.clearInterval(timer);
-  }, [reducedMotion, autoPlay, isHovered, isTypingFocused, showChatMenu]);
+  }, [reducedMotion, autoPlay, isTypingFocused, showChatMenu]);
 
   const active = HERO_LEADS[activeIdx];
   const messages = threads[active.id] ?? active.initialMessages;
@@ -401,11 +411,7 @@ export function BlueprintHero() {
 
   return (
     <BlueprintSectionShell ariaLabel="Desper Zero-Markup WhatsApp Sales CRM">
-      <div
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        className="px-5 pt-10 pb-10 sm:px-8 sm:pt-14 sm:pb-12 lg:px-10 lg:pt-14 lg:pb-14"
-      >
+      <div className="px-5 pt-10 pb-10 sm:px-8 sm:pt-14 sm:pb-12 lg:px-10 lg:pt-14 lg:pb-14">
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.52fr)_minmax(300px,0.74fr)] lg:gap-8 xl:gap-10">
           {/* LEFT COLUMN: Copy + CTAs + Architectural Flow Diagram */}
           <div className="min-w-0">
@@ -478,7 +484,7 @@ export function BlueprintHero() {
                   {autoPlay ? (
                     <>
                       <Pause className="size-2.5" aria-hidden="true" />
-                      <span>Auto</span>
+                      <span>Live</span>
                     </>
                   ) : (
                     <>
@@ -547,9 +553,27 @@ export function BlueprintHero() {
                   <motion.div
                     key={`hub-${pulseSeq}`}
                     initial={reducedMotion ? false : { scale: 0.96 }}
-                    animate={{ scale: 1 }}
-                    transition={{ duration: 0.28, ease: EASING.emphasizedOut }}
-                    className="flex w-[108px] flex-col items-center rounded-2xl border-2 border-[#FFD426] bg-white px-3 py-4 shadow-[0_14px_34px_-12px_rgba(242,195,19,0.55)]"
+                    animate={
+                      reducedMotion
+                        ? { scale: 1 }
+                        : {
+                            scale: 1,
+                            boxShadow: [
+                              "0 14px 34px -12px rgba(242,195,19,0.4)",
+                              "0 14px 40px -8px rgba(255,212,38,0.72)",
+                              "0 14px 34px -12px rgba(242,195,19,0.4)",
+                            ],
+                          }
+                    }
+                    transition={
+                      reducedMotion
+                        ? { duration: 0 }
+                        : {
+                            scale: { duration: 0.28, ease: EASING.emphasizedOut },
+                            boxShadow: { duration: 2.2, repeat: Infinity, ease: "easeInOut" },
+                          }
+                    }
+                    className="flex w-[108px] flex-col items-center rounded-2xl border-2 border-[#FFD426] bg-white px-3 py-4"
                   >
                     <ZestMark className="size-9" />
                     <span className="mt-1.5 font-display text-xs font-bold text-[#17181A]">
