@@ -136,8 +136,8 @@ export function ZestFooter() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/calculator" className="transition-colors hover:text-[#17181A]">
-                    Savings calculator
+                  <Link href="/about" className="transition-colors hover:text-[#17181A]">
+                    About Desper
                   </Link>
                 </li>
                 <li>

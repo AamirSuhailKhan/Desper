@@ -38,7 +38,7 @@ import { cn } from "@/lib/utils";
  * Diagonal hatched outer rails + hairline structural lines + yellow diamonds.
  * ========================================================================== */
 
-function DiamondNode({ className }: { className?: string }) {
+export function DiamondNode({ className }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
@@ -50,7 +50,7 @@ function DiamondNode({ className }: { className?: string }) {
   );
 }
 
-function HatchedRule() {
+export function HatchedRule() {
   return (
     <div
       aria-hidden="true"
@@ -66,7 +66,7 @@ function HatchedRule() {
   );
 }
 
-function BlueprintSectionShell({
+export function BlueprintSectionShell({
   id,
   ariaLabel,
   children,

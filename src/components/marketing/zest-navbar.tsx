@@ -40,27 +40,27 @@ type DropdownKey = "product" | "solutions" | "resources" | null;
 
 const PRODUCT_ITEMS = [
   {
-    href: "/#messages",
-    title: "Messages",
-    desc: "Manage every customer chat from one shared team inbox.",
+    href: "/#platform",
+    title: "Shared team inbox",
+    desc: "Manage every customer chat, stage, and WABA number together.",
     icon: Inbox,
   },
   {
-    href: "/#customers",
-    title: "Customers",
-    desc: "Keep customer details, notes, and chat history together.",
+    href: "/#capabilities",
+    title: "Cost Guard & playbooks",
+    desc: "Track free monthly replies, templates, and follow-up tasks.",
     icon: Users,
   },
   {
-    href: "/#sales",
-    title: "Sales",
-    desc: "Track enquiries, active opportunities, and closed sales.",
+    href: "/#how-it-works",
+    title: "How it works",
+    desc: "Follow one customer from first WhatsApp chat to closed deal.",
     icon: Kanban,
   },
   {
-    href: "/#automatic-tasks",
-    title: "Automatic tasks",
-    desc: "Prepare follow-ups and reduce repetitive daily steps.",
+    href: "/#developers",
+    title: "API & handoff",
+    desc: "Direct Meta Cloud API, signed webhooks, and human takeover.",
     icon: Zap,
   },
 ] as const;

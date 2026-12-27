@@ -29,6 +29,7 @@ import {
 
 import { ZestMark } from "@/components/brand/zest-logo";
 import { EASING, useReducedMotion } from "@/lib/motion";
+import { BlueprintSectionShell } from "@/components/marketing/landing/landing-blueprint";
 import { cn } from "@/lib/utils";
 
 /* ============================================================================
@@ -284,22 +285,22 @@ export function LandingCapabilitiesCarousel() {
   };
 
   return (
-    <section
-      aria-label="Product capabilities"
-      className="border-b border-[#DADCE0] bg-[#F4F5F6] py-16 sm:py-24"
+    <BlueprintSectionShell
+      id="capabilities"
+      ariaLabel="Product capabilities"
+      className="scroll-mt-24"
     >
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div className="px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-xl">
-            <span className="text-[11px] font-bold tracking-[0.14em] text-[#62666D] uppercase">
-              Product
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#E6CA5A] bg-[#FFF8DC] px-3 py-1 text-[11px] font-bold tracking-[0.06em] text-[#17181A] uppercase">
+              <span className="size-1.5 rotate-45 bg-[#FFD426]" aria-hidden="true" />
+              <span>Capabilities</span>
             </span>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.04em] text-[#17181A] sm:text-5xl">
-              Scale your sales chats,
-              <br />
-              <span className="text-[#62666D]">not your monthly bill.</span>
+            <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.04em] text-balance text-[#17181A] sm:text-5xl">
+              Built for every day in your sales inbox.
             </h2>
-            <p className="mt-3 text-sm text-[#62666D] sm:text-base">
+            <p className="mt-3 text-sm text-[#4E535B] sm:text-base">
               Everything your WhatsApp sales team needs—without seat walls or per-message markups.
             </p>
           </div>
@@ -309,7 +310,7 @@ export function LandingCapabilitiesCarousel() {
               type="button"
               onClick={() => scrollByCard(-1)}
               aria-label="Scroll capabilities left"
-              className="inline-flex size-10 items-center justify-center rounded-full border border-[#DADCE0] bg-white text-[#17181A] transition-colors hover:bg-[#E4E7EB] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
+              className="inline-flex size-10 items-center justify-center rounded-lg border border-[#CFD4DC] bg-white text-[#17181A] transition-colors hover:bg-[#F4F5F6] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
             >
               <ArrowLeft className="size-4" aria-hidden="true" />
             </button>
@@ -317,7 +318,7 @@ export function LandingCapabilitiesCarousel() {
               type="button"
               onClick={() => scrollByCard(1)}
               aria-label="Scroll capabilities right"
-              className="inline-flex size-10 items-center justify-center rounded-full border border-[#17181A] bg-white text-[#17181A] transition-colors hover:bg-[#FFD426] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
+              className="inline-flex size-10 items-center justify-center rounded-lg border border-[#17181A] bg-white text-[#17181A] transition-colors hover:bg-[#FFD426] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
             >
               <ArrowRight className="size-4" aria-hidden="true" />
             </button>
@@ -344,12 +345,12 @@ export function LandingCapabilitiesCarousel() {
               <h3 className="mt-4 font-display text-lg font-bold tracking-[-0.02em] text-[#17181A]">
                 {card.title}
               </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#62666D]">{card.description}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#4E535B]">{card.description}</p>
             </article>
           ))}
         </div>
       </div>
-    </section>
+    </BlueprintSectionShell>
   );
 }
 

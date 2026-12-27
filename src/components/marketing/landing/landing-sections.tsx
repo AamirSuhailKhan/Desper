@@ -7,6 +7,7 @@ import { ArrowRight, Check, ChevronDown, ExternalLink } from "lucide-react";
 
 import { ZestMark } from "@/components/brand/zest-logo";
 import { CurrencySwitcher } from "@/components/marketing/currency-switcher";
+import { BlueprintSectionShell } from "@/components/marketing/landing/landing-blueprint";
 import { ZestFooter } from "@/components/marketing/zest-footer";
 import { SOLUTIONS_CATALOG } from "@/lib/commercial/catalogs";
 import {
@@ -26,23 +27,28 @@ import { cn } from "@/lib/utils";
 
 export function LandingIndustries() {
   return (
-    <section className="border-y border-[#DADCE0] bg-white py-20 sm:py-24">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+    <BlueprintSectionShell
+      id="solutions"
+      ariaLabel="Industry solutions"
+      className="scroll-mt-24"
+    >
+      <div className="px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center rounded-full border border-[#DADCE0] bg-[#F4F5F6] px-3 py-1 text-xs font-semibold text-[#62666D]">
-              By industry
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#E6CA5A] bg-[#FFF8DC] px-3 py-1 text-[11px] font-bold tracking-[0.06em] text-[#17181A] uppercase">
+              <span className="size-1.5 rotate-45 bg-[#FFD426]" aria-hidden="true" />
+              <span>By industry</span>
             </span>
-            <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.04em] text-[#17181A] sm:text-5xl">
+            <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.04em] text-balance text-[#17181A] sm:text-5xl">
               Practical setups for the way your business works.
             </h2>
           </div>
           <Link
             href="/solutions"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#17181A] hover:underline"
+            className="inline-flex h-10 w-fit items-center gap-1.5 rounded-lg border border-[#CFD4DC] bg-white px-4 text-xs font-semibold whitespace-nowrap text-[#17181A] transition-colors hover:bg-[#F4F5F6]"
           >
             <span>See all solutions</span>
-            <ArrowRight className="size-4" aria-hidden="true" />
+            <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
 
@@ -51,24 +57,26 @@ export function LandingIndustries() {
             <Link
               key={vertical.slug}
               href={`/solutions/${vertical.slug}`}
-              className="group flex flex-col justify-between rounded-2xl border border-[#DADCE0] bg-[#F4F5F6] p-6 transition-colors hover:border-[#17181A] hover:bg-white"
+              className="group flex flex-col justify-between rounded-2xl border border-[#DADCE0] bg-[#F8F9FA] p-6 transition-all hover:border-[#E6BE1A] hover:bg-white hover:shadow-[0_12px_28px_-16px_rgba(23,24,26,0.18)]"
             >
               <div>
-                <p className="text-xs font-semibold text-[#62666D]">{vertical.shortLabel}</p>
+                <p className="text-[11px] font-bold tracking-[0.05em] text-[#62666D] uppercase">
+                  {vertical.shortLabel}
+                </p>
                 <h3 className="mt-2 font-display text-xl font-bold text-[#17181A]">
                   {vertical.headline}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#62666D]">{vertical.summary}</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#4E535B]">{vertical.summary}</p>
               </div>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-[#17181A]">
-                <span>View example</span>
+              <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-[#17181A] underline decoration-[#FFD426] decoration-2 underline-offset-4">
+                <span>View playbook</span>
                 <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
               </span>
             </Link>
           ))}
         </div>
       </div>
-    </section>
+    </BlueprintSectionShell>
   );
 }
 
@@ -84,8 +92,9 @@ export function LandingComparePreview({
 
   return (
     <section
+      id="compare"
       aria-label="How Desper compares with alternatives"
-      className="relative overflow-hidden border-y border-[#DADCE0] bg-white"
+      className="relative scroll-mt-24 overflow-hidden border-b border-[#DADCE0] bg-white"
     >
       {/* Architectural hatched outer rails matching Blueprint sections */}
       <div
@@ -341,16 +350,21 @@ export function LandingPricingOverview({
   const [currency, setCurrency] = useState<SupportedCurrency>(initialCurrency);
 
   return (
-    <section className="border-y border-[#DADCE0] bg-white py-20 sm:py-24">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+    <BlueprintSectionShell
+      id="pricing"
+      ariaLabel="Desper pricing plans"
+      className="scroll-mt-24"
+    >
+      <div className="px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center rounded-full bg-[#FFF5CC] px-3 py-1 text-xs font-semibold text-[#17181A]">
-            Transparent pricing
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#E6CA5A] bg-[#FFF8DC] px-3 py-1 text-[11px] font-bold tracking-[0.06em] text-[#17181A] uppercase">
+            <span className="size-1.5 rotate-45 bg-[#FFD426]" aria-hidden="true" />
+            <span>Transparent pricing</span>
           </span>
-          <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.04em] text-[#17181A] sm:text-5xl">
+          <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.04em] text-balance text-[#17181A] sm:text-5xl">
             Simple plans. Zero message markup.
           </h2>
-          <p className="mt-3 text-base text-[#62666D]">
+          <p className="mt-3 text-base text-[#4E535B]">
             {getPricingSubtitle(currency, PLAN_DEFAULTS.trialDays)}
           </p>
           <div className="mt-5 flex justify-center">
@@ -363,49 +377,38 @@ export function LandingPricingOverview({
             <div
               key={plan.id}
               className={cn(
-                "flex flex-col justify-between rounded-2xl border p-6",
+                "flex flex-col justify-between rounded-2xl border p-6 transition-all",
                 plan.highlighted
-                  ? "border-2 border-[#FFD426] bg-[#E4E7EB] text-[#17181A] shadow-[0_16px_36px_-16px_rgba(23,24,26,0.14)]"
-                  : "border-[#DADCE0] bg-[#F4F5F6] text-[#17181A]",
+                  ? "border-2 border-[#FFD426] bg-[#FFF8DC]/85 text-[#17181A] shadow-[0_18px_38px_-18px_rgba(242,195,19,0.55)]"
+                  : "border-[#DADCE0] bg-[#F8F9FA] text-[#17181A]",
               )}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-display text-lg font-bold">{plan.name}</h3>
                   {plan.highlighted ? (
-                    <span className="rounded-full bg-[#FFD426] px-2 py-0.5 text-[10px] font-bold text-[#17181A]">
+                    <span className="rounded bg-[#17181A] px-2 py-0.5 text-[10px] font-bold text-[#FFD426]">
                       Popular
                     </span>
                   ) : null}
                 </div>
                 <p className="mt-4 font-display text-3xl font-bold tabular-nums">
                   {formatPrice(getGeoPlanPrice(plan.id, currency, "monthly"), currency)}
-                  <span
-                    className={cn(
-                      "ml-1 text-xs font-normal",
-                      plan.highlighted ? "text-[#4E535B]" : "text-[#62666D]",
-                    )}
-                  >
-                    /mo
-                  </span>
+                  <span className="ml-1 text-xs font-normal text-[#4E535B]">/mo</span>
                 </p>
                 <ul className="mt-5 space-y-2 text-xs">
                   <li className="flex items-center gap-2">
-                    <Check
-                      className="size-3.5 shrink-0 text-[#15803D]"
-                    />
+                    <Check className="size-3.5 shrink-0 text-[#15803D]" aria-hidden="true" />
                     <span>{plan.seats} team members</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check
-                      className="size-3.5 shrink-0 text-[#15803D]"
-                    />
-                    <span>{plan.whatsappNumbers} WhatsApp number{plan.whatsappNumbers > 1 ? "s" : ""}</span>
+                    <Check className="size-3.5 shrink-0 text-[#15803D]" aria-hidden="true" />
+                    <span>
+                      {plan.whatsappNumbers} WhatsApp number{plan.whatsappNumbers > 1 ? "s" : ""}
+                    </span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check
-                      className="size-3.5 shrink-0 text-[#15803D]"
-                    />
+                    <Check className="size-3.5 shrink-0 text-[#15803D]" aria-hidden="true" />
                     <span>{formatCount(plan.maxContacts, currency)} customers</span>
                   </li>
                 </ul>
@@ -413,10 +416,10 @@ export function LandingPricingOverview({
               <Link
                 href={`/signup?plan=${plan.id}`}
                 className={cn(
-                  "mt-6 flex h-10 items-center justify-center rounded-full text-xs font-semibold transition-colors",
+                  "mt-6 flex h-10 items-center justify-center rounded-lg text-xs font-semibold transition-colors",
                   plan.highlighted
-                    ? "bg-[#FFD426] text-[#17181A] hover:bg-[#F2C313]"
-                    : "border border-[#DADCE0] bg-white text-[#17181A] hover:bg-[#E4E7EB]/60",
+                    ? "border border-[#E5B800] bg-[#FFD426] text-[#17181A] hover:bg-[#F2C313]"
+                    : "border border-[#CFD4DC] bg-white text-[#17181A] hover:bg-[#F4F5F6]",
                 )}
               >
                 Get started
@@ -428,14 +431,14 @@ export function LandingPricingOverview({
         <div className="mt-8 text-center">
           <Link
             href="/pricing"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#17181A] hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-[#17181A] underline decoration-[#FFD426] decoration-2 underline-offset-4 hover:decoration-[#17181A]"
           >
             <span>Compare all plan details &amp; messaging fees</span>
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
       </div>
-    </section>
+    </BlueprintSectionShell>
   );
 }
 
@@ -458,7 +461,7 @@ const FAQS = [
   },
   {
     q: "How much does Desper cost?",
-    a: "Workspace plans start at ₹499/month (Starter, 2 members), ₹999/month (Growth, 5 members), ₹1,999/month (Business, 15 members), and ₹3,999/month (Agency, 25 members), plus 18% GST.",
+    a: "In India, plans are ₹499/mo (Starter, 2 seats), ₹999/mo (Growth, 5 seats), ₹1,999/mo (Business, 15 seats), and ₹3,999/mo (Agency, 25 seats) plus 18% GST. International workspaces are billed in USD starting at $9/mo.",
   },
   {
     q: "Are WhatsApp messaging charges included?",
@@ -470,7 +473,7 @@ const FAQS = [
   },
   {
     q: "Do I need technical knowledge?",
-    a: "No for daily work. Connecting your WhatsApp account takes a few guided steps, and optional one-time guided setup (₹2,499 + GST) is available—or free on annual Growth, Business, and Agency plans.",
+    a: "No for daily work. Connecting your WhatsApp account takes a few guided steps, and optional one-time guided setup (₹2,499 + GST in India / $29 USD globally) is available—or free on annual Growth, Business, and Agency plans.",
   },
   {
     q: "Is AI assistance optional?",
@@ -491,89 +494,103 @@ export function LandingFaqSection() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
   return (
-    <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6 sm:py-24">
-      <div className="text-center">
-        <span className="inline-flex items-center rounded-full border border-[#DADCE0] bg-white px-3 py-1 text-xs font-semibold text-[#62666D]">
-          Questions &amp; answers
-        </span>
-        <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.04em] text-[#17181A] sm:text-4xl">
-          Frequently asked questions
-        </h2>
-      </div>
+    <BlueprintSectionShell
+      id="faq"
+      ariaLabel="Frequently asked questions"
+      className="scroll-mt-24"
+    >
+      <div className="mx-auto max-w-3xl px-5 py-16 sm:px-8 sm:py-20">
+        <div className="text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#E6CA5A] bg-[#FFF8DC] px-3 py-1 text-[11px] font-bold tracking-[0.06em] text-[#17181A] uppercase">
+            <span className="size-1.5 rotate-45 bg-[#FFD426]" aria-hidden="true" />
+            <span>Questions &amp; answers</span>
+          </span>
+          <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.04em] text-balance text-[#17181A] sm:text-4xl">
+            Frequently asked questions
+          </h2>
+        </div>
 
-      <div className="mt-10 divide-y divide-[#DADCE0] overflow-hidden rounded-2xl border border-[#DADCE0] bg-white">
-        {FAQS.map((item, idx) => {
-          const isOpen = openIdx === idx;
-          return (
-            <div key={item.q}>
-              <button
-                type="button"
-                aria-expanded={isOpen}
-                onClick={() => setOpenIdx(isOpen ? null : idx)}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-[#17181A] hover:bg-[#F4F5F6] sm:px-6"
-              >
-                <span>{item.q}</span>
-                <ChevronDown
-                  className={cn(
-                    "size-4 shrink-0 text-[#62666D] transition-transform duration-150",
-                    isOpen && "rotate-180",
-                  )}
-                  aria-hidden="true"
-                />
-              </button>
-              <AnimatePresence initial={false}>
-                {isOpen ? (
-                  <motion.div
-                    initial={reducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={reducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                    transition={{ duration: 0.2, ease: EASING.emphasizedOut }}
-                    className="overflow-hidden"
-                  >
-                    <p className="px-5 pb-5 text-sm leading-relaxed text-[#62666D] sm:px-6">
-                      {item.a}
-                    </p>
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
-            </div>
-          );
-        })}
+        <div className="mt-10 divide-y divide-[#DADCE0] overflow-hidden rounded-2xl border border-[#DADCE0] bg-white shadow-[0_14px_34px_-26px_rgba(23,24,26,0.2)]">
+          {FAQS.map((item, idx) => {
+            const isOpen = openIdx === idx;
+            return (
+              <div key={item.q}>
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenIdx(isOpen ? null : idx)}
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-[#17181A] transition-colors hover:bg-[#F8F9FA] sm:px-6"
+                >
+                  <span>{item.q}</span>
+                  <ChevronDown
+                    className={cn(
+                      "size-4 shrink-0 text-[#62666D] transition-transform duration-150",
+                      isOpen && "rotate-180",
+                    )}
+                    aria-hidden="true"
+                  />
+                </button>
+                <AnimatePresence initial={false}>
+                  {isOpen ? (
+                    <motion.div
+                      initial={reducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={reducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                      transition={{ duration: 0.2, ease: EASING.emphasizedOut }}
+                      className="overflow-hidden"
+                    >
+                      <p className="px-5 pb-5 text-sm leading-relaxed text-[#4E535B] sm:px-6">
+                        {item.a}
+                      </p>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
       </div>
-    </section>
+    </BlueprintSectionShell>
   );
 }
 
 export function LandingClosingAndFooter() {
   return (
     <>
-      <section className="mx-auto max-w-[1280px] px-4 pb-20 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-start justify-between gap-8 rounded-[28px] border border-[#CFD4DC] bg-[#E4E7EB] p-8 text-[#17181A] sm:p-14 md:flex-row md:items-center">
-          <div className="max-w-xl">
-            <h2 className="font-display text-3xl font-bold tracking-[-0.04em] sm:text-5xl">
-              Bring your team&apos;s WhatsApp work into one calm place.
-            </h2>
-            <p className="mt-4 text-base text-[#4E535B]">
-              Start with our 14-day free trial or explore the interactive tour first.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/signup"
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-[#FFD426] px-7 text-sm font-semibold text-[#17181A] hover:bg-[#F2C313]"
-            >
-              <span>Get started</span>
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/demo"
-              className="inline-flex h-12 items-center rounded-full border border-[#C9CFD8] bg-white px-7 text-sm font-semibold text-[#17181A] hover:bg-[#F4F5F6]"
-            >
-              See product tour
-            </Link>
+      <BlueprintSectionShell ariaLabel="Get started with Desper">
+        <div className="px-5 py-14 sm:px-8 sm:py-16 lg:px-10">
+          <div className="relative overflow-hidden rounded-2xl border border-[#17181A] bg-[#111214] p-8 text-white sm:p-12 md:flex md:items-center md:justify-between md:gap-8">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-16 right-0 h-56 w-80 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,212,38,0.22)_0%,transparent_70%)] blur-2xl"
+            />
+            <div className="relative max-w-xl">
+              <h2 className="font-display text-3xl font-bold tracking-[-0.04em] text-balance sm:text-4xl">
+                Bring your team&apos;s WhatsApp work into one calm place.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-white/70 sm:text-base">
+                Start your 14-day free trial or explore the interactive tour first. No credit card
+                required.
+              </p>
+            </div>
+            <div className="relative mt-6 flex flex-wrap gap-3 md:mt-0 md:shrink-0">
+              <Link
+                href="/signup"
+                className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#FFD426] px-6 text-sm font-bold whitespace-nowrap text-[#17181A] transition-colors hover:bg-[#F2C313]"
+              >
+                <span>Start 14-day free trial</span>
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/demo"
+                className="inline-flex h-11 items-center rounded-lg border border-white/25 bg-white/5 px-6 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-white/10"
+              >
+                See product tour
+              </Link>
+            </div>
           </div>
         </div>
-      </section>
+      </BlueprintSectionShell>
       <ZestFooter />
     </>
   );
