@@ -6,23 +6,20 @@ import { MotionConfig, motion, useScroll, useSpring } from "motion/react";
 import { LenisProvider } from "@/components/marketing/lenis-provider";
 import { ZestGlobalBackground } from "@/components/marketing/zest-global-background";
 import {
-  BlueprintDeveloperAndSpotlight,
-  BlueprintHero,
-  BlueprintPlatformShowcase,
-} from "@/components/marketing/landing/landing-blueprint";
+  LandingCapabilitiesBento,
+  LandingCommunicationDemo,
+  LandingJourneyTimeline,
+  LandingMessagingCosts,
+} from "@/components/marketing/landing/landing-editorial-sections";
+import { LandingHeroWorkspace } from "@/components/marketing/landing/landing-hero-workspace";
+import { LandingIndustriesTabs } from "@/components/marketing/landing/landing-industries-tabs";
 import { LandingNav } from "@/components/marketing/landing/landing-nav";
-import {
-  LandingAnnouncementBar,
-  LandingCapabilitiesCarousel,
-} from "@/components/marketing/landing/landing-showcase-patterns";
 import {
   LandingClosingAndFooter,
   LandingComparePreview,
   LandingFaqSection,
-  LandingIndustries,
   LandingPricingOverview,
 } from "@/components/marketing/landing/landing-sections";
-import { LandingStory } from "@/components/marketing/landing/landing-story";
 import { useReducedMotion } from "@/lib/motion";
 import "./zest-landing.css";
 
@@ -44,13 +41,13 @@ export function ZestLanding({
   return (
     <MotionConfig reducedMotion="user">
       <LenisProvider>
-        <div className="zl zest-marketing relative isolate min-h-screen bg-[#F4F5F6] text-[#17181A] selection:bg-[#FFF5CC] selection:text-[#17181A]">
+        <div className="zl zest-marketing relative isolate min-h-screen bg-[#FCFCFD] text-[#17181A] selection:bg-[#FFF4C2] selection:text-[#17181A]">
           <ZestGlobalBackground />
 
           <motion.div
             aria-hidden="true"
             style={reducedMotion ? { scaleX: 0, opacity: 0 } : { scaleX }}
-            className="fixed top-0 right-0 left-0 z-50 h-[2.5px] origin-left bg-[#FFD426]"
+            className="fixed top-0 right-0 left-0 z-50 h-[2px] origin-left bg-[#FFD426]"
           />
 
           <a
@@ -60,16 +57,15 @@ export function ZestLanding({
             Skip to main content
           </a>
 
-          <LandingAnnouncementBar />
           <LandingNav />
 
           <main id="main-content" className="relative z-10">
-            <BlueprintHero />
-            <BlueprintPlatformShowcase />
-            <LandingCapabilitiesCarousel />
-            <BlueprintDeveloperAndSpotlight />
-            <LandingStory />
-            <LandingIndustries />
+            <LandingHeroWorkspace />
+            <LandingCapabilitiesBento />
+            <LandingCommunicationDemo />
+            <LandingJourneyTimeline />
+            <LandingIndustriesTabs />
+            <LandingMessagingCosts />
             {compareSlot ?? <LandingComparePreview />}
             {pricingSlot ?? <LandingPricingOverview />}
             <LandingFaqSection />

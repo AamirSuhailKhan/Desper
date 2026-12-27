@@ -19,9 +19,7 @@ export function ZestGlobalBackground({
       aria-hidden="true"
       className={cn(
         "pointer-events-none fixed inset-0 z-0",
-        subtle
-          ? "bg-[#F4F5F6]"
-          : "bg-[linear-gradient(180deg,#FFFFFF_0%,#F4F5F6_28%,#F4F5F6_100%)]",
+        subtle ? "bg-[#F4F5F7]" : "bg-[#FCFCFD]",
         className,
       )}
     />

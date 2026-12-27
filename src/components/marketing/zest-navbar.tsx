@@ -42,25 +42,25 @@ const PRODUCT_ITEMS = [
   {
     href: "/#platform",
     title: "Shared team inbox",
-    desc: "Manage every customer chat, stage, and WABA number together.",
+    desc: "Manage every WhatsApp chat and team assignment together.",
     icon: Inbox,
   },
   {
     href: "/#capabilities",
-    title: "Cost Guard & playbooks",
-    desc: "Track free monthly replies, templates, and follow-up tasks.",
+    title: "Appointments & sales",
+    desc: "Book clinic slots, set follow-ups, and track deals.",
     icon: Users,
   },
   {
     href: "/#how-it-works",
     title: "How it works",
-    desc: "Follow one customer from first WhatsApp chat to closed deal.",
+    desc: "Follow one customer from first message to completed sale.",
     icon: Kanban,
   },
   {
-    href: "/#developers",
-    title: "API & handoff",
-    desc: "Direct Meta Cloud API, signed webhooks, and human takeover.",
+    href: "/#messaging-costs",
+    title: "Messaging costs",
+    desc: "Understand direct WhatsApp charges with zero markup.",
     icon: Zap,
   },
 ] as const;
@@ -144,10 +144,10 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
       <div
         ref={navRef}
         className={cn(
-          "pointer-events-auto mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 rounded-xl border px-4 backdrop-blur-md transition-[border-color,box-shadow,background-color] duration-200 sm:px-6",
+          "pointer-events-auto mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-xl border px-4 backdrop-blur-md transition-[border-color,box-shadow,background-color] duration-200 sm:px-5",
           scrolled || !heroOverlay
-            ? "border-[#C9CFD8] bg-[#E4E7EB]/92 shadow-[0_12px_32px_-12px_rgba(23,24,26,0.18)]"
-            : "border-[#D0D5DD] bg-[#E4E7EB]/85 shadow-sm",
+            ? "border-[#DDE0E4] bg-[#FCFCFD]/94 shadow-[0_8px_28px_-14px_rgba(23,24,26,0.12)]"
+            : "border-[#E5E7EB] bg-[#F4F5F7]/85",
         )}
       >
         <div className="flex items-center gap-8">

@@ -7,9 +7,9 @@ export function ZestFooter() {
   const year = new Date().getUTCFullYear();
 
   return (
-    <footer className="relative overflow-hidden border-t border-[#CFD4DC] bg-[#E4E7EB] text-[#17181A]">
-      <div className="mx-auto max-w-[1280px] px-4 pt-16 pb-10 sm:px-6 lg:px-8">
-        <div className="grid gap-12 border-b border-[#C9CFD8] pb-12 lg:grid-cols-[1.35fr_2fr]">
+    <footer className="relative overflow-hidden border-t border-[#DDE0E4] bg-[#F4F5F7] text-[#17181A]">
+      <div className="mx-auto max-w-6xl px-5 pt-16 pb-10 sm:px-8">
+        <div className="grid gap-12 border-b border-[#DDE0E4] pb-12 lg:grid-cols-[1.3fr_2fr]">
           <div className="max-w-xs space-y-4">
             <Link
               href="/"
@@ -36,8 +36,8 @@ export function ZestFooter() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#developers" className="transition-colors hover:text-[#17181A]">
-                    API &amp; Cost Guard
+                  <Link href="/#messaging-costs" className="transition-colors hover:text-[#17181A]">
+                    Messaging costs
                   </Link>
                 </li>
                 <li>
@@ -173,7 +173,7 @@ export function ZestFooter() {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none overflow-hidden text-center font-display text-[clamp(4.5rem,18vw,14rem)] leading-[0.78] font-extrabold tracking-[-0.06em] text-[#17181A]/[0.055] -mb-2"
+        className="pointer-events-none select-none overflow-hidden text-center font-display text-[clamp(4.5rem,18vw,13rem)] leading-[0.78] font-extrabold tracking-[-0.06em] text-[#17181A]/[0.04] -mb-2"
       >
         Desper
       </div>

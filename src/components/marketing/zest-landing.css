@@ -3,13 +3,13 @@
   overflow-x: clip;
   --zl-ink: #17181A;
   --zl-ink-soft: #62666D;
-  --zl-paper: #F4F5F6;
-  --zl-silver: #E4E7EB;
-  --zl-white: #FFFFFF;
-  --zl-line: #DADCE0;
+  --zl-paper: #F4F5F7;
+  --zl-silver: #E5E7EB;
+  --zl-white: #FCFCFD;
+  --zl-line: #DDE0E4;
   --zl-yellow: #FFD426;
   --zl-yellow-hover: #F2C313;
-  --zl-yellow-soft: #FFF5CC;
+  --zl-yellow-soft: #FFF4C2;
 }
 
 .zl main [id] {
