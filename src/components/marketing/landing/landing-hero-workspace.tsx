@@ -191,6 +191,16 @@ export function LandingHeroWorkspace() {
   const active = WORKSPACE_SCENARIOS[scenarioIdx];
   const extras = customReplies[active.id] ?? [];
   const dealStageIdx = step >= 4 ? active.finalStageIdx : step >= 3 ? 1 : 0;
+  const livePipelineSummary =
+    step >= 4
+      ? active.id === "rohan"
+        ? "Visit booked · ₹1,45,00,000"
+        : active.id === "priya"
+          ? "Slot reserved · ₹1,500"
+          : "Demo booked · ₹68,000"
+      : step >= 2
+        ? "Reply delivered"
+        : "New message arrived";
 
   const handleSelectScenario = (idx: number) => {
     setScenarioIdx(idx);
@@ -250,14 +260,14 @@ export function LandingHeroWorkspace() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
               href={authCta.primaryHref}
-              className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#FFD426] px-6 text-sm font-semibold text-[#17181A] transition-colors hover:bg-[#F2C313] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#FFD426] px-6 text-sm font-semibold text-[#17181A] transition-[background-color,transform] duration-150 hover:bg-[#F2C313] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
             >
               <span>{isAuthenticated ? "Open dashboard" : "Start 14-day free trial"}</span>
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
             <Link
               href="/demo"
-              className="inline-flex h-11 items-center gap-2 rounded-lg border border-[#DDE0E4] bg-white px-6 text-sm font-semibold text-[#17181A] transition-colors hover:bg-[#F4F5F7] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
+              className="inline-flex h-11 items-center gap-2 rounded-lg border border-[#DDE0E4] bg-white px-6 text-sm font-semibold text-[#17181A] transition-[background-color,transform] duration-150 hover:bg-[#F4F5F7] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
             >
               <span>Explore live tour</span>
             </Link>
@@ -286,9 +296,28 @@ export function LandingHeroWorkspace() {
                 <span className="size-2.5 rounded-full bg-[#DDE0E4]" />
               </div>
               <span className="text-xs font-semibold text-[#17181A]">Desper Shared Inbox</span>
-              <span className="hidden rounded-full border border-[#DDE0E4] bg-white px-2.5 py-0.5 text-[10.5px] font-medium text-[#62666D] sm:inline-flex">
-                Interactive demo · Fictional example data
+              <span className="hidden items-center gap-1.5 rounded-full border border-[#DDE0E4] bg-white px-2.5 py-0.5 text-[10.5px] font-medium text-[#62666D] sm:inline-flex">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "size-1.5 rounded-full bg-[#FFD426]",
+                    playing && inView && !reducedMotion && "animate-pulse",
+                  )}
+                />
+                <span>Live demo · Fictional data</span>
               </span>
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={`${active.id}-${step >= 4 ? "done" : step >= 2 ? "replied" : "new"}`}
+                  initial={reducedMotion ? false : { opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                  transition={{ duration: 0.18 }}
+                  className="hidden rounded-md bg-[#FFF4C2] px-2 py-0.5 text-[10.5px] font-semibold text-[#17181A] tabular-nums lg:inline-flex"
+                >
+                  {livePipelineSummary}
+                </motion.span>
+              </AnimatePresence>
             </div>
 
             <div className="flex items-center gap-1.5">

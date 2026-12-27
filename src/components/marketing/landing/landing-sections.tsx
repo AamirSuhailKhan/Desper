@@ -37,6 +37,39 @@ const BILLING_COMMITMENT_BY_SLUG: Record<CompareSlug, string> = {
   kommo: "6-month minimum upfront (USD)",
 };
 
+const VERIFICATION_STATUS_BY_SLUG: Record<
+  CompareSlug,
+  { date: string; note: string; needsVerification?: boolean }
+> = {
+  wati: {
+    date: "December 27, 2026",
+    note: "Exact per-message rate card varies by tier — needs verification on official page.",
+    needsVerification: true,
+  },
+  interakt: {
+    date: "December 27, 2026",
+    note: "Plan seats & migration terms vary by tier — verify live rates before switching.",
+    needsVerification: true,
+  },
+  aisensy: {
+    date: "December 27, 2026",
+    note: "Rates checked against published India summaries; confirm promos directly.",
+  },
+  gallabox: {
+    date: "December 27, 2026",
+    note: "Prepaid wallet & current promotional rates vary — confirm directly.",
+  },
+  "respond-io": {
+    date: "December 27, 2026",
+    note: "Active-contact overage pricing depends on volume — needs verification.",
+    needsVerification: true,
+  },
+  kommo: {
+    date: "December 27, 2026",
+    note: "Multi-month discounts & regional promos vary — confirm on official page.",
+  },
+};
+
 const PLAN_COPY_BY_ID: Record<
   PlanId,
   {
@@ -109,6 +142,7 @@ export function LandingComparePreview({
 }: {
   initialCurrency?: SupportedCurrency;
 } = {}) {
+  const [highlightedSlug, setHighlightedSlug] = useState<CompareSlug>("wati");
   const starterPrice = formatPrice(
     getGeoPlanPrice("starter", initialCurrency, "monthly"),
     initialCurrency,
@@ -118,39 +152,41 @@ export function LandingComparePreview({
     initialCurrency,
   );
   const taxNote = initialCurrency === "USD" ? "excl. local taxes" : "excl. 18% GST";
+  const selectedCompetitor =
+    COMPETITOR_DOSSIERS.find((c) => c.slug === highlightedSlug) ?? COMPETITOR_DOSSIERS[0];
 
   return (
     <section
       id="compare"
-      aria-label="How Desper compares with alternatives"
+      aria-label="Desper vs competitors"
       className="scroll-mt-24 bg-[#FCFCFD] py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold tracking-wider text-[#62666D] uppercase">
-              Evidence-based comparison
+              Desper vs competitors
             </p>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] text-balance text-[#17181A] sm:text-5xl">
               Compare published pricing side by side.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#62666D]">
-              Starting fees, billing commitments, and message-charge policies taken directly from
-              each vendor&apos;s official pricing page. Every row links back to its source and
-              verification date.
+              Starting fees, billing periods, and message-charge policies reviewed on December 27,
+              2026 against published pricing summaries. Select any row below to spotlight it against
+              Desper; details that vary by tier are flagged as needing verification.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
             <Link
               href="/calculator"
-              className="inline-flex h-10 w-fit items-center gap-1.5 rounded-lg bg-[#FFD426] px-4 text-xs font-semibold whitespace-nowrap text-[#17181A] transition-colors hover:bg-[#F2C313]"
+              className="inline-flex h-10 w-fit items-center gap-1.5 rounded-lg bg-[#FFD426] px-4 text-xs font-semibold whitespace-nowrap text-[#17181A] transition-[background-color,transform] hover:bg-[#F2C313] active:scale-[0.98]"
             >
               <span>Savings calculator</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
             <Link
               href="/compare"
-              className="inline-flex h-10 w-fit items-center gap-1.5 rounded-lg border border-[#DDE0E4] bg-white px-4 text-xs font-semibold whitespace-nowrap text-[#17181A] transition-colors hover:bg-[#F4F5F7]"
+              className="inline-flex h-10 w-fit items-center gap-1.5 rounded-lg border border-[#DDE0E4] bg-white px-4 text-xs font-semibold whitespace-nowrap text-[#17181A] transition-[background-color,transform] hover:bg-[#F4F5F7] active:scale-[0.98]"
             >
               <span>Full breakdown</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -158,8 +194,29 @@ export function LandingComparePreview({
           </div>
         </div>
 
-        {/* Desktop hairline comparison table */}
-        <div className="mt-10 hidden overflow-hidden rounded-2xl border border-[#DDE0E4] bg-white md:block">
+        {/* Interactive highlight summary strip */}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#FFD426] bg-[#FFF4C2]/55 px-5 py-3.5 text-xs">
+          <div className="space-y-0.5">
+            <p className="font-semibold text-[#17181A]">
+              Spotlight: Desper ({starterPrice}–{growthPrice}/mo) vs {selectedCompetitor.name}
+            </p>
+            <p className="text-[#62666D]">
+              {BILLING_COMMITMENT_BY_SLUG[selectedCompetitor.slug]} · Checked{" "}
+              {VERIFICATION_STATUS_BY_SLUG[selectedCompetitor.slug].date} ·{" "}
+              {VERIFICATION_STATUS_BY_SLUG[selectedCompetitor.slug].note}
+            </p>
+          </div>
+          <Link
+            href={`/compare/${selectedCompetitor.slug}`}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#17181A] px-3.5 text-xs font-semibold whitespace-nowrap text-white transition-[background-color,transform] hover:bg-[#2A2C30] active:scale-[0.98]"
+          >
+            <span>Open {selectedCompetitor.name} comparison</span>
+            <ArrowRight className="size-3" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {/* Desktop hairline comparison table with interactive highlighting */}
+        <div className="mt-5 hidden overflow-hidden rounded-2xl border border-[#DDE0E4] bg-white md:block">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-[#DDE0E4] bg-[#F4F5F7] text-[11px] font-semibold tracking-wider text-[#62666D] uppercase">
@@ -178,7 +235,7 @@ export function LandingComparePreview({
               </tr>
             </thead>
             <tbody className="divide-y divide-[#DDE0E4]">
-              <tr className="bg-[#FFF4C2]/55">
+              <tr className="bg-[#FFF4C2]/65">
                 <th scope="row" className="px-5 py-4 align-middle">
                   <div className="flex items-center gap-2.5">
                     <ZestMark className="size-6 shrink-0" />
@@ -213,7 +270,7 @@ export function LandingComparePreview({
                 <td className="px-5 py-4 text-right align-middle">
                   <Link
                     href="/pricing"
-                    className="inline-flex h-9 items-center gap-1 rounded-lg bg-[#FFD426] px-3.5 text-xs font-semibold whitespace-nowrap text-[#17181A] transition-colors hover:bg-[#F2C313]"
+                    className="inline-flex h-9 items-center gap-1 rounded-lg bg-[#FFD426] px-3.5 text-xs font-semibold whitespace-nowrap text-[#17181A] transition-[background-color,transform] hover:bg-[#F2C313] active:scale-[0.98]"
                   >
                     <span>View plans</span>
                     <ArrowRight className="size-3" aria-hidden="true" />
@@ -221,51 +278,85 @@ export function LandingComparePreview({
                 </td>
               </tr>
 
-              {COMPETITOR_DOSSIERS.map((c) => (
-                <tr key={c.slug} className="transition-colors hover:bg-[#F4F5F7]/65">
-                  <th scope="row" className="px-5 py-4 align-top">
-                    <span className="block text-sm font-semibold text-[#17181A]">{c.name}</span>
-                    <span className="mt-0.5 block text-[11px] font-normal text-[#62666D]">
-                      Verified {c.lastVerified}
-                    </span>
-                  </th>
-                  <td className="px-5 py-4 align-top text-[13px] leading-snug text-[#17181A] tabular-nums">
-                    <p>{c.publishedStartingPrice}</p>
-                    <p className="mt-1 text-[11px] text-[#62666D]">
-                      {BILLING_COMMITMENT_BY_SLUG[c.slug]} · {c.regionContext}
-                    </p>
-                  </td>
-                  <td className="px-5 py-4 align-top">
-                    <p className="text-xs leading-relaxed text-[#62666D]">
-                      {c.messagingChargesNote}
-                    </p>
-                    <a
-                      href={c.sourceUrl}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#17181A] underline decoration-[#DDE0E4] underline-offset-2 hover:decoration-[#17181A]"
-                    >
-                      <span>{c.sourceLabel}</span>
-                      <ExternalLink className="size-2.5" aria-hidden="true" />
-                    </a>
-                  </td>
-                  <td className="px-5 py-4 text-right align-top">
-                    <Link
-                      href={`/compare/${c.slug}`}
-                      className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#DDE0E4] bg-white px-3.5 text-xs font-semibold whitespace-nowrap text-[#17181A] transition-colors hover:bg-[#F4F5F7]"
-                    >
-                      <span>Compare</span>
-                      <ArrowRight className="size-3" aria-hidden="true" />
-                    </Link>
-                  </td>
-                </tr>
-              ))}
+              {COMPETITOR_DOSSIERS.map((c) => {
+                const isHighlighted = highlightedSlug === c.slug;
+                const statusMeta = VERIFICATION_STATUS_BY_SLUG[c.slug];
+                return (
+                  <tr
+                    key={c.slug}
+                    onMouseEnter={() => setHighlightedSlug(c.slug)}
+                    onClick={() => setHighlightedSlug(c.slug)}
+                    className={cn(
+                      "cursor-pointer transition-colors",
+                      isHighlighted ? "bg-[#F4F5F7]" : "hover:bg-[#F4F5F7]/55",
+                    )}
+                  >
+                    <th scope="row" className="px-5 py-4 align-top">
+                      <button
+                        type="button"
+                        onFocus={() => setHighlightedSlug(c.slug)}
+                        onClick={() => setHighlightedSlug(c.slug)}
+                        className="text-left focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none rounded-sm"
+                      >
+                        <span className="flex items-center gap-2 text-sm font-semibold text-[#17181A]">
+                          {isHighlighted ? (
+                            <span
+                              aria-hidden="true"
+                              className="size-1.5 rounded-full bg-[#FFD426]"
+                            />
+                          ) : null}
+                          <span>{c.name}</span>
+                        </span>
+                        <span className="mt-0.5 block text-[11px] font-normal text-[#62666D]">
+                          Checked {statusMeta.date}
+                        </span>
+                        {statusMeta.needsVerification ? (
+                          <span className="mt-1 inline-block rounded bg-[#E5E7EB] px-1.5 py-0.5 text-[10px] font-semibold text-[#17181A]">
+                            Needs verification
+                          </span>
+                        ) : null}
+                      </button>
+                    </th>
+                    <td className="px-5 py-4 align-top text-[13px] leading-snug text-[#17181A] tabular-nums">
+                      <p>{c.publishedStartingPrice}</p>
+                      <p className="mt-1 text-[11px] text-[#62666D]">
+                        {BILLING_COMMITMENT_BY_SLUG[c.slug]} · {c.regionContext}
+                      </p>
+                    </td>
+                    <td className="px-5 py-4 align-top">
+                      <p className="text-xs leading-relaxed text-[#62666D]">
+                        {c.messagingChargesNote}
+                      </p>
+                      <a
+                        href={c.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        onClick={(e) => e.stopPropagation()}
+                        className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#17181A] underline decoration-[#DDE0E4] underline-offset-2 hover:decoration-[#17181A]"
+                      >
+                        <span>{c.sourceLabel}</span>
+                        <ExternalLink className="size-2.5" aria-hidden="true" />
+                      </a>
+                    </td>
+                    <td className="px-5 py-4 text-right align-top">
+                      <Link
+                        href={`/compare/${c.slug}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#DDE0E4] bg-white px-3.5 text-xs font-semibold whitespace-nowrap text-[#17181A] transition-[background-color,transform] hover:bg-[#FCFCFD] active:scale-[0.98]"
+                      >
+                        <span>Compare</span>
+                        <ArrowRight className="size-3" aria-hidden="true" />
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
 
         {/* Mobile stacked cards — zero horizontal overflow on 390px */}
-        <div className="mt-8 space-y-3 md:hidden">
+        <div className="mt-6 space-y-3 md:hidden">
           <div className="rounded-2xl border-2 border-[#FFD426] bg-[#FFF4C2]/65 p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -284,50 +375,55 @@ export function LandingComparePreview({
             </p>
             <Link
               href="/pricing"
-              className="mt-3.5 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[#FFD426] px-4 text-xs font-semibold text-[#17181A] hover:bg-[#F2C313]"
+              className="mt-3.5 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[#FFD426] px-4 text-xs font-semibold text-[#17181A] hover:bg-[#F2C313] active:scale-[0.98]"
             >
               <span>View plans</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
 
-          {COMPETITOR_DOSSIERS.map((c) => (
-            <div key={c.slug} className="rounded-2xl border border-[#DDE0E4] bg-white p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="text-sm font-semibold text-[#17181A]">{c.name}</h3>
-                  <p className="text-[11px] text-[#62666D]">Verified {c.lastVerified}</p>
+          {COMPETITOR_DOSSIERS.map((c) => {
+            const statusMeta = VERIFICATION_STATUS_BY_SLUG[c.slug];
+            return (
+              <div key={c.slug} className="rounded-2xl border border-[#DDE0E4] bg-white p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-semibold text-[#17181A]">{c.name}</h3>
+                    <p className="text-[11px] text-[#62666D]">Checked {statusMeta.date}</p>
+                  </div>
+                  <span className="shrink-0 rounded-md border border-[#DDE0E4] bg-[#F4F5F7] px-2 py-0.5 text-[10px] font-medium text-[#62666D]">
+                    {statusMeta.needsVerification
+                      ? "Needs verification"
+                      : BILLING_COMMITMENT_BY_SLUG[c.slug].split("·")[0].trim()}
+                  </span>
                 </div>
-                <span className="shrink-0 rounded-md border border-[#DDE0E4] bg-[#F4F5F7] px-2 py-0.5 text-[10px] font-medium text-[#62666D]">
-                  {BILLING_COMMITMENT_BY_SLUG[c.slug].split("·")[0].trim()}
-                </span>
+                <p className="mt-2.5 text-xs font-medium text-[#17181A] tabular-nums">
+                  {c.publishedStartingPrice}
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#62666D]">
+                  {c.messagingChargesNote}
+                </p>
+                <div className="mt-3.5 flex items-center justify-between gap-2">
+                  <a
+                    href={c.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#17181A] underline decoration-[#DDE0E4]"
+                  >
+                    <span>{c.sourceLabel}</span>
+                    <ExternalLink className="size-2.5" aria-hidden="true" />
+                  </a>
+                  <Link
+                    href={`/compare/${c.slug}`}
+                    className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#DDE0E4] bg-white px-3.5 text-xs font-semibold whitespace-nowrap text-[#17181A]"
+                  >
+                    <span>Compare</span>
+                    <ArrowRight className="size-3" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
-              <p className="mt-2.5 text-xs font-medium text-[#17181A] tabular-nums">
-                {c.publishedStartingPrice}
-              </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#62666D]">
-                {c.messagingChargesNote}
-              </p>
-              <div className="mt-3.5 flex items-center justify-between gap-2">
-                <a
-                  href={c.sourceUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#17181A] underline decoration-[#DDE0E4]"
-                >
-                  <span>{c.sourceLabel}</span>
-                  <ExternalLink className="size-2.5" aria-hidden="true" />
-                </a>
-                <Link
-                  href={`/compare/${c.slug}`}
-                  className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#DDE0E4] bg-white px-3.5 text-xs font-semibold whitespace-nowrap text-[#17181A]"
-                >
-                  <span>Compare</span>
-                  <ArrowRight className="size-3" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Honest limitations note */}
@@ -370,10 +466,10 @@ export function LandingPricingOverview({
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold tracking-wider text-[#62666D] uppercase">
-            Clear subscription pricing
+            Simple pricing
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] text-balance text-[#17181A] sm:text-5xl">
-            Flat workspace pricing. Zero message markup.
+            Four clear plans. Zero message markup.
           </h2>
           <p className="mt-4 text-base text-[#62666D]">
             {getPricingSubtitle(currency, PLAN_DEFAULTS.trialDays)}
@@ -649,17 +745,18 @@ export function LandingFaqSection() {
 export function LandingClosingAndFooter() {
   return (
     <>
-      <section aria-label="Get started with Desper" className="bg-[#F4F5F7] py-16 sm:py-20">
+      <section aria-label="Get started with Desper" className="border-t border-[#DDE0E4] bg-[#E5E7EB]/65 py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="rounded-2xl border border-[#FFD426] bg-[#FFF4C2] p-8 sm:p-12 md:flex md:items-center md:justify-between md:gap-10">
+          <div className="relative overflow-hidden rounded-2xl border border-[#DDE0E4] bg-white p-8 sm:p-12 md:flex md:items-center md:justify-between md:gap-10">
+            <div aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-[#FFD426]" />
             <div className="max-w-xl">
-              <p className="text-xs font-semibold tracking-wider text-[#17181A]/70 uppercase">
+              <span className="inline-flex items-center rounded-full bg-[#FFF4C2] px-3 py-1 text-[11px] font-semibold text-[#17181A]">
                 Start in minutes
-              </p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.04em] text-balance text-[#17181A] sm:text-4xl">
+              </span>
+              <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] text-balance text-[#17181A] sm:text-4xl">
                 Bring every WhatsApp conversation into one calm workspace.
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#17181A]/80 sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-[#62666D] sm:text-base">
                 Start your 14-day free trial or walk through the interactive tour first. No credit
                 card required, and cancel anytime in one click.
               </p>
@@ -667,14 +764,14 @@ export function LandingClosingAndFooter() {
             <div className="mt-6 flex flex-wrap gap-3 md:mt-0 md:shrink-0">
               <Link
                 href="/signup"
-                className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#17181A] px-6 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#2A2C30] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF4C2] focus-visible:outline-none"
+                className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#FFD426] px-6 text-sm font-semibold whitespace-nowrap text-[#17181A] transition-[background-color,transform] hover:bg-[#F2C313] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
               >
                 <span>Start 14-day free trial</span>
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/demo"
-                className="inline-flex h-11 items-center rounded-lg border border-[#17181A]/20 bg-white px-6 text-sm font-semibold whitespace-nowrap text-[#17181A] transition-colors hover:bg-[#FCFCFD] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
+                className="inline-flex h-11 items-center rounded-lg border border-[#DDE0E4] bg-[#F4F5F7] px-6 text-sm font-semibold whitespace-nowrap text-[#17181A] transition-[background-color,transform] hover:bg-[#E5E7EB] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
               >
                 Explore live tour
               </Link>

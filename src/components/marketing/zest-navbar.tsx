@@ -52,16 +52,22 @@ const PRODUCT_ITEMS = [
     icon: Users,
   },
   {
+    href: "/#live-demo",
+    title: "See Desper in action",
+    desc: "Watch live typing, delivery states, and replies step by step.",
+    icon: Zap,
+  },
+  {
     href: "/#how-it-works",
-    title: "How it works",
-    desc: "Follow one customer from first message to completed sale.",
+    title: "From hello to sale",
+    desc: "Follow one customer from first message to progressed deal.",
     icon: Kanban,
   },
   {
     href: "/#messaging-costs",
     title: "Messaging costs",
-    desc: "Understand direct WhatsApp charges with zero markup.",
-    icon: Zap,
+    desc: "Separate software fees, Meta charges, taxes, and optional extras.",
+    icon: BookOpen,
   },
 ] as const;
 
@@ -146,8 +152,8 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
         className={cn(
           "pointer-events-auto mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-xl border px-4 backdrop-blur-md transition-[border-color,box-shadow,background-color] duration-200 sm:px-5",
           scrolled || !heroOverlay
-            ? "border-[#DDE0E4] bg-[#FCFCFD]/94 shadow-[0_8px_28px_-14px_rgba(23,24,26,0.12)]"
-            : "border-[#E5E7EB] bg-[#F4F5F7]/85",
+            ? "border-[#CFD4DC] bg-[#E5E7EB]/94 shadow-[0_8px_24px_-14px_rgba(23,24,26,0.16)]"
+            : "border-[#D5D8DE] bg-[#E5E7EB]/82",
         )}
       >
         <div className="flex items-center gap-8">
@@ -392,9 +398,9 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
           ) : null}
           <Link
             href={authCta.primaryHref}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#FFD426] px-5 text-sm font-semibold text-[#17181A] transition-colors hover:bg-[#F2C313] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#FFD426] px-5 text-sm font-semibold text-[#17181A] transition-[background-color,transform] duration-150 hover:bg-[#F2C313] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
           >
-            <span>{isAuthenticated ? "Open dashboard" : "Get started"}</span>
+            <span>{isAuthenticated ? "Open dashboard" : "Sign up free"}</span>
             <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
@@ -497,9 +503,9 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
               <Link
                 href={authCta.primaryHref}
                 onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#FFD426] font-semibold text-[#17181A] hover:bg-[#F2C313]"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#FFD426] font-semibold text-[#17181A] transition-[background-color,transform] hover:bg-[#F2C313] active:scale-[0.98]"
               >
-                <span>{isAuthenticated ? "Open dashboard" : "Get started"}</span>
+                <span>{isAuthenticated ? "Open dashboard" : "Sign up free"}</span>
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </div>
