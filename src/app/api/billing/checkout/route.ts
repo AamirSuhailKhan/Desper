@@ -12,6 +12,7 @@ import {
   getRazorpayPlanId,
 } from "@/lib/commercial/razorpay";
 import { detectCurrencyFromRequest } from "@/lib/geo";
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit";
 import {
   getCheckoutPaymentMethodNote,
   getGeoPlanPrice,
@@ -27,6 +28,11 @@ const CheckoutSchema = z.object({
 export async function POST(request: Request) {
   try {
     const ctx = await requireRole("admin");
+    const limit = checkRateLimit(
+      `billing-checkout:${ctx.accountId}:${ctx.userId}`,
+      RATE_LIMITS.billing,
+    );
+    if (!limit.success) return rateLimitResponse(limit);
 
     const raw = await request.json().catch(() => null);
     const parsed = CheckoutSchema.safeParse(raw);

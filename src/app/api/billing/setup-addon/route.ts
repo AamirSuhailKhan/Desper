@@ -6,10 +6,18 @@ import {
   createRazorpayOrder,
   getRazorpayCredentials,
 } from "@/lib/commercial/razorpay";
+import { detectCurrencyFromRequest } from "@/lib/geo";
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit";
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
     const ctx = await requireRole("admin");
+    const limit = checkRateLimit(
+      `billing-addon:${ctx.accountId}:${ctx.userId}`,
+      RATE_LIMITS.billing,
+    );
+    if (!limit.success) return rateLimitResponse(limit);
+
     const creds = getRazorpayCredentials();
 
     if (!creds) {
@@ -23,22 +31,31 @@ export async function POST() {
       );
     }
 
+    const currency = detectCurrencyFromRequest(request);
+    const amountMinor =
+      currency === "USD"
+        ? CONCIERGE_SETUP_ADDON.amountUsdCents
+        : CONCIERGE_SETUP_ADDON.amountPaise;
+
     const receipt = `setup_${ctx.accountId.slice(0, 8)}_${Date.now()}`;
     const order = await createRazorpayOrder({
-      amountPaise: CONCIERGE_SETUP_ADDON.amountPaise,
-      currency: "INR",
+      amountPaise: amountMinor,
+      currency,
       receipt,
       notes: {
         account_id: ctx.accountId,
         addon_code: CONCIERGE_SETUP_ADDON.code,
+        currency,
       },
     });
 
     const admin = supabaseAdmin();
+    // addon_orders.amount_paise stores minor currency units (INR paise or USD cents);
+    // Razorpay order ID carries authoritative currency context without altering migrations 001–083.
     const { error } = await admin.from("addon_orders").insert({
       account_id: ctx.accountId,
       addon_code: CONCIERGE_SETUP_ADDON.code,
-      amount_paise: CONCIERGE_SETUP_ADDON.amountPaise,
+      amount_paise: amountMinor,
       razorpay_order_id: order.id,
       status: "created",
     });
@@ -54,8 +71,9 @@ export async function POST() {
     return NextResponse.json({
       orderId: order.id,
       keyId: creds.keyId,
-      amountPaise: CONCIERGE_SETUP_ADDON.amountPaise,
-      currency: "INR",
+      amountPaise: amountMinor,
+      amountMinor,
+      currency,
       addonCode: CONCIERGE_SETUP_ADDON.code,
       name: CONCIERGE_SETUP_ADDON.name,
     });

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireRole, toErrorResponse } from "@/lib/auth/account";
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit";
 
 /** Neutralize CSV spreadsheet formula injection (=, +, -, @). */
 function csvCell(value: unknown): string {
@@ -27,6 +28,12 @@ function toCsv(headers: readonly string[], rows: Array<Record<string, unknown>>)
 export async function GET(request: Request) {
   try {
     const ctx = await requireRole("admin");
+    const limit = checkRateLimit(
+      `export:${ctx.accountId}:${ctx.userId}`,
+      RATE_LIMITS.export,
+    );
+    if (!limit.success) return rateLimitResponse(limit);
+
     const url = new URL(request.url);
     const format = url.searchParams.get("format") ?? "bundle";
 

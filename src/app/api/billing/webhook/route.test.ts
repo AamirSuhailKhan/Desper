@@ -37,6 +37,12 @@ vi.mock("@/lib/commercial/admin-client", () => ({
             state.events.add(row.provider_event_id);
             return { error: null };
           },
+          delete: () => ({
+            eq: async (_col: string, val: string) => {
+              state.events.delete(val);
+              return { error: null };
+            },
+          }),
         };
       }
       if (table === "account_subscriptions") {
@@ -383,5 +389,16 @@ describe("POST /api/billing/webhook", () => {
       invoice_amount_paise: 161500,
       commission_paise: 32300,
     });
+  });
+
+  it("atomically ignores concurrent duplicate event deliveries", async () => {
+    const payload = subscriptionEvent("subscription.activated", "sub_race");
+    const [r1, r2] = await Promise.all([
+      POST(signedRequest(payload, "evt_concurrent")),
+      POST(signedRequest(payload, "evt_concurrent")),
+    ]);
+    const bodies = await Promise.all([r1.json(), r2.json()]);
+    expect([r1.status, r2.status]).toEqual([200, 200]);
+    expect(bodies.map((b) => b.status).sort()).toEqual(["duplicate_ignored", "ok"]);
   });
 });

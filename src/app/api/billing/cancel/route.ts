@@ -5,6 +5,7 @@ import {
   cancelRazorpaySubscription,
   getRazorpayCredentials,
 } from "@/lib/commercial/razorpay";
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit";
 
 /**
  * 1-click cancellation at period end. Owner only.
@@ -13,6 +14,12 @@ import {
 export async function POST() {
   try {
     const ctx = await requireRole("owner");
+    const limit = checkRateLimit(
+      `billing-cancel:${ctx.accountId}:${ctx.userId}`,
+      RATE_LIMITS.billing,
+    );
+    if (!limit.success) return rateLimitResponse(limit);
+
     const admin = supabaseAdmin();
 
     const { data: sub, error: readErr } = await admin

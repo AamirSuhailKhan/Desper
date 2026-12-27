@@ -93,6 +93,14 @@ export async function dispatchInboundToAiReply(
     // below (this read can race a concurrent inbound).
     if (conv.ai_reply_count >= config.autoReplyMaxPerConversation) return
 
+    const { data: contact } = await db
+      .from('contacts')
+      .select('consent_status')
+      .eq('id', contactId)
+      .eq('account_id', accountId)
+      .maybeSingle()
+    if (contact?.consent_status === 'opted_out') return
+
     const messages = await buildConversationContext(db, conversationId)
     if (messages.length === 0) return
 

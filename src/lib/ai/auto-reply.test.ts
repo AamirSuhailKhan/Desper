@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   sendTypingIndicator: vi.fn(),
   state: {
     conv: null as Record<string, unknown> | null,
+    contactConsent: 'unknown' as string,
     autoResponders: [] as { id: string }[],
     claim: true as boolean,
     updatePayload: null as Record<string, unknown> | null,
@@ -53,6 +54,18 @@ vi.mock('./admin-client', () => ({
           order: () => chain,
           limit: () =>
             Promise.resolve({ data: h.state.latestInbound, error: null }),
+        }
+        return chain
+      }
+      if (table === 'contacts') {
+        const chain = {
+          select: () => chain,
+          eq: () => chain,
+          maybeSingle: () =>
+            Promise.resolve({
+              data: { consent_status: h.state.contactConsent },
+              error: null,
+            }),
         }
         return chain
       }
@@ -113,6 +126,7 @@ function aiConfig(overrides: Partial<AiConfig> = {}): AiConfig {
 }
 
 beforeEach(() => {
+  h.state.contactConsent = 'unknown'
   h.state.conv = {
     assigned_agent_id: null,
     ai_autoreply_disabled: false,
@@ -309,6 +323,13 @@ describe('dispatchInboundToAiReply — typing indicator (#527)', () => {
     await dispatchInboundToAiReply(ARGS)
     expect(h.sendTypingIndicator).not.toHaveBeenCalled()
     expect(h.loadAccountMetaCredentials).not.toHaveBeenCalled()
+  })
+
+  it('stands down when the contact has opted out (STOP)', async () => {
+    h.state.contactConsent = 'opted_out'
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.generateReply).not.toHaveBeenCalled()
+    expect(h.engineSendText).not.toHaveBeenCalled()
   })
 })
 

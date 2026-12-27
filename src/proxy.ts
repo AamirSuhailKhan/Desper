@@ -2,6 +2,8 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { readSupabasePublicEnv } from '@/lib/supabase/env'
 
+export const REFERRAL_COOKIE_NAME = 'desper_ref'
+
 const PROTECTED_PATHS = [
   '/dashboard',
   '/inbox',
@@ -17,27 +19,42 @@ const PROTECTED_PATHS = [
   '/onboarding',
 ] as const
 
-export async function middleware(request: NextRequest) {
+function isHttpsRequest(request: NextRequest): boolean {
+  const forwardedProto = request.headers
+    .get('x-forwarded-proto')
+    ?.split(',')[0]
+    ?.trim()
+    .toLowerCase()
+  return (
+    forwardedProto === 'https' ||
+    request.nextUrl.protocol === 'https:' ||
+    process.env.NODE_ENV === 'production'
+  )
+}
+
+export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
   const pathname = request.nextUrl.pathname
   const refParam = request.nextUrl.searchParams.get('ref')?.trim().toUpperCase()
   if (refParam && /^[A-Z0-9_-]{4,32}$/.test(refParam)) {
-    supabaseResponse.cookies.set('zest_ref', refParam, {
+    supabaseResponse.cookies.set(REFERRAL_COOKIE_NAME, refParam, {
       httpOnly: true,
       sameSite: 'lax',
-      secure: request.nextUrl.protocol === 'https:',
+      secure: isHttpsRequest(request),
       maxAge: 60 * 60 * 24 * 30,
       path: '/',
     })
   }
-  const isUiPreview = process.env.NEXT_PUBLIC_UI_PREVIEW === 'true'
+  const isUiPreview =
+    process.env.NODE_ENV !== 'production' &&
+    process.env.NEXT_PUBLIC_UI_PREVIEW === 'true'
   const isProtectedPage = PROTECTED_PATHS.some((path) => pathname.startsWith(path))
   const isProtectedWhatsAppApi =
     pathname.startsWith('/api/whatsapp/') && !pathname.includes('/webhook')
 
   const env = readSupabasePublicEnv()
   if (!env.configured) {
-    console.error('[middleware] Supabase public config unavailable:', {
+    console.error('[proxy] Supabase public config unavailable:', {
       reason: env.reason,
       path: pathname,
     })
@@ -80,7 +97,7 @@ export async function middleware(request: NextRequest) {
     if (authResult?.error) {
       const status = (authResult.error as { status?: number }).status
       if (typeof status === 'number' && status >= 500) {
-        console.error('[middleware] Supabase auth error:', {
+        console.error('[proxy] Supabase auth error:', {
           status,
           path: pathname,
         })
@@ -88,7 +105,7 @@ export async function middleware(request: NextRequest) {
     }
     user = authResult?.data?.user ?? null
   } catch (err) {
-    console.error('[middleware] Unexpected auth exception:', {
+    console.error('[proxy] Unexpected auth exception:', {
       path: pathname,
       message: err instanceof Error ? err.message : 'Unknown error',
     })
@@ -96,16 +113,6 @@ export async function middleware(request: NextRequest) {
     user = null
   }
 
-  // getUser() transparently refreshes an expired access token, which
-  // ROTATES the refresh token and writes the new cookies onto
-  // `supabaseResponse` via setAll() above. Any response we return in
-  // place of `supabaseResponse` (every redirect / JSON branch below)
-  // is a fresh object that does NOT carry those Set-Cookie headers, so
-  // the rotated token never reaches the browser. The next request then
-  // replays the old, now-consumed refresh token, the refresh fails, and
-  // the session wedges — the user gets a broken reload after idling and
-  // can only recover by manually clearing cookies (issue #288). Copy the
-  // refreshed cookies onto whatever response we hand back to fix that.
   const withRefreshedCookies = <T extends NextResponse>(response: T): T => {
     supabaseResponse.cookies.getAll().forEach((cookie) => {
       response.cookies.set(cookie)
@@ -113,12 +120,6 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
-  // Auth pages - redirect to dashboard if already logged in.
-  // Exception: when an invite token is in the query string we
-  // send the already-signed-in user to /join/<token> instead so
-  // they can accept the invitation in one click. Without this,
-  // a forwarded invite link to someone who's already signed in
-  // would silently drop them on /dashboard.
   if (
     user &&
     (pathname === '/login' ||
@@ -140,16 +141,14 @@ export async function middleware(request: NextRequest) {
     return withRefreshedCookies(NextResponse.redirect(url))
   }
 
-  // Protected pages - redirect to login if not authenticated
-  // Every top-level route under src/app/(dashboard)/ belongs here —
-  // middleware.test.ts reads that directory and fails on a missing one.
+  // Every top-level route under src/app/(dashboard)/ belongs in PROTECTED_PATHS —
+  // proxy.test.ts reads that directory and fails on a missing one.
   if (!isUiPreview && !user && isProtectedPage) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return withRefreshedCookies(NextResponse.redirect(url))
   }
 
-  // API routes that need auth (not webhooks)
   if (!user && isProtectedWhatsAppApi) {
     return withRefreshedCookies(
       NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

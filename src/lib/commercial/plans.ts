@@ -46,6 +46,8 @@ export interface ConciergeSetupAddon {
   name: string;
   amountPaise: number;
   amountInr: number;
+  amountUsdCents: number;
+  amountUsd: number;
   gstExclusive: true;
   description: string;
   freeOnAnnualPlans: readonly PlanId[];
@@ -56,6 +58,8 @@ export const CONCIERGE_SETUP_ADDON: ConciergeSetupAddon = {
   name: "Guided Meta Setup & Desper Switch Concierge",
   amountPaise: 249_900,
   amountInr: 2_499,
+  amountUsdCents: 2_900,
+  amountUsd: 29,
   gstExclusive: true,
   description:
     "1:1 onboarding call for Meta Business Manager setup, Cloud API registration, webhook verification, and Desper Switch contact migration.",

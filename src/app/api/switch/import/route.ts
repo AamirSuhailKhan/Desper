@@ -9,6 +9,7 @@ import {
   isPlanEnforcementEnabled,
 } from "@/lib/commercial/entitlements";
 import { buildFailedRowsCsv, normalizeSwitchPhone } from "@/lib/switch/presets";
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit";
 
 const RowSchema = z.object({
   phone: z.string(),
@@ -32,6 +33,12 @@ const SwitchImportSchema = z.object({
 export async function POST(request: Request) {
   try {
     const ctx = await requireRole("admin");
+    const limit = checkRateLimit(
+      `switch:${ctx.accountId}:${ctx.userId}`,
+      RATE_LIMITS.switchImport,
+    );
+    if (!limit.success) return rateLimitResponse(limit);
+
     const raw = await request.json().catch(() => null);
     const parsed = SwitchImportSchema.safeParse(raw);
     if (!parsed.success) {

@@ -3,13 +3,6 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { NextRequest } from "next/server";
 
-// --- Scenario knobs the mock reads -----------------------------------------
-// `mockUser`         — what getUser() resolves to (a refreshed session ⇒ user,
-//                      or null for the logged-out path).
-// `refreshedCookies` — cookies Supabase writes via setAll() during getUser(),
-//                      i.e. the freshly *rotated* auth token. The whole point
-//                      of the test is that these must survive onto whatever
-//                      response the middleware returns — including redirects.
 let mockUser: { id: string } | null = null;
 let mockGetUserError: Error | null = null;
 let lastCreateServerClientArgs: [string, string] | null = null;
@@ -30,9 +23,6 @@ vi.mock("@supabase/ssr", () => ({
     lastCreateServerClientArgs = [url, key];
     return {
       auth: {
-        // Mirrors real auth-js: an expired access token is transparently
-        // refreshed inside getUser(), which rotates the refresh token and
-        // pushes the new cookies through setAll() before resolving.
         getUser: async () => {
           if (mockGetUserError) throw mockGetUserError;
           if (refreshedCookies.length) opts.cookies.setAll(refreshedCookies);
@@ -43,8 +33,7 @@ vi.mock("@supabase/ssr", () => ({
   },
 }));
 
-// Imported after the mock is registered.
-const { middleware } = await import("./middleware");
+const { proxy, REFERRAL_COOKIE_NAME } = await import("./proxy");
 
 beforeEach(() => {
   process.env.NEXT_PUBLIC_SUPABASE_URL = "https://test.supabase.co";
@@ -56,7 +45,10 @@ beforeEach(() => {
   refreshedCookies = [];
 });
 
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.clearAllMocks();
+});
 
 const ROTATED = {
   name: "sb-test-auth-token",
@@ -64,33 +56,23 @@ const ROTATED = {
   options: { path: "/", httpOnly: true },
 };
 
-describe("middleware — refreshed auth cookies survive redirects", () => {
+describe("proxy — refreshed auth cookies survive redirects", () => {
   it("carries the rotated token when redirecting a signed-in user off /login", async () => {
     mockUser = { id: "user-1" };
     refreshedCookies = [ROTATED];
 
-    const res = await middleware(
-      new NextRequest("https://app.test/login"),
-    );
+    const res = await proxy(new NextRequest("https://app.test/login"));
 
-    // Redirect to /dashboard…
     expect(res.status).toBe(307);
     expect(res.headers.get("location")).toContain("/dashboard");
-    // …and the rotated cookie MUST ride along, otherwise the browser keeps
-    // replaying the now-consumed refresh token and the session wedges until
-    // the user manually clears cookies.
     expect(res.cookies.get(ROTATED.name)?.value).toBe(ROTATED.value);
   });
 
   it("carries the rotated token when redirecting an unauth user to /login", async () => {
     mockUser = null;
-    // Even on the logged-out path getUser() may emit cookie writes (e.g.
-    // clearing a dead session); those must not be dropped on the redirect.
     refreshedCookies = [{ ...ROTATED, value: "cleared" }];
 
-    const res = await middleware(
-      new NextRequest("https://app.test/dashboard"),
-    );
+    const res = await proxy(new NextRequest("https://app.test/dashboard"));
 
     expect(res.status).toBe(307);
     expect(res.headers.get("location")).toContain("/login");
@@ -101,9 +83,7 @@ describe("middleware — refreshed auth cookies survive redirects", () => {
     mockUser = { id: "user-1" };
     refreshedCookies = [ROTATED];
 
-    const res = await middleware(
-      new NextRequest("https://app.test/login?invite=abc123"),
-    );
+    const res = await proxy(new NextRequest("https://app.test/login?invite=abc123"));
 
     expect(res.headers.get("location")).toContain("/join/abc123");
     expect(res.cookies.get(ROTATED.name)?.value).toBe(ROTATED.value);
@@ -113,21 +93,39 @@ describe("middleware — refreshed auth cookies survive redirects", () => {
     mockUser = { id: "user-1" };
     refreshedCookies = [ROTATED];
 
-    const res = await middleware(
-      new NextRequest("https://app.test/dashboard"),
-    );
+    const res = await proxy(new NextRequest("https://app.test/dashboard"));
 
-    // No redirect — the normal NextResponse.next() already carries cookies.
     expect(res.headers.get("location")).toBeNull();
     expect(res.cookies.get(ROTATED.name)?.value).toBe(ROTATED.value);
   });
 });
 
-describe("middleware — every dashboard route requires a session", () => {
-  // Read the route group rather than hard-coding a list, so a new page added
-  // under src/app/(dashboard)/ fails here until it is added to
-  // protectedPaths. /flows, /agents and /notifications were missed that way
-  // and rendered a broken page to signed-out visitors instead of redirecting.
+describe("proxy — referral cookie and preview guard", () => {
+  it("sets desper_ref cookie with Secure flag when x-forwarded-proto is https", async () => {
+    const res = await proxy(
+      new NextRequest("http://0.0.0.0:3000/?ref=desper_partner1", {
+        headers: { "x-forwarded-proto": "https" },
+      }),
+    );
+
+    const setCookie = res.headers.get("set-cookie") ?? "";
+    expect(setCookie).toContain(`${REFERRAL_COOKIE_NAME}=DESPER_PARTNER1`);
+    expect(setCookie).toMatch(/HttpOnly/i);
+    expect(setCookie).toMatch(/Secure/i);
+  });
+
+  it("ignores NEXT_PUBLIC_UI_PREVIEW when NODE_ENV is production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_UI_PREVIEW", "true");
+    mockUser = null;
+
+    const res = await proxy(new NextRequest("https://app.test/dashboard"));
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toContain("/login");
+  });
+});
+
+describe("proxy — every dashboard route requires a session", () => {
   const dashboardRoutes = readdirSync(join(__dirname, "app", "(dashboard)"), {
     withFileTypes: true,
   })
@@ -141,19 +139,19 @@ describe("middleware — every dashboard route requires a session", () => {
   it.each(dashboardRoutes)("redirects a signed-out visitor from %s to /login", async (route) => {
     mockUser = null;
 
-    const res = await middleware(new NextRequest(`https://app.test${route}`));
+    const res = await proxy(new NextRequest(`https://app.test${route}`));
 
     expect(res.status).toBe(307);
     expect(new URL(res.headers.get("location")!).pathname).toBe("/login");
   });
 });
 
-describe("middleware — fail-safe error and missing-config handling", () => {
+describe("proxy — fail-safe error and missing-config handling", () => {
   it("trims whitespace around public Supabase env vars", async () => {
     process.env.NEXT_PUBLIC_SUPABASE_URL = "  https://test.supabase.co\n";
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = " anon-key \r\n";
 
-    await middleware(new NextRequest("https://app.test/"));
+    await proxy(new NextRequest("https://app.test/"));
 
     expect(lastCreateServerClientArgs).toEqual([
       "https://test.supabase.co",
@@ -167,20 +165,20 @@ describe("middleware — fail-safe error and missing-config handling", () => {
       delete process.env.NEXT_PUBLIC_SUPABASE_URL;
       delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-      const homeRes = await middleware(new NextRequest("https://app.test/"));
+      const homeRes = await proxy(new NextRequest("https://app.test/"));
       expect(homeRes.status).toBe(200);
 
-      const healthRes = await middleware(new NextRequest("https://app.test/api/health"));
+      const healthRes = await proxy(new NextRequest("https://app.test/api/health"));
       expect(healthRes.status).toBe(200);
 
-      const webhookRes = await middleware(new NextRequest("https://app.test/api/whatsapp/webhook"));
+      const webhookRes = await proxy(new NextRequest("https://app.test/api/whatsapp/webhook"));
       expect(webhookRes.status).toBe(200);
 
-      const dashRes = await middleware(new NextRequest("https://app.test/dashboard"));
+      const dashRes = await proxy(new NextRequest("https://app.test/dashboard"));
       expect(dashRes.status).toBe(307);
       expect(new URL(dashRes.headers.get("location")!).pathname).toBe("/login");
 
-      const apiRes = await middleware(new NextRequest("https://app.test/api/whatsapp/send"));
+      const apiRes = await proxy(new NextRequest("https://app.test/api/whatsapp/send"));
       expect(apiRes.status).toBe(503);
     } finally {
       errSpy.mockRestore();
@@ -192,14 +190,14 @@ describe("middleware — fail-safe error and missing-config handling", () => {
     try {
       mockGetUserError = new Error("fetch failed");
 
-      const homeRes = await middleware(new NextRequest("https://app.test/"));
+      const homeRes = await proxy(new NextRequest("https://app.test/"));
       expect(homeRes.status).toBe(200);
 
-      const dashRes = await middleware(new NextRequest("https://app.test/dashboard"));
+      const dashRes = await proxy(new NextRequest("https://app.test/dashboard"));
       expect(dashRes.status).toBe(307);
       expect(new URL(dashRes.headers.get("location")!).pathname).toBe("/login");
 
-      const apiRes = await middleware(new NextRequest("https://app.test/api/whatsapp/send"));
+      const apiRes = await proxy(new NextRequest("https://app.test/api/whatsapp/send"));
       expect(apiRes.status).toBe(401);
     } finally {
       errSpy.mockRestore();

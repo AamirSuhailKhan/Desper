@@ -68,4 +68,19 @@ describe("POST /api/referrals attribution", () => {
       { referred_account_id: "acc-new", referral_code_id: "rc-1" },
     ]);
   });
+
+  it("reads desper_ref cookie when body code is omitted", async () => {
+    h.requireRole.mockResolvedValue({ accountId: "acc-cookie", role: "owner" });
+    const res = await POST(
+      new Request("http://localhost/api/referrals", {
+        method: "POST",
+        headers: { cookie: "desper_ref=ZEST-AGENCY-9999" },
+        body: JSON.stringify({}),
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(h.inserts).toEqual([
+      { referred_account_id: "acc-cookie", referral_code_id: "rc-1" },
+    ]);
+  });
 });

@@ -41,6 +41,8 @@ interface BroadcastResult {
   status: 'sent' | 'failed'
   whatsapp_message_id?: string
   error?: string
+  /** True when skipped due to DPDP / WhatsApp STOP opt-out consent. */
+  skipped?: boolean
   /** The result is already on the recipient's row; nothing left to write. */
   saved?: boolean
 }
@@ -247,6 +249,32 @@ export async function POST(request: Request) {
       }
     }
 
+    // Defense-in-depth DPDP / Meta compliance check: never send broadcasts
+    // to contacts who replied STOP / opted out inside this account.
+    const candidateNormalized = Array.from(
+      new Set(
+        recipients
+          .map((r) => sanitizePhoneForMeta(r.phone).replace(/\D/g, ''))
+          .filter(Boolean),
+      ),
+    )
+    const optedOutNormalized = new Set<string>()
+    if (candidateNormalized.length > 0) {
+      const { data: optedOutRows, error: optedOutErr } = await supabase
+        .from('contacts')
+        .select('phone_normalized')
+        .eq('account_id', accountId)
+        .eq('consent_status', 'opted_out')
+        .in('phone_normalized', candidateNormalized)
+      if (optedOutErr) {
+        console.error('[broadcast] opted-out lookup failed:', optedOutErr.message)
+      } else {
+        for (const row of optedOutRows ?? []) {
+          if (row.phone_normalized) optedOutNormalized.add(String(row.phone_normalized))
+        }
+      }
+    }
+
     const deliver = async (recipient: NewRecipient): Promise<BroadcastResult> => {
       const base = { phone: recipient.phone, recipient_id: recipient.recipient_id }
       const row = recipient.recipient_id ? rows.get(recipient.recipient_id) : undefined
@@ -260,6 +288,29 @@ export async function POST(request: Request) {
       }
 
       const phone = sanitizePhoneForMeta(recipient.phone)
+      const normalizedDigits = phone.replace(/\D/g, '')
+      if (normalizedDigits && optedOutNormalized.has(normalizedDigits)) {
+        const skipResult: RecipientResult = {
+          status: 'failed',
+          error: 'Skipped: recipient opted out (STOP)',
+        }
+        let saved = false
+        if (recipient.recipient_id) {
+          try {
+            await saveRecipientResult(supabase, recipient.recipient_id, skipResult)
+            saved = true
+          } catch (err) {
+            console.error('[broadcast]', err instanceof Error ? err.message : err)
+          }
+        }
+        return {
+          ...base,
+          status: 'failed',
+          error: skipResult.error,
+          skipped: true,
+          saved,
+        }
+      }
       const result: RecipientResult = isValidE164(phone)
         ? await sendTemplateToPhone(phone, {
             phoneNumberId: config.phone_number_id,
@@ -296,6 +347,7 @@ export async function POST(request: Request) {
       results[index] = await deliver(recipient)
     })
     const sentCount = results.filter((r) => r.status === 'sent').length
+    const skippedOptedOut = results.filter((r) => r.skipped).length
     const failedCount = results.length - sentCount
 
     return NextResponse.json({
@@ -303,6 +355,7 @@ export async function POST(request: Request) {
       total: recipients.length,
       sent: sentCount,
       failed: failedCount,
+      skipped_opted_out: skippedOptedOut,
       results,
     })
   } catch (error) {

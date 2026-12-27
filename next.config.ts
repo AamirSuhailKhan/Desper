@@ -121,6 +121,12 @@ const nextConfig: NextConfig = {
   // Docker image can run without node_modules or the Next CLI.
   // Harmless outside Docker: `next start` keeps working as before.
   output: "standalone",
+  // Keep geoip-country external and trace its offline binary data files
+  // into standalone builds so Google Cloud Run resolves countries offline.
+  serverExternalPackages: ["geoip-country"],
+  outputFileTracingIncludes: {
+    "/*": ["./node_modules/geoip-country/data/**/*"],
+  },
   experimental: {
     cpus: 4,
   },

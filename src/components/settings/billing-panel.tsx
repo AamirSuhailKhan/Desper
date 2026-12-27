@@ -27,7 +27,6 @@ import {
   CONCIERGE_SETUP_ADDON,
   PLAN_DEFAULTS,
   PRICING_PLANS,
-  formatInr,
   type PlanId,
 } from "@/lib/commercial/plans";
 import {
@@ -370,8 +369,16 @@ export function BillingPanel() {
             ) : (
               <p className="text-xs text-text-secondary">
                 Starter &amp; monthly workspaces include full self-serve video walkthroughs and preflight checklists. Add 1:1 guided onboarding for{" "}
-                <strong>{formatInr(CONCIERGE_SETUP_ADDON.amountInr)} + GST</strong> — or unlock it{" "}
-                <strong>FREE</strong> by switching to Annual Growth, Business, or Agency.
+                <strong>
+                  {formatPrice(
+                    currency === "USD"
+                      ? CONCIERGE_SETUP_ADDON.amountUsd
+                      : CONCIERGE_SETUP_ADDON.amountInr,
+                    currency,
+                  )}
+                  {currency === "INR" ? " + GST" : ""}
+                </strong>{" "}
+                — or unlock it <strong>FREE</strong> by switching to Annual Growth, Business, or Agency.
               </p>
             )}
           </div>
@@ -401,7 +408,16 @@ export function BillingPanel() {
                   {busyAction === "addon:setup" ? (
                     <Loader2 className="size-3.5 animate-spin" />
                   ) : null}
-                  <span>Book {formatInr(CONCIERGE_SETUP_ADDON.amountInr)} Guided Setup</span>
+                  <span>
+                    Book{" "}
+                    {formatPrice(
+                      currency === "USD"
+                        ? CONCIERGE_SETUP_ADDON.amountUsd
+                        : CONCIERGE_SETUP_ADDON.amountInr,
+                      currency,
+                    )}{" "}
+                    Guided Setup
+                  </span>
                 </Button>
               ) : null}
             </div>

@@ -50,6 +50,7 @@ import {
   isTemplateWebhookField,
 } from '@/lib/whatsapp/template-webhook'
 import { applyMessageStatus } from '@/lib/whatsapp/message-status-sync'
+import { parseConsentKeyword } from '@/lib/whatsapp/opt-out'
 
 // The `after()` callback in POST runs within this route's max duration.
 // Inbound processing can fan out to per-media Meta verification calls, so
@@ -969,6 +970,51 @@ async function processMessage(
   // trigger installed in migration 003).
   await flagBroadcastReplyIfAny(accountId, contactRecord.id)
 
+  // DPDP Rules 2025 & Meta WhatsApp policy: honor standalone STOP / START
+  // keywords immediately so opted-out contacts never receive flows,
+  // automations, AI replies, or future broadcasts.
+  const inboundText = contentText ?? message.text?.body ?? ''
+  const consentAction = !interactiveReplyId
+    ? parseConsentKeyword(inboundText)
+    : null
+  if (consentAction === 'opt_out') {
+    const { error: optOutErr } = await supabaseAdmin()
+      .from('contacts')
+      .update({
+        consent_status: 'opted_out',
+        opted_out_at: new Date().toISOString(),
+        consent_source: 'whatsapp_inbound',
+      })
+      .eq('id', contactRecord.id)
+      .eq('account_id', accountId)
+    if (optOutErr) {
+      console.error('[consent] failed to persist opt-out:', optOutErr)
+    }
+    await dispatchWebhookEvent(supabaseAdmin(), accountId, 'message.received', {
+      conversation_id: conversation.id,
+      contact_id: contactRecord.id,
+      whatsapp_message_id: message.id,
+      content_type: contentType,
+      text: contentText,
+    })
+    return
+  }
+  if (consentAction === 'opt_in') {
+    const { error: optInErr } = await supabaseAdmin()
+      .from('contacts')
+      .update({
+        consent_status: 'opted_in',
+        consented_at: new Date().toISOString(),
+        opted_out_at: null,
+        consent_source: 'whatsapp_inbound',
+      })
+      .eq('id', contactRecord.id)
+      .eq('account_id', accountId)
+    if (optInErr) {
+      console.error('[consent] failed to persist opt-in:', optInErr)
+    }
+  }
+
   // ============================================================
   // Flow runner dispatch.
   //
@@ -1015,7 +1061,6 @@ async function processMessage(
   // message all exist before any step — including send_message — runs.
   // Fire-and-forget: a slow or failing automation must not block the
   // webhook's 200 OK response to Meta.
-  const inboundText = contentText ?? message.text?.body ?? ''
 
   // An automation parked at a "wait for reply" Send Buttons / Send List
   // step takes this message as its reply — a tap or typed text — and

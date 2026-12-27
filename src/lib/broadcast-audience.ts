@@ -152,6 +152,20 @@ async function fetchExcludedIds(
   return fetchTaggedContactIds(db, audience.excludeTagIds);
 }
 
+async function fetchOptedOutIds(db: SupabaseClient): Promise<Set<string>> {
+  return withContext('opted-out contacts', async () => {
+    const rows = await fetchAllPages<{ id: string }>((from, to) =>
+      db
+        .from('contacts')
+        .select('id')
+        .eq('consent_status', 'opted_out')
+        .order('id')
+        .range(from, to),
+    );
+    return new Set(rows.map((row) => row.id));
+  });
+}
+
 function hasCustomFieldFilter(
   audience: AudienceConfig,
 ): audience is AudienceConfig & { customField: CustomFieldFilter } {
@@ -178,7 +192,8 @@ export async function resolveAudienceContacts(
 ): Promise<Contact[]> {
   if (hasUnknownCountry(audience)) return [];
   const excluded = await fetchExcludedIds(db, audience);
-  const keep = (contact: Contact) => !excluded.has(contact.id);
+  const keep = (contact: Contact) =>
+    !excluded.has(contact.id) && contact.consent_status !== 'opted_out';
 
   if (audience.type === 'all') {
     const pattern = phoneCountryLikePattern(audience.countryCode);
@@ -197,7 +212,9 @@ export async function resolveAudienceContacts(
     (id) => !excluded.has(id) && (!inCountry || inCountry.has(id)),
   );
   if (wanted.length === 0) return [];
-  return fetchContactsByIds(db, wanted);
+  return (await fetchContactsByIds(db, wanted)).filter(
+    (contact) => contact.consent_status !== 'opted_out',
+  );
 }
 
 export async function countAudience(
@@ -213,21 +230,33 @@ export async function countAudience(
   }
 
   if (audience.type === 'all' && phoneCountryLikePattern(audience.countryCode)) {
-    const inCountry = await fetchCountryFilter(db, audience);
-    const excluded = await fetchExcludedIds(db, audience);
+    const [inCountry, excluded, optedOut] = await Promise.all([
+      fetchCountryFilter(db, audience),
+      fetchExcludedIds(db, audience),
+      fetchOptedOutIds(db),
+    ]);
     let size = 0;
-    for (const id of inCountry ?? []) if (!excluded.has(id)) size++;
+    for (const id of inCountry ?? []) {
+      if (!excluded.has(id) && !optedOut.has(id)) size++;
+    }
     return size;
   }
 
   if (audience.type === 'all') {
     const { count, error } = await db
       .from('contacts')
-      .select('id', { count: 'exact', head: true });
+      .select('id', { count: 'exact', head: true })
+      .neq('consent_status', 'opted_out');
     if (error) throw new Error(`Failed to count contacts: ${error.message}`);
     const total = count ?? 0;
     const excluded = await fetchExcludedIds(db, audience);
-    return Math.max(0, total - excluded.size);
+    if (excluded.size === 0) return total;
+    const optedOut = await fetchOptedOutIds(db);
+    let excludedActive = 0;
+    for (const id of excluded) {
+      if (!optedOut.has(id)) excludedActive++;
+    }
+    return Math.max(0, total - excludedActive);
   }
 
   if (audience.type === 'custom_field' && !audience.customField?.value) {
@@ -236,11 +265,14 @@ export async function countAudience(
 
   const ids = await fetchAudienceContactIds(db, audience);
   if (!ids) return null;
-  const excluded = await fetchExcludedIds(db, audience);
-  const inCountry = await fetchCountryFilter(db, audience);
+  const [excluded, inCountry, optedOut] = await Promise.all([
+    fetchExcludedIds(db, audience),
+    fetchCountryFilter(db, audience),
+    fetchOptedOutIds(db),
+  ]);
   let size = 0;
   for (const id of ids) {
-    if (!excluded.has(id) && (!inCountry || inCountry.has(id))) size++;
+    if (!excluded.has(id) && !optedOut.has(id) && (!inCountry || inCountry.has(id))) size++;
   }
   return size;
 }

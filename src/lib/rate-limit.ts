@@ -210,6 +210,16 @@ export const RATE_LIMITS = {
   whatsappHealth: { limit: 30, windowMs: 60_000 },
   whatsappMedia: { limit: 240, windowMs: 60_000 },
   automationTrigger: { limit: 30, windowMs: 60_000 },
+  /** Billing checkout/cancel/add-on mutations per account/user. */
+  billing: { limit: 15, windowMs: 60_000 },
+  /** Billing status polling per user. */
+  billingStatus: { limit: 60, windowMs: 60_000 },
+  /** Full workspace export (CSV/JSON) — expensive full-table reads. */
+  export: { limit: 10, windowMs: 60_000 },
+  /** Referral lookup and attribution mutations. */
+  referral: { limit: 20, windowMs: 60_000 },
+  /** Bulk Desper Switch CSV contact imports (up to 5,000 rows per request). */
+  switchImport: { limit: 5, windowMs: 60_000 },
 } as const;
 
 /** Test-only helper. Clears the in-memory state so unit tests don't

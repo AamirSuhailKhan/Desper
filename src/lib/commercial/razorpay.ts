@@ -116,7 +116,7 @@ export async function createRazorpaySubscription(input: {
 
 export async function createRazorpayOrder(input: {
   amountPaise: number;
-  currency: "INR";
+  currency: "INR" | "USD";
   receipt: string;
   notes: Record<string, string>;
 }): Promise<{ id: string; amount: number; currency: string; status: string }> {

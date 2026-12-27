@@ -8,14 +8,21 @@ import {
   generateReferralCode,
   isValidReferralCode,
 } from "@/lib/commercial/referrals";
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit";
 
 const AttributeSchema = z.object({
-  code: z.string().trim().min(4).max(32),
+  code: z.string().trim().min(4).max(32).optional(),
 });
 
 export async function GET() {
   try {
     const ctx = await requireRole("admin");
+    const limit = checkRateLimit(
+      `referral-get:${ctx.accountId}:${ctx.userId}`,
+      RATE_LIMITS.referral,
+    );
+    if (!limit.success) return rateLimitResponse(limit);
+
     const admin = supabaseAdmin();
 
     let { data: codeRow } = await admin
@@ -80,12 +87,33 @@ export async function GET() {
   }
 }
 
+function readCookie(cookieHeader: string | null, name: string): string | null {
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(";")) {
+    const eq = part.indexOf("=");
+    if (eq === -1) continue;
+    if (part.slice(0, eq).trim() === name) {
+      return decodeURIComponent(part.slice(eq + 1).trim());
+    }
+  }
+  return null;
+}
+
 export async function POST(request: Request) {
   try {
     const ctx = await requireRole("owner");
-    const raw = await request.json().catch(() => null);
-    const parsed = AttributeSchema.safeParse(raw);
-    if (!parsed.success || !isValidReferralCode(parsed.data.code)) {
+    const limit = checkRateLimit(
+      `referral-post:${ctx.accountId}:${ctx.userId}`,
+      RATE_LIMITS.referral,
+    );
+    if (!limit.success) return rateLimitResponse(limit);
+
+    const raw = await request.json().catch(() => ({}));
+    const parsed = AttributeSchema.safeParse(raw ?? {});
+    const candidateCode =
+      (parsed.success ? parsed.data.code : undefined) ??
+      readCookie(request.headers.get("cookie"), "desper_ref")?.trim();
+    if (!parsed.success || !candidateCode || !isValidReferralCode(candidateCode)) {
       return NextResponse.json({ error: "Invalid referral code" }, { status: 400 });
     }
 
@@ -93,7 +121,7 @@ export async function POST(request: Request) {
     const { data: codeRow } = await admin
       .from("referral_codes")
       .select("id, referrer_account_id")
-      .eq("code", parsed.data.code.toUpperCase())
+      .eq("code", candidateCode.toUpperCase())
       .maybeSingle();
 
     if (!codeRow) {

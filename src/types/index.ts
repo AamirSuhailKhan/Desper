@@ -122,6 +122,10 @@ export interface Contact {
   avatar_url?: string;
   referral_source?: ContactReferralSource | null;
   referral_received_at?: string | null;
+  consent_status?: 'opted_in' | 'opted_out' | 'unknown' | null;
+  consent_source?: string | null;
+  consented_at?: string | null;
+  opted_out_at?: string | null;
   created_at: string;
   updated_at: string;
   /** Hydrated by queries that embed `contact_tags(tags(*))` (e.g. the

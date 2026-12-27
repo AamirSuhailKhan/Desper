@@ -245,6 +245,38 @@ describe('country audience filter', () => {
     expect(await countAudience(db, audience)).toBe(0);
     expect(requests).toHaveLength(0);
   });
+
+  it('excludes contacts who replied STOP (consent_status=opted_out) from resolve and count', async () => {
+    const sample: Row[] = [
+      { id: uuid('o', 1), phone: '+919876500001', phone_normalized: '919876500001', consent_status: 'opted_in' },
+      { id: uuid('o', 2), phone: '+919876500002', phone_normalized: '919876500002', consent_status: 'opted_out' },
+      { id: uuid('o', 3), phone: '+919876500003', phone_normalized: '919876500003', consent_status: 'unknown' },
+    ];
+    const { db } = cappedPostgrest({
+      contacts: sample,
+      contact_tags: [
+        ...tagRows(sample, 'tag-promo', 'tp'),
+        ...tagRows([sample[1]], 'tag-exclude', 'te'),
+      ],
+    });
+
+    const allAud: AudienceConfig = { type: 'all' };
+    expect((await resolveAudienceContacts(db, allAud, noCsv)).map((c) => c.id)).toEqual([
+      uuid('o', 1),
+      uuid('o', 3),
+    ]);
+    expect(await countAudience(db, allAud)).toBe(2);
+
+    const allWithExclude: AudienceConfig = { type: 'all', excludeTagIds: ['tag-exclude'] };
+    expect(await countAudience(db, allWithExclude)).toBe(2);
+
+    const tagAud: AudienceConfig = { type: 'tags', tagIds: ['tag-promo'] };
+    expect((await resolveAudienceContacts(db, tagAud, noCsv)).map((c) => c.id)).toEqual([
+      uuid('o', 1),
+      uuid('o', 3),
+    ]);
+    expect(await countAudience(db, tagAud)).toBe(2);
+  });
 });
 
 describe('resolveAudienceContacts', () => {

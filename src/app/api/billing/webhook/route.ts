@@ -350,33 +350,45 @@ export async function POST(request: Request) {
 
   const admin = supabaseAdmin();
 
-  try {
-    const { data: seen, error: seenErr } = await admin
-      .from("billing_webhook_events")
-      .select("id")
-      .eq("provider_event_id", providerEventId)
-      .maybeSingle();
-    assertOk(seenErr, "event lookup");
-    if (seen) {
-      return NextResponse.json({ status: "duplicate_ignored" }, { status: 200 });
-    }
+  // Atomically claim the event ID via the UNIQUE constraint on
+  // billing_webhook_events.provider_event_id so concurrent deliveries
+  // cannot both pass a SELECT-then-INSERT race. On processing failure
+  // we release the claim so Razorpay's retry runs cleanly.
+  const { error: claimErr } = await admin.from("billing_webhook_events").insert({
+    provider: "razorpay",
+    provider_event_id: providerEventId,
+    event_type: eventType,
+    payload: body,
+  });
+  if (hasCode(claimErr, "23505")) {
+    return NextResponse.json({ status: "duplicate_ignored" }, { status: 200 });
+  }
+  if (claimErr) {
+    console.error(
+      `[billing/webhook] failed to claim ${eventType} ${providerEventId}:`,
+      claimErr.message,
+    );
+    return NextResponse.json({ error: "Processing failed" }, { status: 500 });
+  }
 
+  try {
     const status = SUB_EVENT_STATUS[eventType];
     if (status) {
       await applySubscriptionEvent(admin, body, eventType, status, providerEventId);
     } else if (eventType === "payment.captured") {
       await applyAddonPayment(admin, body);
     }
-
-    const { error: recordErr } = await admin.from("billing_webhook_events").insert({
-      provider: "razorpay",
-      provider_event_id: providerEventId,
-      event_type: eventType,
-      payload: body,
-    });
-    // A concurrent delivery of the same event may have recorded it first.
-    if (!hasCode(recordErr, "23505")) assertOk(recordErr, "event record");
   } catch (err) {
+    const { error: releaseErr } = await admin
+      .from("billing_webhook_events")
+      .delete()
+      .eq("provider_event_id", providerEventId);
+    if (releaseErr) {
+      console.error(
+        `[billing/webhook] failed to release claim for ${providerEventId}:`,
+        releaseErr.message,
+      );
+    }
     console.error(
       `[billing/webhook] ${eventType} ${providerEventId} failed, Razorpay will retry:`,
       err instanceof Error ? err.message : err,

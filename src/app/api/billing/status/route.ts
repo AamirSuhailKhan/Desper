@@ -2,10 +2,17 @@ import { NextResponse } from "next/server";
 import { getCurrentAccount, toErrorResponse } from "@/lib/auth/account";
 import { supabaseAdmin } from "@/lib/commercial/admin-client";
 import { getAccountUsageSnapshot } from "@/lib/commercial/entitlements";
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit";
 
 export async function GET() {
   try {
     const ctx = await getCurrentAccount();
+    const limit = checkRateLimit(
+      `billing-status:${ctx.userId}`,
+      RATE_LIMITS.billingStatus,
+    );
+    if (!limit.success) return rateLimitResponse(limit);
+
     const snapshot = await getAccountUsageSnapshot(supabaseAdmin(), ctx.accountId);
     return NextResponse.json(
       {
