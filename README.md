@@ -33,7 +33,7 @@ Multi-tenant WhatsApp Business Cloud API CRM built for sales teams and digital a
 - **App:** Next.js `16.4.6` (App Router, Turbopack), React `19.2.4`, TypeScript `^6`, Tailwind CSS v4
 - **Data & Auth:** Supabase (Postgres, Auth, Storage, Realtime, RLS, `pgvector`)
 - **Messaging & Integrations:** Meta WhatsApp Cloud API, Razorpay `^2.9.9`, Resend `^6.51.2`, Zod `^4.6.7`
-- **Testing & Runtime:** Vitest `^5.1.2` (`217` test files), Node.js `24.x`
+- **Testing & Runtime:** Vitest `^5.1.2` (`228` test files), Node.js `24.x`
 
 ---
 
@@ -66,7 +66,7 @@ node --env-file-if-exists=.env.local scripts/check-schema.mjs --include-commerci
 
 ## Production Deployment & Operations
 
-Desper runs on any Node.js `24.x` host and is configured for **Vercel Pro** + **Supabase Pro** (recommended for sub-daily crons, daily DB backups, and zero idle auto-pause). See [docs/vercel-deployment.md](./docs/vercel-deployment.md).
+Desper runs on any Node.js `24.x` host (Vercel Pro or Google Cloud Run via `output: "standalone"` and `node:24-alpine` `Dockerfile` with offline `geoip-country` resolution and `/api/health`) paired with **Supabase Pro** (recommended for sub-daily crons, daily DB backups, and zero idle auto-pause). See [docs/vercel-deployment.md](./docs/vercel-deployment.md).
 
 - **Scheduled Workers (`vercel.json`):** `/api/workers/check-sla` (daily at 03:00 UTC; use `*/15 * * * *` on Vercel Pro) and `/api/workers/send-roi-receipts` (monthly, 1st to 3rd at 03:00 UTC), exporting both `GET` and `POST` authenticated via `Authorization: Bearer <CRON_SECRET>`.
 - **Runtime Flags:**
@@ -81,7 +81,7 @@ Desper runs on any Node.js `24.x` host and is configured for **Vercel Pro** + **
 
 ## Security & Compliance
 
-- **Tenant Isolation:** Row-Level Security (RLS) enforced across all `37` base tables and `14` commercial tables (`001`–`077`); server-only webhook/billing/dedup tables restrict writes to `service_role`.
+- **Tenant Isolation & Consent:** Row-Level Security (RLS) enforced across all `37` base tables and `14` commercial tables (`001`–`083`); server-only webhook/billing/dedup tables restrict writes to `service_role`; inbound WhatsApp `STOP`/`START` keywords persist `consent_status` and exclude opted-out contacts from broadcasts and AI auto-replies.
 - **Crypto & Transport:** AES-256-GCM credential encryption, constant-time (`crypto.timingSafeEqual`) raw-body HMAC verification on Meta and Razorpay webhooks, CSP headers, and private Supabase Storage buckets (`avatars`, `flow-media`, `chat-media`).
 - **Zero Lock-In Guarantee:** Inbound webhook ingestion, historical inbox viewing, and full workspace data export remain accessible regardless of subscription status.
 - **Stable Protocol Identifiers:** Existing public API key prefix (`wacrm_live_`), signed webhook headers (`X-Wacrm-Event`, `X-Wacrm-Webhook-Id`, `X-Wacrm-Signature`), and MCP package identifier (`wacrm-mcp`) remain supported for backward compatibility; `mcp-server/` accepts both `ZEST_*` (preferred) and `WACRM_*` env vars.

@@ -1,6 +1,6 @@
 # Vercel Production Deployment Guide — Desper
 
-This guide covers everything required to deploy Desper reliably on Vercel while preserving the existing Singapore Supabase project (`https://mqesptvpthqmhrrpnjfi.supabase.co`), database migrations (`001`–`077`), and authentication/RLS behavior.
+This guide covers everything required to deploy Desper reliably on Vercel (or Google Cloud Run via `Dockerfile`) while preserving the existing Singapore Supabase project (`https://mqesptvpthqmhrrpnjfi.supabase.co`), database migrations (`001`–`083`), and authentication/RLS behavior.
 
 ---
 
@@ -15,7 +15,7 @@ In Vercel Dashboard → **Project → Settings → Environment Variables**, conf
 | `NEXT_PUBLIC_SUPABASE_URL` | Public (`NEXT_PUBLIC_`) | Production (and Preview if desired) | Supabase project API URL (`https://mqesptvpthqmhrrpnjfi.supabase.co`). |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public (`NEXT_PUBLIC_`) | Production (and Preview if desired) | Supabase publishable key (`sb_publishable_...`) or legacy `anon` key. |
 
-> **Why missing these breaks the build:** Next.js prerendering and SSR middleware (`src/middleware.ts`) require `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` at build and runtime.
+> **Why missing these breaks the build:** Next.js prerendering and SSR proxy (`src/proxy.ts`) require `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` at build and runtime.
 
 ### Required at Runtime (Server-Only Secrets)
 
@@ -41,7 +41,7 @@ Never add a `NEXT_PUBLIC_` prefix to any of the variables below.
 | `AUTOMATION_CRON_SECRET` | Long random secret | Required by `GET /api/automations/cron` and `GET /api/flows/cron` via `x-cron-secret` header. |
 | `ALLOWED_INVITE_HOSTS` | Comma-separated hostnames | Optional allow-list hardening for `POST /api/account/invitations`. |
 | `META_APP_ID` / `META_API_VERSION` | Optional / `v21.0` | Needed only for image-header template creation (`META_APP_ID`). |
-| `NEXT_PUBLIC_UI_PREVIEW` | **Unset / `false`** | Must never be `true` in production (keeps middleware auth gating active). |
+| `NEXT_PUBLIC_UI_PREVIEW` | **Unset / `false`** | Dev-only flag; ignored automatically when `NODE_ENV === "production"`. |
 | `WHATSAPP_TEMPLATES_DRY_RUN` | **Unset / `false`** | Must never be `true` in production. |
 
 ---
@@ -53,9 +53,10 @@ Never add a `NEXT_PUBLIC_` prefix to any of the variables below.
 - Framework Preset: **Next.js** | Root Directory: `./` | Build Command: `npm run build` | Install Command: `npm ci` (or Vercel default).
 - Wait for Environment Variables to be saved, then run **Redeploy** (unchecked build cache recommended) because existing failed builds do not automatically pick up new environment variables.
 
-### Expected Non-Blocking Build Notes
+### Proxy & Google Cloud Run Notes
 
-- **`middleware` deprecation warning:** `src/middleware.ts` enforces session refresh, rotated-cookie forwarding, and auth protection for all `(dashboard)` and `/api/whatsapp/*` routes (tested by `src/middleware.test.ts`). Keep `src/middleware.ts` intact until migrating cleanly to Next.js `proxy.ts`.
+- **Next.js 16 `src/proxy.ts`:** Enforces session refresh, rotated-cookie forwarding, `desper_ref` attribution cookie (`HttpOnly`, `Secure` behind TLS proxy), and auth protection for all `(dashboard)` and `/api/whatsapp/*` routes (tested by `src/proxy.test.ts`).
+- **Google Cloud Run / Docker (`output: "standalone"`):** `Dockerfile` uses `node:24-alpine` across all 3 stages, exposes `/api/health` for liveness probes, and traces `node_modules/geoip-country/data/**/*` into `.next/standalone` so `INR`/`USD` geo-pricing works offline from the rightmost public IP in `x-forwarded-for`.
 
 ---
 

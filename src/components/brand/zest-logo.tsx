@@ -34,6 +34,12 @@ export function ZestMark({
   tone?: "default" | "mono" | "inverse";
 }) {
   const frontFill = tone === "mono" ? "fill-[#17181A] dark:fill-[#F4F5F6]" : "fill-[#FFD426]";
+  const frontStroke =
+    tone === "mono"
+      ? undefined
+      : tone === "inverse"
+        ? undefined
+        : "#D4AC0D";
   const foldFill =
     tone === "inverse"
       ? "fill-[#FFFFFF]"
@@ -58,9 +64,27 @@ export function ZestMark({
         <polygon points="2,16 18,16 27,32 11,32" className={foldFill} />
         <polygon points="18.23,48 41.94,48 33,63 10,63" className={foldFill} />
         {/* Front facets */}
-        <polygon points="10,1 33,1 42,16 2,16" className={frontFill} />
-        <polygon points="11,32 27,32 10,63 2,48" className={frontFill} />
-        <polygon points="51.5,32 61,16 61,48 33,63" className={frontFill} />
+        <polygon
+          points="10,1 33,1 42,16 2,16"
+          className={frontFill}
+          stroke={frontStroke}
+          strokeWidth={frontStroke ? 0.45 : undefined}
+          strokeLinejoin={frontStroke ? "round" : undefined}
+        />
+        <polygon
+          points="11,32 27,32 10,63 2,48"
+          className={frontFill}
+          stroke={frontStroke}
+          strokeWidth={frontStroke ? 0.45 : undefined}
+          strokeLinejoin={frontStroke ? "round" : undefined}
+        />
+        <polygon
+          points="51.5,32 61,16 61,48 33,63"
+          className={frontFill}
+          stroke={frontStroke}
+          strokeWidth={frontStroke ? 0.45 : undefined}
+          strokeLinejoin={frontStroke ? "round" : undefined}
+        />
       </svg>
     </span>
   );

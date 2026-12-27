@@ -90,7 +90,9 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const t = useTranslations("DashboardShell");
-  const isUiPreview = process.env.NEXT_PUBLIC_UI_PREVIEW === "true";
+  const isUiPreview =
+    process.env.NODE_ENV !== "production" &&
+    process.env.NEXT_PUBLIC_UI_PREVIEW === "true";
 
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
