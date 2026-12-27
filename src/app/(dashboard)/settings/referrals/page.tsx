@@ -45,11 +45,12 @@ export default function ReferralsPage() {
     void load();
   }, [load]);
 
+  const fallbackSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://desper.in").replace(/\/+$/, "");
   const refUrl =
     typeof window !== "undefined" && data?.code
       ? `${window.location.origin}/?ref=${encodeURIComponent(data.code)}`
       : data?.code
-        ? `https://zest.app/?ref=${data.code}`
+        ? `${fallbackSiteUrl}/?ref=${encodeURIComponent(data.code)}`
         : "";
 
   function handleCopy() {

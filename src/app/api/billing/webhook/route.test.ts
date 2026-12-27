@@ -5,6 +5,9 @@ const state = vi.hoisted(() => ({
   events: new Set<string>(),
   subs: new Map<string, Record<string, unknown>>(),
   orders: new Map<string, Record<string, unknown>>(),
+  attributions: new Map<string, { referral_code_id: string }>(),
+  codes: new Map<string, { referrer_account_id: string; commission_pct: number }>(),
+  commissions: [] as Array<Record<string, unknown>>,
   failSubWrites: false,
 }));
 const endOld = vi.hoisted(() => vi.fn<(id: string) => Promise<void>>());
@@ -83,6 +86,32 @@ vi.mock("@/lib/commercial/admin-client", () => ({
           }),
         };
       }
+      if (table === "referral_attributions") {
+        return {
+          select: () => ({
+            eq: (_col: string, val: string) => ({
+              maybeSingle: async () => ({ data: state.attributions.get(val) ?? null, error: null }),
+            }),
+          }),
+        };
+      }
+      if (table === "referral_codes") {
+        return {
+          select: () => ({
+            eq: (_col: string, val: string) => ({
+              maybeSingle: async () => ({ data: state.codes.get(val) ?? null, error: null }),
+            }),
+          }),
+        };
+      }
+      if (table === "referral_commissions") {
+        return {
+          upsert: async (row: Record<string, unknown>) => {
+            state.commissions.push(row);
+            return { error: null };
+          },
+        };
+      }
       return {
         select: () => ({
           eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }),
@@ -116,6 +145,9 @@ describe("POST /api/billing/webhook", () => {
     state.events.clear();
     state.subs.clear();
     state.orders.clear();
+    state.attributions.clear();
+    state.codes.clear();
+    state.commissions.length = 0;
     state.failSubWrites = false;
     endOld.mockReset().mockResolvedValue(undefined);
     vi.stubEnv("RAZORPAY_KEY_ID", "rzp_test_key");
@@ -297,5 +329,59 @@ describe("POST /api/billing/webhook", () => {
   it("leaves a trial alone when an unpaid checkout is cancelled", async () => {
     await POST(signedRequest(subscriptionEvent("subscription.cancelled", "sub_x"), "evt_x"));
     expect(state.subs.has("acc-1")).toBe(false);
+  });
+
+  it("credits INR paise directly and converts USD cents to INR paise for referral commissions", async () => {
+    vi.stubEnv("USD_TO_INR_FX_RATE", "85");
+    state.attributions.set("acc-referred", { referral_code_id: "code-1" });
+    state.codes.set("code-1", { referrer_account_id: "acc-referrer", commission_pct: 20 });
+
+    const inrRes = await POST(
+      signedRequest(
+        {
+          event: "subscription.charged",
+          payload: {
+            subscription: {
+              entity: {
+                id: "sub_inr",
+                notes: { account_id: "acc-referred", plan_code: "growth", billing_cycle: "monthly", currency: "INR" },
+              },
+            },
+            payment: { entity: { id: "pay_inr", amount: 99900, currency: "INR" } },
+          },
+        },
+        "evt_comm_inr",
+      ),
+    );
+    expect(inrRes.status).toBe(200);
+
+    const usdRes = await POST(
+      signedRequest(
+        {
+          event: "subscription.charged",
+          payload: {
+            subscription: {
+              entity: {
+                id: "sub_usd",
+                notes: { account_id: "acc-referred", plan_code: "growth", billing_cycle: "monthly", currency: "USD" },
+              },
+            },
+            payment: { entity: { id: "pay_usd", amount: 1900, currency: "USD" } },
+          },
+        },
+        "evt_comm_usd",
+      ),
+    );
+    expect(usdRes.status).toBe(200);
+
+    expect(state.commissions).toHaveLength(2);
+    expect(state.commissions[0]).toMatchObject({
+      invoice_amount_paise: 99900,
+      commission_paise: 19980,
+    });
+    expect(state.commissions[1]).toMatchObject({
+      invoice_amount_paise: 161500,
+      commission_paise: 32300,
+    });
   });
 });

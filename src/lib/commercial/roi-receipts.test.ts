@@ -26,8 +26,8 @@ describe("monthly ROI receipts & quality drop detector", () => {
     const html = renderRoiReceiptHtml({
       accountName: "Acme Realty",
       metrics,
-      dashboardUrl: "https://zest.app/dashboard",
-      billingUrl: "https://zest.app/settings?tab=billing",
+      dashboardUrl: "https://desper.in/dashboard",
+      billingUrl: "https://desper.in/settings?tab=billing",
     });
     expect(html).toContain("Acme Realty");
     expect(html).toContain("Illustrative");
@@ -43,8 +43,8 @@ describe("monthly ROI receipts & quality drop detector", () => {
         deliveredServiceCount: 0,
         ctwaFreeCount: 0,
       }),
-      dashboardUrl: "https://zest.app/dashboard",
-      billingUrl: "https://zest.app/settings",
+      dashboardUrl: "https://desper.in/dashboard",
+      billingUrl: "https://desper.in/settings",
     });
     expect(html).not.toContain("<img");
     expect(html).toContain("&lt;img src=x onerror=&quot;alert(1)&quot;&gt; &amp; Co");

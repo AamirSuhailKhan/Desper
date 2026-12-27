@@ -11,6 +11,7 @@ import {
   DEFAULT_REFERRAL_COMMISSION_PCT,
   canAttributeReferral,
   computeReferralCommissionPaise,
+  normalizeInvoiceAmountToPaise,
 } from "@/lib/commercial/referrals";
 import type { SubscriptionStatus } from "@/lib/commercial/entitlements";
 
@@ -43,6 +44,7 @@ interface RazorpayWebhookBody {
         id?: string;
         order_id?: string;
         amount?: number;
+        currency?: string;
         notes?: Record<string, string>;
       };
     };
@@ -242,10 +244,27 @@ async function applySubscriptionEvent(
 
   // The charge happened whether or not the event still changes the row.
   if (eventType === "subscription.charged") {
+    const paymentEntity = body.payload?.payment?.entity;
+    const rawAmount = Number(paymentEntity?.amount ?? 0);
+    const paymentCurrency =
+      paymentEntity?.currency ?? notes?.currency ?? "INR";
+    const { amountPaise, sourceCurrency, converted } = normalizeInvoiceAmountToPaise(
+      rawAmount,
+      paymentCurrency,
+    );
+    if (converted && !process.env.USD_TO_INR_FX_RATE?.trim()) {
+      console.warn(
+        `[billing/webhook] USD charge ${rawAmount}c converted to ${amountPaise} paise using default FX rate; set USD_TO_INR_FX_RATE to customize.`,
+      );
+    } else if (converted) {
+      console.info(
+        `[billing/webhook] USD charge ${rawAmount}c (${sourceCurrency}) converted to ${amountPaise} paise for referral ledger.`,
+      );
+    }
     await creditReferralCommission(admin, {
       referredAccountId: accountId,
       billingEventId,
-      amountPaise: Number(body.payload?.payment?.entity?.amount ?? 0),
+      amountPaise,
     });
   }
 }
