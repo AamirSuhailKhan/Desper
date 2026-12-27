@@ -123,18 +123,18 @@ export default async function CompetitorComparePage({
             </div>
           </div>
 
-          {/* Side-by-side table with subtle yellow Desper column */}
-          <div className="overflow-x-auto rounded-2xl border border-[#DADCE0] bg-white">
-            <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+          {/* Side-by-side desktop table */}
+          <div className="hidden overflow-hidden rounded-2xl border border-[#DADCE0] bg-white shadow-[0_18px_40px_-28px_rgba(23,24,26,0.18)] md:block">
+            <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[#DADCE0] bg-[#E4E7EB]/60 text-xs font-semibold text-[#62666D]">
-                  <th scope="col" className="w-[24%] px-5 py-4">
+                <tr className="border-b border-[#DADCE0] bg-[#F4F5F6] text-[11px] font-bold tracking-[0.06em] text-[#4E535B] uppercase">
+                  <th scope="col" className="w-[24%] px-5 py-3.5">
                     Category
                   </th>
-                  <th scope="col" className="w-[38%] bg-[#FFF5CC] px-5 py-4 text-[#17181A]">
+                  <th scope="col" className="w-[38%] bg-[#FFF8DC] px-5 py-3.5 text-[#17181A]">
                     Desper
                   </th>
-                  <th scope="col" className="w-[38%] px-5 py-4 text-[#17181A]">
+                  <th scope="col" className="w-[38%] px-5 py-3.5 text-[#17181A]">
                     {dossier.name}
                   </th>
                 </tr>
@@ -145,7 +145,7 @@ export default async function CompetitorComparePage({
                     <th scope="row" className="px-5 py-4 font-semibold text-[#17181A]">
                       {row.label}
                     </th>
-                    <td className="bg-[#FFF5CC]/40 px-5 py-4">
+                    <td className="bg-[#FFF8DC]/45 px-5 py-4">
                       <StatusPill status={row.zestStatus} />
                       <p className="mt-2 text-xs leading-relaxed text-[#17181A]">
                         {row.zestDetail}
@@ -153,7 +153,7 @@ export default async function CompetitorComparePage({
                     </td>
                     <td className="px-5 py-4">
                       <StatusPill status={row.competitorStatus} />
-                      <p className="mt-2 text-xs leading-relaxed text-[#62666D]">
+                      <p className="mt-2 text-xs leading-relaxed text-[#4E535B]">
                         {row.competitorDetail}
                       </p>
                     </td>
@@ -161,6 +161,36 @@ export default async function CompetitorComparePage({
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile stacked comparison cards */}
+          <div className="space-y-3 md:hidden">
+            {dossier.dimensions.map((row) => (
+              <div
+                key={row.label}
+                className="overflow-hidden rounded-2xl border border-[#DADCE0] bg-white"
+              >
+                <div className="border-b border-[#E4E7EB] bg-[#F4F5F6] px-4 py-2.5 text-xs font-bold text-[#17181A]">
+                  {row.label}
+                </div>
+                <div className="divide-y divide-[#E4E7EB] text-xs">
+                  <div className="bg-[#FFF8DC]/45 p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#17181A]">Desper</span>
+                      <StatusPill status={row.zestStatus} />
+                    </div>
+                    <p className="mt-1.5 leading-relaxed text-[#17181A]">{row.zestDetail}</p>
+                  </div>
+                  <div className="p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#17181A]">{dossier.name}</span>
+                      <StatusPill status={row.competitorStatus} />
+                    </div>
+                    <p className="mt-1.5 leading-relaxed text-[#4E535B]">{row.competitorDetail}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
 
           <p className="text-xs leading-relaxed text-[#62666D]">{dossier.caveat}</p>
@@ -177,14 +207,14 @@ export default async function CompetitorComparePage({
           <div className="flex flex-wrap gap-3">
             <Link
               href="/signup"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#FFD426] px-6 text-sm font-semibold text-[#17181A] hover:bg-[#F2C313]"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#FFD426] px-6 text-sm font-semibold whitespace-nowrap text-[#17181A] transition-colors hover:bg-[#F2C313]"
             >
               <span>Get started</span>
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
             <Link
               href="/pricing"
-              className="inline-flex h-11 items-center rounded-full border border-[#DADCE0] bg-white px-6 text-sm font-semibold text-[#17181A] hover:bg-[#F4F5F6]"
+              className="inline-flex h-11 items-center rounded-lg border border-[#CFD4DC] bg-white px-6 text-sm font-semibold whitespace-nowrap text-[#17181A] transition-colors hover:bg-[#F4F5F6]"
             >
               See Desper pricing
             </Link>

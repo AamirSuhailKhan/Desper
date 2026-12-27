@@ -14,7 +14,9 @@ import { formatInr } from "@/lib/commercial/plans";
 import { cn } from "@/lib/utils";
 
 function readNum(params: URLSearchParams | null, key: string, fallback: number, min: number, max: number) {
-  const raw = Number(params?.get(key));
+  const rawStr = params?.get(key);
+  if (rawStr === null || rawStr === undefined || rawStr.trim() === "") return fallback;
+  const raw = Number(rawStr);
   if (!Number.isFinite(raw)) return fallback;
   return Math.min(max, Math.max(min, Math.round(raw)));
 }
@@ -69,9 +71,9 @@ export function TcoCalculator({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className="space-y-8">
-      <div className={cn("grid gap-6", compact ? "lg:grid-cols-2" : "lg:grid-cols-[1.05fr_1.15fr]")}>
+      <div className={cn("grid gap-6", compact ? "lg:grid-cols-[0.86fr_1.34fr]" : "lg:grid-cols-[0.95fr_1.25fr]")}>
         {/* Inputs */}
-        <div className="rounded-2xl border border-border bg-surface p-6 space-y-5 print:border-0">
+        <div className="min-w-0 space-y-5 rounded-2xl border border-border bg-surface p-5 sm:p-6 print:border-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-lg font-semibold text-foreground">
               Your monthly WhatsApp volume
@@ -93,8 +95,24 @@ export function TcoCalculator({ compact = false }: { compact?: boolean }) {
             </div>
           </div>
 
-          <SliderRow label="Team seats" value={seats} min={1} max={25} step={1} unit="seats" onChange={setSeats} />
-          <SliderRow label="WhatsApp numbers (WABAs)" value={wabas} min={1} max={10} step={1} unit="numbers" onChange={setWabas} />
+          <SliderRow
+            label="Team seats"
+            value={seats}
+            min={1}
+            max={25}
+            step={1}
+            unit={seats === 1 ? "seat" : "seats"}
+            onChange={setSeats}
+          />
+          <SliderRow
+            label="WhatsApp numbers (WABAs)"
+            value={wabas}
+            min={1}
+            max={10}
+            step={1}
+            unit={wabas === 1 ? "number" : "numbers"}
+            onChange={setWabas}
+          />
           <SliderRow label="Monthly Marketing templates" value={mkt} min={0} max={100000} step={500} unit="msgs" onChange={setMkt} />
           <SliderRow label="Monthly Utility templates" value={util} min={0} max={100000} step={500} unit="msgs" onChange={setUtil} />
           <SliderRow
@@ -119,7 +137,7 @@ export function TcoCalculator({ compact = false }: { compact?: boolean }) {
         </div>
 
         {/* Summary Highlight + Breakdown */}
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <div className="rounded-2xl border border-primary/35 bg-primary-soft/35 p-6 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge variant="default">Recommended: {result.zest.name}</Badge>
@@ -163,42 +181,42 @@ export function TcoCalculator({ compact = false }: { compact?: boolean }) {
           </div>
 
           <div className="overflow-x-auto rounded-2xl border border-border bg-surface">
-            <table className="w-full min-w-[540px] border-collapse text-left text-xs">
+            <table className="w-full min-w-[460px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-border bg-surface-muted/60 text-text-tertiary">
-                  <th className="px-4 py-3 font-semibold">Platform</th>
-                  <th className="px-3 py-3 text-right font-semibold">Software</th>
-                  <th className="px-3 py-3 text-right font-semibold">Msgs + Fee</th>
-                  <th className="px-3 py-3 text-right font-semibold">Total / mo*</th>
-                  <th className="px-4 py-3 text-right font-semibold">Saved / yr</th>
+                  <th className="px-3 py-3 font-semibold">Platform</th>
+                  <th className="px-2.5 py-3 text-right font-semibold">Software</th>
+                  <th className="px-2.5 py-3 text-right font-semibold">Msgs+Fee</th>
+                  <th className="px-2.5 py-3 text-right font-semibold">Total/mo*</th>
+                  <th className="px-3 py-3 text-right font-semibold">Saved/yr</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border tabular-nums">
-                <tr className="bg-primary-soft/25 font-semibold text-foreground">
-                  <td className="px-4 py-3">{result.zest.name} (0% markup)</td>
-                  <td className="px-3 py-3 text-right">{formatInr(result.zest.platformFeeInr)}</td>
-                  <td className="px-3 py-3 text-right">{formatInr(result.zest.messagingCostInr)}</td>
-                  <td className="px-3 py-3 text-right">{formatInr(result.zest.monthlyTotalInr)}</td>
-                  <td className="px-4 py-3 text-right text-primary">Baseline</td>
+                <tr className="bg-[#FFF5CC]/65 font-semibold text-[#17181A]">
+                  <td className="px-3 py-3">{result.zest.name} (0%)</td>
+                  <td className="px-2.5 py-3 text-right">{formatInr(result.zest.platformFeeInr)}</td>
+                  <td className="px-2.5 py-3 text-right">{formatInr(result.zest.messagingCostInr)}</td>
+                  <td className="px-2.5 py-3 text-right">{formatInr(result.zest.monthlyTotalInr)}</td>
+                  <td className="px-3 py-3 text-right font-bold text-[#17181A]">Baseline</td>
                 </tr>
                 {result.competitors.map((comp) => (
                   <tr key={comp.slug} className="text-text-secondary">
-                    <td className="px-4 py-3 font-medium text-foreground">
-                      <Link href={`/compare/${comp.slug}`} className="underline decoration-border hover:text-primary">
+                    <td className="px-3 py-3 font-medium text-foreground">
+                      <Link href={`/compare/${comp.slug}`} className="underline decoration-border hover:text-foreground">
                         {comp.name}
                       </Link>
                     </td>
-                    <td className="px-3 py-3 text-right">{formatInr(comp.platformFeeInr)}</td>
-                    <td className="px-3 py-3 text-right">
+                    <td className="px-2.5 py-3 text-right">{formatInr(comp.platformFeeInr)}</td>
+                    <td className="px-2.5 py-3 text-right">
                       {formatInr(comp.messagingCostInr + comp.flatFeeInr)}
                     </td>
-                    <td className="px-3 py-3 text-right text-foreground font-medium">
+                    <td className="px-2.5 py-3 text-right font-medium text-foreground">
                       {formatInr(comp.monthlyTotalInr)}
                     </td>
                     <td
                       className={cn(
-                        "px-4 py-3 text-right font-semibold whitespace-nowrap",
-                        comp.annualSavingsVsVendorInr >= 0 ? "text-status-good" : "text-danger",
+                        "px-3 py-3 text-right font-semibold whitespace-nowrap",
+                        comp.annualSavingsVsVendorInr >= 0 ? "text-[#15803D]" : "text-danger",
                       )}
                     >
                       {comp.annualSavingsVsVendorInr >= 0 ? "+" : ""}
@@ -211,9 +229,9 @@ export function TcoCalculator({ compact = false }: { compact?: boolean }) {
           </div>
           <p className="text-[11px] leading-relaxed text-text-tertiary">
             *Includes estimated 18% GST. Uses verified Oct 1, 2026 India Meta rates (₹0.8631 Mkt /
-            ₹0.115 Util &amp; Svc &gt;1K free per number). Competitor rates verified{" "}
-            {BENCHMARK_VERIFIED_DATE}; confirm current vendor pricing before purchasing. 0% Meta
-            Markup — Calculated with Desper.
+            ₹0.115 Util &amp; Svc &gt;1K free per number). WATI India quarterly plans verified Dec
+            27, 2026; other vendor rates verified {BENCHMARK_VERIFIED_DATE}. Confirm current vendor
+            pricing before purchasing.
           </p>
         </div>
       </div>
@@ -240,9 +258,9 @@ function SliderRow({
 }) {
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-xs font-medium">
-        <span className="text-foreground">{label}</span>
-        <span className="font-mono font-semibold text-primary tabular-nums">
+      <div className="flex items-center justify-between gap-2 text-xs font-medium">
+        <span className="min-w-0 text-foreground">{label}</span>
+        <span className="shrink-0 font-mono font-bold whitespace-nowrap text-[#17181A] tabular-nums">
           {value.toLocaleString("en-IN")} {unit}
         </span>
       </div>
