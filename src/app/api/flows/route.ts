@@ -43,7 +43,8 @@ export async function GET() {
     .select('*')
     .order('created_at', { ascending: false })
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    console.error('[flows] list error:', error.message)
+    return NextResponse.json({ error: 'Failed to load flows' }, { status: 500 })
   }
   return NextResponse.json({ flows: data ?? [] })
 }
@@ -143,9 +144,10 @@ export async function POST(request: Request) {
         // Roll back the parent flow so a half-cloned template doesn't
         // sit as an empty draft. CASCADE on flow_id removes the
         // (probably zero) nodes too.
+        console.error('[flows] template clone nodes error:', nodesErr.message)
         await admin.from('flows').delete().eq('id', flow.id)
         return NextResponse.json(
-          { error: nodesErr.message },
+          { error: 'Failed to create flow from template' },
           { status: 500 },
         )
       }

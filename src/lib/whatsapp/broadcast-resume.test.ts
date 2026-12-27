@@ -544,4 +544,30 @@ describe('planBroadcastResume', () => {
     );
     expect(plan.templateRow?.language).toBe('en');
   });
+
+  it('excludes opted-out (STOP) contacts during resume and stamps them skipped', async () => {
+    const writes: PlanWrites = {};
+    const { plan } = await planBroadcastResume(
+      planDb(
+        {
+          broadcast: BROADCAST,
+          config: CONFIG,
+          recipients: [
+            recipient('r-ok', '+15551234567'),
+            {
+              id: 'r-stop',
+              template_params: [],
+              contact: { phone: '+15559999999', consent_status: 'opted_out' },
+            },
+          ],
+        },
+        writes,
+      ),
+      'acct-1',
+      'bc-1',
+      'pending',
+    );
+    expect(plan.planned.map((p) => p.recipientRowId)).toEqual(['r-ok']);
+    expect(writes.failedIds).toEqual(['r-stop']);
+  });
 });

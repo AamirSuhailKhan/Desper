@@ -98,4 +98,17 @@ describe("POST /api/referrals attribution", () => {
     expect(await res.json()).toEqual({ success: true, attributed: false });
     expect(h.inserts).toHaveLength(0);
   });
+
+  it("handles malformed percent-encoding in desper_ref cookie without throwing 500", async () => {
+    h.requireRole.mockResolvedValue({ accountId: "acc-bad", role: "owner" });
+    const res = await POST(
+      new Request("http://localhost/api/referrals", {
+        method: "POST",
+        headers: { cookie: "desper_ref=%E0%A4%A" },
+        body: JSON.stringify({ useCookie: true }),
+      }),
+    );
+    expect(res.status).toBe(400);
+    expect(h.inserts).toHaveLength(0);
+  });
 });

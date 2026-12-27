@@ -122,13 +122,23 @@ export interface ResumePlan {
 interface RecipientRow {
   id: string;
   template_params: unknown;
-  contact: { phone?: string | null } | { phone?: string | null }[] | null;
+  contact:
+    | { phone?: string | null; consent_status?: string | null }
+    | { phone?: string | null; consent_status?: string | null }[]
+    | null;
 }
 
 /** Supabase renders an embedded to-one join as an object or a 1-array. */
+function contactRecord(row: RecipientRow): { phone?: string | null; consent_status?: string | null } | null {
+  return (Array.isArray(row.contact) ? row.contact[0] : row.contact) ?? null;
+}
+
 function contactPhone(row: RecipientRow): string | null {
-  const c = Array.isArray(row.contact) ? row.contact[0] : row.contact;
-  return c?.phone ?? null;
+  return contactRecord(row)?.phone ?? null;
+}
+
+function isOptedOutRecipient(row: RecipientRow): boolean {
+  return contactRecord(row)?.consent_status === 'opted_out';
 }
 
 /**
@@ -162,6 +172,7 @@ export async function planBroadcastResume(
   const statuses = scopeStatuses(scope);
   const sendable: RecipientRow[] = [];
   const unsendable: string[] = [];
+  const optedOut: string[] = [];
   let inScopeCount: number | null = null;
   let scanned = 0;
 
@@ -177,7 +188,7 @@ export async function planBroadcastResume(
       error: recError,
     } = await db
       .from('broadcast_recipients')
-      .select('id, template_params, contact:contacts(phone)', { count: 'exact' })
+      .select('id, template_params, contact:contacts(phone, consent_status)', { count: 'exact' })
       .eq('broadcast_id', broadcastId)
       .in('status', statuses)
       // Oldest first, so repeated capped passes chew through the backlog
@@ -195,16 +206,33 @@ export async function planBroadcastResume(
     if (page === 0) inScopeCount = count ?? null;
     scanned += rows.length;
 
-    // A recipient whose contact has no usable phone can never send. Stamp
-    // it failed now: leaving it 'pending' would keep the broadcast in
-    // 'sending' forever, which is the very symptom being fixed.
+    // A recipient who replied STOP or whose contact has no usable phone
+    // must never be sent. Stamp failed now so it stops blocking terminal status.
     for (const row of rows) {
+      if (isOptedOutRecipient(row)) {
+        optedOut.push(row.id);
+        continue;
+      }
       const sanitized = sanitizePhoneForMeta(contactPhone(row) ?? '');
       if (isValidE164(sanitized)) sendable.push(row);
       else unsendable.push(row.id);
     }
 
     if (rows.length < RESUME_MAX_PER_REQUEST) break;
+  }
+
+  for (const ids of chunk(optedOut)) {
+    const { error } = await db
+      .from('broadcast_recipients')
+      .update({
+        status: 'failed',
+        error_message: 'Skipped: recipient opted out (STOP)',
+      })
+      .in('id', ids);
+    if (error) {
+      console.error('[broadcast-resume] marking opted-out failed:', error.message);
+      throw new BroadcastError('internal', 'Failed to update recipients', 500);
+    }
   }
 
   for (const ids of chunk(unsendable)) {
