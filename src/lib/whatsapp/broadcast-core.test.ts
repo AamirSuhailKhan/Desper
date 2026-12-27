@@ -93,6 +93,14 @@ function makeDb(rpcResult: { data: unknown; error: unknown }) {
         };
         return chain;
       }
+      if (table === 'contacts') {
+        const chain: Record<string, unknown> = {
+          select: () => chain,
+          eq: () => chain,
+          in: () => Promise.resolve({ data: [], error: null }),
+        };
+        return chain;
+      }
       if (table === 'broadcasts' || table === 'broadcast_recipients') {
         calls.usedDirectInsert++;
         return {
@@ -463,6 +471,7 @@ describe('createBroadcast — multi-WABA phoneNumberId routing', () => {
         const chain: Record<string, unknown> = {
           select: () => chain,
           eq: () => chain,
+          in: async () => ({ data: [], error: null }),
           maybeSingle: async () => ({ data: null, error: null }),
         };
         return chain;
@@ -487,5 +496,46 @@ describe('createBroadcast — multi-WABA phoneNumberId routing', () => {
         phoneNumberId: 'pn-other-tenant',
       }),
     ).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('throws 400 when all valid recipients have opted out (STOP)', async () => {
+    const optOutDb = {
+      from(table: string) {
+        if (table === 'whatsapp_config') {
+          const chain: Record<string, unknown> = {
+            select: () => chain,
+            eq: () => chain,
+            order: () => chain,
+            limit: async () => ({
+              data: [{ account_id: 'acc', phone_number_id: 'pn-1', access_token: 'enc-1', is_primary: true }],
+              error: null,
+            }),
+          };
+          return chain;
+        }
+        if (table === 'contacts') {
+          const chain: Record<string, unknown> = {
+            select: () => chain,
+            eq: () => chain,
+            in: async () => ({ data: [{ id: 'c1' }], error: null }),
+          };
+          return chain;
+        }
+        const chain: Record<string, unknown> = {
+          select: () => chain,
+          eq: () => chain,
+          maybeSingle: async () => ({ data: null, error: null }),
+        };
+        return chain;
+      },
+      rpc: async () => ({ data: [], error: null }),
+    } as unknown as SupabaseClient;
+
+    await expect(
+      createBroadcast(optOutDb, 'acc', 'user', {
+        templateName: 'promo',
+        recipients: [{ to: '+14155550123' }],
+      }),
+    ).rejects.toMatchObject({ status: 400, code: 'bad_request' });
   });
 });

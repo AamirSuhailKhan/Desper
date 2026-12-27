@@ -69,18 +69,33 @@ describe("POST /api/referrals attribution", () => {
     ]);
   });
 
-  it("reads desper_ref cookie when body code is omitted", async () => {
+  it("reads desper_ref cookie when body code is omitted and clears the cookie", async () => {
     h.requireRole.mockResolvedValue({ accountId: "acc-cookie", role: "owner" });
     const res = await POST(
       new Request("http://localhost/api/referrals", {
         method: "POST",
         headers: { cookie: "desper_ref=ZEST-AGENCY-9999" },
-        body: JSON.stringify({}),
+        body: JSON.stringify({ useCookie: true }),
       }),
     );
     expect(res.status).toBe(200);
+    expect(res.headers.get("set-cookie")).toContain("desper_ref=");
+    expect(res.headers.get("set-cookie")).toMatch(/Max-Age=0/i);
     expect(h.inserts).toEqual([
       { referred_account_id: "acc-cookie", referral_code_id: "rc-1" },
     ]);
+  });
+
+  it("returns attributed: false when useCookie is set without a desper_ref cookie", async () => {
+    h.requireRole.mockResolvedValue({ accountId: "acc-nocookie", role: "owner" });
+    const res = await POST(
+      new Request("http://localhost/api/referrals", {
+        method: "POST",
+        body: JSON.stringify({ useCookie: true }),
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ success: true, attributed: false });
+    expect(h.inserts).toHaveLength(0);
   });
 });

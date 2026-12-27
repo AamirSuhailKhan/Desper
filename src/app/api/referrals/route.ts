@@ -12,6 +12,7 @@ import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit
 
 const AttributeSchema = z.object({
   code: z.string().trim().min(4).max(32).optional(),
+  useCookie: z.boolean().optional(),
 });
 
 export async function GET() {
@@ -110,11 +111,29 @@ export async function POST(request: Request) {
 
     const raw = await request.json().catch(() => ({}));
     const parsed = AttributeSchema.safeParse(raw ?? {});
+    const cookieCode = readCookie(request.headers.get("cookie"), "desper_ref")?.trim();
     const candidateCode =
-      (parsed.success ? parsed.data.code : undefined) ??
-      readCookie(request.headers.get("cookie"), "desper_ref")?.trim();
+      (parsed.success ? parsed.data.code : undefined) ?? cookieCode;
+    const clearRefCookie = (res: NextResponse) => {
+      if (cookieCode) {
+        res.cookies.set("desper_ref", "", {
+          httpOnly: true,
+          sameSite: "lax",
+          secure: process.env.NODE_ENV === "production",
+          maxAge: 0,
+          path: "/",
+        });
+      }
+      return res;
+    };
+
+    if (parsed.success && parsed.data.useCookie && !candidateCode) {
+      return NextResponse.json({ success: true, attributed: false });
+    }
     if (!parsed.success || !candidateCode || !isValidReferralCode(candidateCode)) {
-      return NextResponse.json({ error: "Invalid referral code" }, { status: 400 });
+      return clearRefCookie(
+        NextResponse.json({ error: "Invalid referral code" }, { status: 400 }),
+      );
     }
 
     const admin = supabaseAdmin();
@@ -125,10 +144,14 @@ export async function POST(request: Request) {
       .maybeSingle();
 
     if (!codeRow) {
-      return NextResponse.json({ error: "Referral code not found" }, { status: 404 });
+      return clearRefCookie(
+        NextResponse.json({ error: "Referral code not found" }, { status: 404 }),
+      );
     }
     if (!canAttributeReferral(codeRow.referrer_account_id, ctx.accountId)) {
-      return NextResponse.json({ error: "Self-referrals are not allowed" }, { status: 400 });
+      return clearRefCookie(
+        NextResponse.json({ error: "Self-referrals are not allowed" }, { status: 400 }),
+      );
     }
 
     const { error } = await admin.from("referral_attributions").insert({
@@ -144,7 +167,7 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({ success: true, attributed: true });
+    return clearRefCookie(NextResponse.json({ success: true, attributed: true }));
   } catch (err) {
     return toErrorResponse(err);
   }

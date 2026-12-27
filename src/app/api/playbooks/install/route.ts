@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireRole, toErrorResponse } from "@/lib/auth/account";
 import { supabaseAdmin } from "@/lib/commercial/admin-client";
 import { getPlaybookBySlug } from "@/lib/playbooks/definitions";
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit";
 
 const InstallSchema = z.object({
   playbookSlug: z.enum([
@@ -19,6 +20,12 @@ const InstallSchema = z.object({
 export async function POST(request: Request) {
   try {
     const ctx = await requireRole("admin");
+    const limit = checkRateLimit(
+      `playbook-install:${ctx.accountId}:${ctx.userId}`,
+      RATE_LIMITS.playbooks,
+    );
+    if (!limit.success) return rateLimitResponse(limit);
+
     const raw = await request.json().catch(() => null);
     const parsed = InstallSchema.safeParse(raw);
     if (!parsed.success) {
@@ -59,7 +66,8 @@ export async function POST(request: Request) {
       .single();
 
     if (pipeErr || !pipeline) {
-      return NextResponse.json({ error: pipeErr?.message ?? "Failed to create pipeline" }, { status: 500 });
+      console.error("[playbooks/install] pipeline create error:", pipeErr?.message);
+      return NextResponse.json({ error: "Failed to create pipeline" }, { status: 500 });
     }
 
     await admin.from("pipeline_stages").insert(
@@ -162,7 +170,8 @@ export async function POST(request: Request) {
       .single();
 
     if (instErr) {
-      return NextResponse.json({ error: instErr.message }, { status: 500 });
+      console.error("[playbooks/install] install record error:", instErr.message);
+      return NextResponse.json({ error: "Failed to record playbook install" }, { status: 500 });
     }
 
     return NextResponse.json({ status: "installed", install, warning }, { status: 201 });

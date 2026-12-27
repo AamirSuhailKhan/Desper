@@ -494,7 +494,11 @@ describe("steps that change data", () => {
   });
 
   it("keeps a webhook body valid JSON whatever the customer writes", async () => {
-    const fetchSpy = vi.fn(async (_url: string, _init: RequestInit) => new Response("ok"));
+    const fetchSpy = vi.fn(async (url: string, init: RequestInit) => {
+      void url;
+      void init;
+      return new Response("ok");
+    });
     vi.stubGlobal("fetch", fetchSpy);
     try {
       await runOne(

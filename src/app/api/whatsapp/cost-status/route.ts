@@ -43,13 +43,16 @@ export async function GET(request: Request) {
     let ctwaFreeCount = 0;
 
     if (phoneNumberId) {
-      const { data: ledger } = await ctx.supabase
+      const { data: ledger, error: ledgerErr } = await ctx.supabase
         .from("whatsapp_service_ledger")
         .select("delivered_service_count, ctwa_free_count")
         .eq("account_id", ctx.accountId)
         .eq("phone_number_id", phoneNumberId)
         .eq("billing_month", billingMonth)
         .maybeSingle();
+      if (ledgerErr) {
+        console.error("[cost-status] ledger query failed:", ledgerErr.message);
+      }
       deliveredServiceCount = Number(ledger?.delivered_service_count ?? 0);
       ctwaFreeCount = Number(ledger?.ctwa_free_count ?? 0);
     }

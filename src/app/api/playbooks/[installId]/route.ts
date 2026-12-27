@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireRole, toErrorResponse } from "@/lib/auth/account";
 import { supabaseAdmin } from "@/lib/commercial/admin-client";
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit";
 
 /**
  * DELETE /api/playbooks/[installId] — Safe rollback.
@@ -12,6 +13,12 @@ export async function DELETE(
 ) {
   try {
     const ctx = await requireRole("admin");
+    const limit = checkRateLimit(
+      `playbook-delete:${ctx.accountId}:${ctx.userId}`,
+      RATE_LIMITS.playbooks,
+    );
+    if (!limit.success) return rateLimitResponse(limit);
+
     const { installId } = await context.params;
     const admin = supabaseAdmin();
 
@@ -23,7 +30,8 @@ export async function DELETE(
       .maybeSingle();
 
     if (readErr) {
-      return NextResponse.json({ error: readErr.message }, { status: 500 });
+      console.error("[playbooks/delete] read error:", readErr.message);
+      return NextResponse.json({ error: "Failed to load playbook install" }, { status: 500 });
     }
     if (!install) {
       return NextResponse.json({ error: "Playbook install not found" }, { status: 404 });

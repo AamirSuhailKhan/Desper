@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireRole, toErrorResponse } from "@/lib/auth/account";
 import { supabaseAdmin } from "@/lib/commercial/admin-client";
 import { getPlaybookBySlug } from "@/lib/playbooks/definitions";
+import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit";
 
 const SeedSchema = z.object({
   playbookSlug: z.enum([
@@ -19,6 +20,12 @@ const SeedSchema = z.object({
 export async function POST(request: Request) {
   try {
     const ctx = await requireRole("admin");
+    const limit = checkRateLimit(
+      `sandbox-seed:${ctx.accountId}:${ctx.userId}`,
+      RATE_LIMITS.onboardingSandbox,
+    );
+    if (!limit.success) return rateLimitResponse(limit);
+
     const raw = await request.json().catch(() => null);
     const parsed = SeedSchema.safeParse(raw);
     if (!parsed.success) {
@@ -129,6 +136,12 @@ export async function POST(request: Request) {
 export async function DELETE() {
   try {
     const ctx = await requireRole("admin");
+    const limit = checkRateLimit(
+      `sandbox-clear:${ctx.accountId}:${ctx.userId}`,
+      RATE_LIMITS.onboardingSandbox,
+    );
+    if (!limit.success) return rateLimitResponse(limit);
+
     const admin = supabaseAdmin();
 
     await admin.from("deals").delete().eq("account_id", ctx.accountId).eq("is_sandbox", true);

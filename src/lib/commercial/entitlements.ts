@@ -254,10 +254,13 @@ export async function assertEntitlement(
   const sub = await loadAccountSubscription(db, accountId);
   const plan = PLAN_BY_ID[sub.plan_code];
 
-  if (resource === "broadcasts" && isWriteBlockedByStatus(sub.status)) {
+  // Anti-lock-in invariant: NEVER block `contacts`, inbound webhooks, inbox
+  // reading, or full data exports when canceled/expired. Only pause new
+  // outbound broadcasts and paid resource/feature provisioning.
+  if (resource !== "contacts" && isWriteBlockedByStatus(sub.status)) {
     throw new EntitlementError(
       402,
-      `Subscription is ${sub.status}. Renew your plan to launch new broadcasts. Inbound messages, inbox reading, and data exports remain active.`,
+      `Subscription is ${sub.status}. Renew your plan to use ${resource}. Inbound messages, inbox reading, and data exports remain active.`,
       {
         code: "PLAN_LIMIT_REACHED",
         resource,

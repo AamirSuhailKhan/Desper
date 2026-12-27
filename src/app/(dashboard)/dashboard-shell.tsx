@@ -86,7 +86,7 @@ function writeSidebarStorage(next: boolean): void {
 }
 
 function DashboardShellInner({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, loading, accountRole } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const t = useTranslations("DashboardShell");
@@ -137,6 +137,23 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
       router.push("/login");
     }
   }, [isUiPreview, user, loading, router]);
+
+  // Consume any httpOnly `desper_ref` referral cookie once per browser session
+  // for workspace owners so `/?ref=...` links attribute automatically.
+  useEffect(() => {
+    if (isUiPreview || loading || !user || accountRole !== "owner") return;
+    try {
+      if (window.sessionStorage.getItem("desper_ref_checked") === "1") return;
+      window.sessionStorage.setItem("desper_ref_checked", "1");
+    } catch {
+      return;
+    }
+    void fetch("/api/referrals", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ useCookie: true }),
+    }).catch(() => {});
+  }, [isUiPreview, loading, user, accountRole]);
 
   if (loading) {
     return (

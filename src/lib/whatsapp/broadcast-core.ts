@@ -82,6 +82,7 @@ export interface BroadcastPlan {
 
 export interface CreatedBroadcastPlan extends BroadcastPlan {
   duplicates: number;
+  skippedOptedOut: number;
 }
 
 const MAX_RECIPIENTS = 1000;
@@ -197,16 +198,43 @@ export async function createBroadcast(
   // params aren't silently overwritten by a later duplicate — and so
   // the row↔params pairing below (keyed by contact_id) is unambiguous.
   const seenContact = new Set<string>();
-  const deduped = resolved.filter((r) => {
+  const dedupedAll = resolved.filter((r) => {
     if (seenContact.has(r.contactId)) return false;
     seenContact.add(r.contactId);
     return true;
   });
 
-  if (deduped.length === 0) {
+  if (dedupedAll.length === 0) {
     throw new BroadcastError(
       'bad_request',
       'No recipients had a valid international phone number (leading + and country code, e.g. +14155550123)',
+      400
+    );
+  }
+
+  // DPDP Rules 2025 & Meta compliance: exclude contacts who replied STOP.
+  const optedOutContactIds = new Set<string>();
+  const candidateIds = dedupedAll.map((r) => r.contactId);
+  const { data: optedOutRows, error: optedOutErr } = await db
+    .from('contacts')
+    .select('id')
+    .eq('account_id', accountId)
+    .eq('consent_status', 'opted_out')
+    .in('id', candidateIds);
+  if (optedOutErr) {
+    console.error('[broadcast-core] opted-out lookup failed:', optedOutErr.message);
+  } else {
+    for (const row of optedOutRows ?? []) {
+      if (row.id) optedOutContactIds.add(String(row.id));
+    }
+  }
+  const deduped = dedupedAll.filter((r) => !optedOutContactIds.has(r.contactId));
+  const skippedOptedOut = dedupedAll.length - deduped.length;
+
+  if (deduped.length === 0) {
+    throw new BroadcastError(
+      'bad_request',
+      'All valid recipients have opted out of WhatsApp messages (STOP)',
       400
     );
   }
@@ -269,7 +297,8 @@ export async function createBroadcast(
     templateRow,
     planned,
     rejected,
-    duplicates: resolved.length - deduped.length,
+    duplicates: resolved.length - dedupedAll.length,
+    skippedOptedOut,
   };
 }
 

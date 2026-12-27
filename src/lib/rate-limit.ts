@@ -220,6 +220,10 @@ export const RATE_LIMITS = {
   referral: { limit: 20, windowMs: 60_000 },
   /** Bulk Desper Switch CSV contact imports (up to 5,000 rows per request). */
   switchImport: { limit: 5, windowMs: 60_000 },
+  /** Sandbox seed & wipe actions during onboarding. */
+  onboardingSandbox: { limit: 10, windowMs: 60_000 },
+  /** Vertical playbook install & rollback actions. */
+  playbooks: { limit: 20, windowMs: 60_000 },
 } as const;
 
 /** Test-only helper. Clears the in-memory state so unit tests don't

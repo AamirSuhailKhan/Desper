@@ -133,6 +133,16 @@ describe("assertEntitlement", () => {
       status: 402,
       payload: { code: "PLAN_LIMIT_REACHED", resource: "broadcasts" },
     });
+    await expect(assertEntitlement(canceledDb, "a1", "webhooks")).rejects.toMatchObject({
+      status: 402,
+      payload: { code: "PLAN_LIMIT_REACHED", resource: "webhooks" },
+    });
+    await expect(assertEntitlement(canceledDb, "a1", "wabas")).rejects.toMatchObject({
+      status: 402,
+      payload: { code: "PLAN_LIMIT_REACHED", resource: "wabas" },
+    });
+    // Anti-lock-in invariant: contacts stay open when canceled/expired.
+    await expect(assertEntitlement(canceledDb, "a1", "contacts", 1)).resolves.toBeUndefined();
   });
 
   it("refuses instead of lifting the limit when usage cannot be counted", async () => {

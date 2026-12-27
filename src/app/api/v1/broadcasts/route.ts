@@ -112,6 +112,7 @@ export async function POST(request: Request) {
         total_recipients: plan.planned.length,
         accepted: plan.planned.length,
         rejected: plan.rejected,
+        skipped_opted_out: plan.skippedOptedOut,
         duplicates: plan.duplicates,
       },
       202
