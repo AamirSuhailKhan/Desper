@@ -2,7 +2,8 @@ export type PlaybookSlug =
   | "real-estate-closer"
   | "coaching-admissions"
   | "interior-b2b-closer"
-  | "clinic-appointments";
+  | "clinic-appointments"
+  | "agency-client-leads";
 
 export interface PlaybookDefinition {
   slug: PlaybookSlug;
@@ -328,6 +329,79 @@ export const PLAYBOOK_DEFINITIONS: readonly PlaybookDefinition[] = [
       { name: "Mohit Verma (Sample)", phone: "+919820000403", company: "Orthopedics", dealTitle: "Knee Follow-up", dealValueInr: 1_000 },
       { name: "Farah Khan (Sample)", phone: "+919820000404", company: "Pediatrics", dealTitle: "Routine Checkup", dealValueInr: 900 },
       { name: "Deepak Rao (Sample)", phone: "+919820000405", company: "General OPD", dealTitle: "Morning Consultation", dealValueInr: 600 },
+    ],
+  },
+  {
+    slug: "agency-client-leads",
+    name: "Agency Retainer & CTWA Desk",
+    vertical: "Digital Marketing Agency",
+    summary:
+      "Qualify ad-retainer prospects fast, capture monthly ad spend & goals in one bubble, and manage CTWA campaign follow-ups cleanly.",
+    pipelineName: "Agency Client Pipeline",
+    stages: [
+      { name: "Ad Lead / Inbound", color: "#38BDF8" },
+      { name: "Qualified Spend", color: "#0EA5E9" },
+      { name: "Audit Call Booked", color: "#F59E0B" },
+      { name: "Proposal Sent", color: "#EAB308" },
+      { name: "Retainer Signed", color: "#10B981" },
+      { name: "Archived / Lost", color: "#94A3B8" },
+    ],
+    tags: [
+      { name: "CTWA-Ad", color: "#0EA5E9" },
+      { name: "Retainer", color: "#10B981" },
+      { name: "High-Spend", color: "#8B5CF6" },
+      { name: "Audit-Booked", color: "#F59E0B" },
+    ],
+    quickReplies: [
+      {
+        title: "Ad Spend & Goal Intake",
+        contentText:
+          "Thanks for reaching out! Share your business category, rough monthly ad spend, and main goal (leads vs sales) so we can prepare a quick 15-minute audit before our call.",
+      },
+      {
+        title: "Discovery Audit Confirmed",
+        contentText:
+          "Your campaign audit call is confirmed! Reply with your website or Instagram link so our strategist can review it beforehand.",
+      },
+      {
+        title: "Proposal Follow-up",
+        contentText:
+          "Checking in on the retainer proposal we shared. Reply CALL if you'd like to adjust deliverables, ad budgets, or launch dates.",
+      },
+      {
+        title: "Client Onboarding Checklist",
+        contentText:
+          "Welcome aboard! Reply READY and we'll share the Meta Business Manager access checklist and kickoff call slot.",
+      },
+    ],
+    draftFlow: {
+      name: "Agency Lead Triage (Draft)",
+      description: "Qualifies performance ads vs WhatsApp CRM setup enquiries.",
+      triggerType: "keyword",
+      keywords: ["ads", "agency", "marketing", "retainer", "audit"],
+      entryNodeKey: "ask_service",
+      nodes: [
+        {
+          node_key: "ask_service",
+          node_type: "send_buttons",
+          config: {
+            kind: "buttons",
+            body: "Hi! What would you like help growing first?",
+            buttons: [
+              { id: "ag_ads", title: "Meta / Google Ads" },
+              { id: "ag_wa", title: "WhatsApp Setup" },
+              { id: "ag_audit", title: "Free 15m Audit" },
+            ],
+          },
+        },
+      ],
+    },
+    sampleLeads: [
+      { name: "Nikhil Arora (Sample)", phone: "+919820000501", company: "Dental Chain", dealTitle: "3-Clinic CTWA Retainer", dealValueInr: 75_000 },
+      { name: "Ritika Sen (Sample)", phone: "+919820000502", company: "EdTech Startup", dealTitle: "Admission Season Ads", dealValueInr: 95_000 },
+      { name: "Gaurav Bansal (Sample)", phone: "+919820000503", company: "Luxury Builder", dealTitle: "Launch Campaign + CRM", dealValueInr: 120_000 },
+      { name: "Tanvi Deshpande (Sample)", phone: "+919820000504", company: "Skin Clinic", dealTitle: "Monthly Lead Gen", dealValueInr: 55_000 },
+      { name: "Kunal Shah (Sample)", phone: "+919820000505", company: "B2B SaaS", dealTitle: "Performance Audit", dealValueInr: 60_000 },
     ],
   },
 ] as const;

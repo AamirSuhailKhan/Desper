@@ -15,6 +15,12 @@ describe("Desper Switch presets & phone normalization", () => {
     expect(getSwitchPreset("aisensy").preflightChecklist.join(" ")).toContain("promo-word");
   });
 
+  it("supports Indian real estate portal CSV exports (99acres, MagicBricks, Housing.com)", () => {
+    expect(getSwitchPreset("99acres").columnMap.phone).toContain("Buyer Mobile");
+    expect(getSwitchPreset("magicbricks").columnMap.name).toContain("Lead Name");
+    expect(getSwitchPreset("housing_com").columnMap.phone).toContain("Contact Phone");
+  });
+
   it("neutralizes spreadsheet formula injection in failed-rows CSV output", () => {
     const csv = buildFailedRowsCsv([{ phone: "+9199", name: "=SUM(A1)", reason: "invalid" }]);
     expect(csv).toContain("\"'=SUM(A1)\"");

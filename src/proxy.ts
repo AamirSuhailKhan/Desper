@@ -7,6 +7,7 @@ export const REFERRAL_COOKIE_NAME = 'desper_ref'
 const PROTECTED_PATHS = [
   '/dashboard',
   '/inbox',
+  '/appointments',
   '/contacts',
   '/pipelines',
   '/broadcasts',

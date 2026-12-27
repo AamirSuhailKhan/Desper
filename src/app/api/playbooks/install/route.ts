@@ -11,6 +11,7 @@ const InstallSchema = z.object({
     "coaching-admissions",
     "interior-b2b-closer",
     "clinic-appointments",
+    "agency-client-leads",
   ]),
 });
 

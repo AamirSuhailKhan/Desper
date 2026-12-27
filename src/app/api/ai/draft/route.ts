@@ -1,7 +1,7 @@
 import { NextResponse, after } from 'next/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
-import { loadAiConfig } from '@/lib/ai/config'
+import { loadEffectiveAiConfig } from '@/lib/ai/managed-config'
 import { buildConversationContext } from '@/lib/ai/context'
 import { retrieveKnowledge } from '@/lib/ai/knowledge'
 import { generateReply } from '@/lib/ai/generate'
@@ -61,15 +61,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: t('common.conversationNotFound') }, { status: 404 })
     }
 
-    const config = await loadAiConfig(supabase, accountId).catch((err) => {
+    const admin = supabaseAdmin()
+    const effective = await loadEffectiveAiConfig(supabase, admin, accountId).catch((err) => {
       // Decrypt failure — surface distinctly from "not configured".
-      console.error('[ai/draft] loadAiConfig error:', err)
+      console.error('[ai/draft] loadEffectiveAiConfig error:', err)
       throw new AiError(t('ai.storedKeyUndecryptable'), {
         code: 'key_decrypt_failed',
         status: 400,
       })
     })
-    if (!config) {
+    if (!effective) {
       return NextResponse.json(
         {
           error: t('ai.notConfigured'),
@@ -78,6 +79,19 @@ export async function POST(request: Request) {
         { status: 400 },
       )
     }
+    if (effective.quota.managed && effective.quota.remaining <= 0) {
+      return NextResponse.json(
+        {
+          error:
+            effective.quota.limit === 0
+              ? 'Built-in AI replies are included on Growth, Business, and Agency plans. Upgrade or add your own key.'
+              : `Monthly built-in AI allowance reached (${effective.quota.used}/${effective.quota.limit}). Add your own key for unlimited replies at cost.`,
+          code: 'managed_ai_quota_exceeded',
+        },
+        { status: 402 },
+      )
+    }
+    const config = effective.config
 
     const messages = await buildConversationContext(supabase, conversationId)
     // Nothing to draft from — a brand-new thread with no customer text
@@ -129,7 +143,11 @@ export async function POST(request: Request) {
       }
     })
 
-    return NextResponse.json({ draft: text })
+    return NextResponse.json({
+      draft: text,
+      managed: effective.quota.managed,
+      remaining: effective.quota.managed ? Math.max(0, effective.quota.remaining - 1) : null,
+    })
   } catch (err) {
     if (err instanceof AiError) {
       return NextResponse.json(

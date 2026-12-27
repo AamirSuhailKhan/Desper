@@ -567,6 +567,50 @@ export function WhatsAppConfig() {
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       {/* Main config form */}
       <div className="space-y-6">
+        {/* Non-technical 3-step guided setup checklist */}
+        {!config && (
+          <Card className="border-border bg-surface">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base">Prefer zero technical setup?</CardTitle>
+              <CardDescription className="text-xs">
+                Follow these 3 short steps—or book our 20-minute Guided Setup call (free on annual
+                Growth, Business, and Agency plans) and we will connect your number for you.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-2.5 text-xs sm:grid-cols-3">
+              {[
+                {
+                  step: '1. Meta Business',
+                  desc: 'Open your Meta Business Suite with an admin Facebook login.',
+                },
+                {
+                  step: '2. Phone & Token',
+                  desc: 'Paste your Phone Number ID and access token in the fields below.',
+                },
+                {
+                  step: '3. Verify & Send',
+                  desc: 'Click Test Connection to confirm your number is live and ready.',
+                },
+              ].map((item) => (
+                <div
+                  key={item.step}
+                  className="rounded-lg border border-border bg-background p-3 space-y-1"
+                >
+                  <p className="font-semibold text-foreground">{item.step}</p>
+                  <p className="leading-relaxed text-text-secondary">{item.desc}</p>
+                </div>
+              ))}
+              {!process.env.NEXT_PUBLIC_META_EMBEDDED_SIGNUP_CONFIG_ID ? (
+                <p className="sm:col-span-3 pt-1 text-[11px] text-text-secondary">
+                  1-click Facebook Embedded Signup activates automatically once{' '}
+                  <code>NEXT_PUBLIC_META_APP_ID</code> and{' '}
+                  <code>NEXT_PUBLIC_META_EMBEDDED_SIGNUP_CONFIG_ID</code> are approved and set.
+                </p>
+              ) : null}
+            </CardContent>
+          </Card>
+        )}
+
         {/* Corrupted-token reset banner */}
         {showResetBanner && (
           <Alert className="border-amber-500/35 bg-amber-500/10">

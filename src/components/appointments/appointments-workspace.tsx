@@ -8,7 +8,10 @@ import {
   Clock,
   Copy,
   ExternalLink,
+  Loader2,
   Plus,
+  Send,
+  Share2,
   Stethoscope,
   UserCheck,
   X,
@@ -135,6 +138,7 @@ export function AppointmentsWorkspace() {
 
   // Book appointment modal
   const [bookOpen, setBookOpen] = useState(false);
+  const [sendingReminders, setSendingReminders] = useState(false);
   const [bookProviderId, setBookProviderId] = useState("");
   const [bookDate, setBookDate] = useState(todayDateInput);
   const [bookSlots, setBookSlots] = useState<OpenSlot[]>([]);
@@ -244,6 +248,34 @@ export function AppointmentsWorkspace() {
       window.setTimeout(() => setCopiedLink(false), 1800);
     });
   };
+
+  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
+    `Book your appointment at ${settings.clinic_name} here: ${bookingUrl}`,
+  )}`;
+
+  async function handleSendDueReminders() {
+    setSendingReminders(true);
+    try {
+      const res = await fetch("/api/appointments/reminders/send-due", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error || "Could not send reminders right now.");
+        return;
+      }
+      if (data.sent > 0) {
+        toast.success(`Sent ${data.sent} appointment reminder${data.sent > 1 ? "s" : ""}.`);
+        void loadAll();
+      } else if (data.checked === 0) {
+        toast.info("No upcoming reminders are due right now.");
+      } else {
+        toast.info(
+          `Checked ${data.checked}: ${data.skippedOptedOut ?? 0} opted out, ${data.failed ?? 0} skipped (check WhatsApp setup).`,
+        );
+      }
+    } finally {
+      setSendingReminders(false);
+    }
+  }
 
   async function handleCreateAppointment(e: React.FormEvent) {
     e.preventDefault();
@@ -389,6 +421,29 @@ export function AppointmentsWorkspace() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={sendingReminders}
+            onClick={() => void handleSendDueReminders()}
+            className="gap-1.5"
+          >
+            {sendingReminders ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <Send className="size-3.5" aria-hidden="true" />
+            )}
+            <span>Send due reminders</span>
+          </Button>
+          <a
+            href={whatsappShareUrl}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-medium text-foreground hover:bg-surface-muted"
+          >
+            <Share2 className="size-3.5" aria-hidden="true" />
+            <span>Share on WhatsApp</span>
+          </a>
           <Button variant="outline" size="sm" onClick={handleCopyBookingLink} className="gap-1.5">
             {copiedLink ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
             <span>Copy booking link</span>

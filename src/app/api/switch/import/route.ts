@@ -20,7 +20,16 @@ const RowSchema = z.object({
 });
 
 const SwitchImportSchema = z.object({
-  sourcePlatform: z.enum(["wati", "interakt", "aisensy", "wa_business_app", "generic_csv"]),
+  sourcePlatform: z.enum([
+    "wati",
+    "interakt",
+    "aisensy",
+    "wa_business_app",
+    "99acres",
+    "magicbricks",
+    "housing_com",
+    "generic_csv",
+  ]),
   duplicateRule: z.enum(["skip", "merge_tags", "update_empty"]),
   consentAttested: z.boolean(),
   rows: z.array(RowSchema).min(1).max(5000),

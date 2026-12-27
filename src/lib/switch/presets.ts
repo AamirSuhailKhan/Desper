@@ -5,6 +5,9 @@ export type SwitchPlatform =
   | "interakt"
   | "aisensy"
   | "wa_business_app"
+  | "99acres"
+  | "magicbricks"
+  | "housing_com"
   | "generic_csv";
 
 export interface SwitchPreset {
@@ -88,6 +91,54 @@ export const SWITCH_PRESETS: readonly SwitchPreset[] = [
       "Export contacts from Google Contacts / phonebook as CSV with country codes.",
       "Back up your app chat history locally — Cloud API migration starts fresh threads.",
       "Verify your business legal details inside Meta Business Suite for higher messaging tiers.",
+    ],
+  },
+  {
+    id: "99acres",
+    label: "99acres Leads CSV",
+    description: "Import buyer enquiries exported from your 99acres dashboard into the shared inbox.",
+    columnMap: {
+      phone: ["Phone", "Mobile", "Contact Number", "Buyer Mobile", "phone"],
+      name: ["Name", "Buyer Name", "Customer Name", "name"],
+      email: ["Email", "Buyer Email", "email"],
+      company: ["Project", "Property", "Locality", "company"],
+      tags: ["Configuration", "BHK", "Property Type", "tags"],
+    },
+    preflightChecklist: [
+      "Export new property enquiries from 99acres Seller Dashboard as CSV.",
+      "Confirm buyers consented to WhatsApp follow-up before sending template campaigns (DPDP Rules 2025).",
+    ],
+  },
+  {
+    id: "magicbricks",
+    label: "MagicBricks Leads CSV",
+    description: "Import MagicBricks property leads with locality and BHK tags mapped automatically.",
+    columnMap: {
+      phone: ["Mobile", "Phone Number", "Lead Mobile", "phone"],
+      name: ["Name", "Lead Name", "Buyer Name", "name"],
+      email: ["Email", "Lead Email", "email"],
+      company: ["Project Name", "Locality", "Property", "company"],
+      tags: ["Property Type", "BHK", "Requirement", "tags"],
+    },
+    preflightChecklist: [
+      "Download your enquiry report CSV from MagicBricks My Enquiries.",
+      "Confirm WhatsApp opt-in consent before broadcasting promotional offers.",
+    ],
+  },
+  {
+    id: "housing_com",
+    label: "Housing.com Leads CSV",
+    description: "Import Housing.com buyer enquiries straight into your Real Estate Closer pipeline.",
+    columnMap: {
+      phone: ["Contact Phone", "Mobile", "Phone", "phone"],
+      name: ["Contact Name", "Name", "Buyer Name", "name"],
+      email: ["Contact Email", "Email", "email"],
+      company: ["Locality", "Project Name", "Property Title", "company"],
+      tags: ["Config", "BHK", "Category", "tags"],
+    },
+    preflightChecklist: [
+      "Export active enquiries from Housing.com Partner Portal as CSV.",
+      "Review duplicates using the skip/merge option so brokers keep clean contact history.",
     ],
   },
   {

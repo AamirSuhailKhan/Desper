@@ -96,6 +96,7 @@ const PRIVATE_HTML_SOURCES = [
   "/join/:path*",
   "/dashboard/:path*",
   "/inbox/:path*",
+  "/appointments/:path*",
   "/contacts/:path*",
   "/pipelines/:path*",
   "/broadcasts/:path*",

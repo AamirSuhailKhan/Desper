@@ -145,6 +145,8 @@ export function MessageComposer({
   const [textareaHeight, setTextareaHeight] = useState(40);
   const [sending, setSending] = useState(false);
   const [drafting, setDrafting] = useState(false);
+  const [assisting, setAssisting] = useState(false);
+  const [aiSummary, setAiSummary] = useState<string | null>(null);
   const [aiSuggestion, setAiSuggestion] = useState<string | null>(null);
   const [acceptedFlash, setAcceptedFlash] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -313,6 +315,64 @@ export function MessageComposer({
       setDrafting(false);
     }
   }, [drafting, conversationId, t]);
+
+  const handleAssist = useCallback(
+    async (
+      action: "summarize" | "polish" | "translate",
+      targetLanguage?: "English" | "Hindi" | "Hinglish" | "Marathi" | "Tamil" | "Telugu" | "Bengali",
+    ) => {
+      if (assisting || readOnly) return;
+      const draftText = text.trim();
+      if ((action === "polish" || action === "translate") && draftText.length < 2) {
+        toast.info("Type a short draft first, then use Polish or Translate.");
+        return;
+      }
+      setAssisting(true);
+      try {
+        const res = await fetch("/api/ai/assist", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(
+            action === "summarize"
+              ? { action: "summarize", conversation_id: conversationId }
+              : action === "polish"
+                ? { action: "polish", conversation_id: conversationId, text: draftText }
+                : {
+                    action: "translate",
+                    conversation_id: conversationId,
+                    text: draftText,
+                    target_language: targetLanguage ?? "Hindi",
+                  },
+          ),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          toast.error(data.error ?? "AI helper could not complete that request.");
+          return;
+        }
+        const resultText = typeof data.result === "string" ? data.result.trim() : "";
+        if (!resultText) {
+          toast.error("AI helper returned an empty reply.");
+          return;
+        }
+        if (action === "summarize") {
+          setAiSummary(resultText);
+        } else {
+          insertIntoTextarea(resultText, true);
+          toast.success(
+            action === "polish"
+              ? "Draft polished into one concise message."
+              : `Translated to ${targetLanguage}.`,
+          );
+        }
+      } catch {
+        toast.error("Could not reach the AI helper. Try again.");
+      } finally {
+        setAssisting(false);
+      }
+    },
+    [assisting, readOnly, text, conversationId, insertIntoTextarea],
+  );
 
   const openInteractiveBuilder = useCallback(
     (seed?: InteractiveMessagePayload) => {
@@ -598,6 +658,25 @@ export function MessageComposer({
         onDismiss={() => setAiSuggestion(null)}
       />
 
+      {aiSummary ? (
+        <div className="mb-2.5 rounded-lg border border-primary/25 bg-primary-soft/50 p-3 text-xs text-foreground">
+          <div className="flex items-start justify-between gap-2">
+            <p className="font-semibold">Thread summary (internal only)</p>
+            <button
+              type="button"
+              onClick={() => setAiSummary(null)}
+              aria-label="Close summary"
+              className="rounded-sm p-0.5 text-text-secondary hover:bg-surface hover:text-foreground"
+            >
+              <X className="size-3.5" aria-hidden="true" />
+            </button>
+          </div>
+          <p className="mt-1.5 whitespace-pre-line leading-relaxed text-text-secondary">
+            {aiSummary}
+          </p>
+        </div>
+      ) : null}
+
       {busy && !draft && (
         <div className="mb-2 h-1 w-full overflow-hidden rounded-full bg-surface-muted">
           <div className="skeleton-shimmer h-full w-full" />
@@ -778,6 +857,40 @@ export function MessageComposer({
                 <Sparkles className="size-4" strokeWidth={1.5} />
               )}
             </GatedButton>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                disabled={readOnly || assisting}
+                aria-label="AI writing helpers"
+                title="Summarize, polish, or translate"
+                className="inline-flex h-11 shrink-0 items-center justify-center rounded-sm px-2 text-[11px] font-semibold text-text-secondary transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:h-8"
+              >
+                {assisting ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <span>AI</span>
+                )}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="start"
+                className="border-border bg-popover shadow-soft-2"
+              >
+                <DropdownMenuItem onClick={() => void handleAssist("summarize")}>
+                  Summarize chat
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => void handleAssist("polish")}>
+                  Polish into 1 message
+                </DropdownMenuItem>
+                {(["Hindi", "Hinglish", "English", "Marathi", "Tamil"] as const).map((lang) => (
+                  <DropdownMenuItem
+                    key={lang}
+                    onClick={() => void handleAssist("translate", lang)}
+                  >
+                    Translate to {lang}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
 
           <motion.textarea

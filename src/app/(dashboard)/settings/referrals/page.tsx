@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, Copy, Loader2, UsersRound } from "lucide-react";
+import { Check, Copy, Download, Loader2, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -64,15 +64,25 @@ export default function ReferralsPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-8">
-      <div className="space-y-2 border-b border-border pb-5">
-        <Badge variant="default">Agency Partner Program · 20% Recurring</Badge>
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
-          Referrals &amp; Recurring Commissions
-        </h1>
-        <p className="text-sm text-text-secondary">
-          Earn 20% recurring commission on every paid invoice from workspaces referred via your
-          unique link. Self-referrals are automatically blocked.
-        </p>
+      <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-end">
+        <div className="space-y-2">
+          <Badge variant="default">Agency Partner Program · 20% Recurring</Badge>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
+            Referrals &amp; Recurring Commissions
+          </h1>
+          <p className="text-sm text-text-secondary">
+            Earn 20% recurring commission on every paid invoice from workspaces referred via your
+            unique link. Self-referrals are automatically blocked.
+          </p>
+        </div>
+        <a
+          href="/api/account/agency-report"
+          download
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-surface-muted"
+        >
+          <Download className="size-3.5" aria-hidden="true" />
+          <span>Download 30-day report (CSV)</span>
+        </a>
       </div>
 
       {loading ? (
