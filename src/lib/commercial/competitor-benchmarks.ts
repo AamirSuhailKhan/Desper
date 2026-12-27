@@ -42,24 +42,28 @@ export const COMPETITOR_BENCHMARKS: readonly CompetitorBenchmark[] = [
     slug: "wati",
     name: "WATI",
     tagline: "High seat-wall jumps & +20–30% Meta message markups",
-    publishedSummary: "Growth ₹2,999 (3 seats max) → Pro ₹6,499 at 4+ seats (+₹1,299/extra seat)",
+    publishedSummary:
+      "Growth ₹2,699/mo (3 seats max) → Pro ₹5,799/mo (5 seats, +₹1,299/extra) → Business ₹16,799/mo (billed quarterly)",
     markupNote: "Mkt ₹1.0357 (+20%) · Util/Auth ₹0.1495 (+30%) · Svc ₹0.1380 (+20%)",
     marketingRateInr: 1.0357,
     utilityRateInr: 0.1495,
     serviceRateInr: 0.138,
     flatPerMessageFeeInr: 0,
     platformFeeInr: ({ seats, wabas }) => {
+      // Matches live WATI India quarterly tiers verified 2026-12-27:
+      // Growth ₹2,699 (≤3 seats, no extra users), Pro ₹5,799 (5 seats, +₹1,299/extra seat).
       const base =
-        seats <= 3 ? 2_999 : 6_499 + Math.max(0, seats - 5) * 1_299;
+        seats <= 3 ? 2_699 : 5_799 + Math.max(0, seats - 5) * 1_299;
       return base * Math.max(1, wabas);
     },
     highlights: [
       { capability: "Meta message markup", competitor: "+20% to +30% markup on India messages", zest: "0% markup (direct Meta Cloud API)" },
-      { capability: "4–5 team seats cost", competitor: "₹6,499/mo Pro jump past 3 seats", zest: "₹999/mo Growth (5 seats included)" },
+      { capability: "4–5 team seats cost", competitor: "₹5,799/mo Pro jump past 3 seats (billed quarterly)", zest: "₹999/mo Growth (5 seats included, monthly billing)" },
+      { capability: "Multiple WABAs", competitor: "Extra numbers start on Business (₹16,799/mo quarterly)", zest: "3 WABAs on Business ₹1,999 · 10 on Agency ₹3,999" },
       { capability: "Post-Oct 2026 Cost Guard", competitor: "No free-1K exhaustion nudge", zest: "4-state live meter + bubble condenser" },
       { capability: "Data & WABA exit", competitor: "Contract/BSP migration friction", zest: "1-click cancel + full CSV/JSON export" },
     ],
-    caveat: "Rates verified 2026-12-18 from published WATI India tiers; confirm current pricing on wati.io.",
+    caveat: "Rates verified 2026-12-27 from published WATI India quarterly tiers (Growth ₹2,699 / Pro ₹5,799 / Business ₹16,799); confirm current pricing on wati.io.",
   },
   {
     slug: "aisensy",

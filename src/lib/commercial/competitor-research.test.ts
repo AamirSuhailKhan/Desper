@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   COMPETITOR_DOSSIERS,
   getCompetitorDossierBySlug,
-  RESEARCH_VERIFIED_DATE,
 } from "./competitor-research";
 import { SOLUTIONS_CATALOG } from "./catalogs";
 
@@ -28,7 +27,7 @@ describe("competitor-research dossiers", () => {
 
     for (const d of COMPETITOR_DOSSIERS) {
       expect(d.sourceUrl.startsWith("https://")).toBe(true);
-      expect(d.lastVerified).toBe(RESEARCH_VERIFIED_DATE);
+      expect(d.lastVerified).toMatch(/^[A-Z][a-z]+ \d{1,2}, 202\d$/);
       expect(d.dimensions.length).toBeGreaterThanOrEqual(10);
       for (const dim of d.dimensions) {
         expect(ALLOWED_STATUSES.has(dim.zestStatus)).toBe(true);

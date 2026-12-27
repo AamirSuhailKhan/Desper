@@ -55,7 +55,7 @@ export function LandingHero() {
         >
           <span className="inline-flex items-center gap-2 rounded-full border border-[#DADCE0] bg-white px-3.5 py-1 text-xs font-medium text-[#62666D]">
             <span className="size-2 rounded-full bg-[#FFD426]" aria-hidden="true" />
-            <span>Simple WhatsApp workspace for sales teams</span>
+            <span>0% Meta message markup · Built-in Oct-2026 Cost Guard</span>
           </span>
 
           <h1 className="mt-6 font-display text-4xl font-bold tracking-[-0.045em] text-[#17181A] sm:text-6xl lg:text-[4.25rem]">
@@ -75,12 +75,18 @@ export function LandingHero() {
               href={cta.primaryHref}
               className="inline-flex h-12 items-center gap-2 rounded-full bg-[#FFD426] px-7 text-sm font-semibold text-[#17181A] transition-colors hover:bg-[#F2C313] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
             >
-              <span>{isAuthenticated ? "Open dashboard" : "Get started"}</span>
+              <span>{isAuthenticated ? "Open dashboard" : "Start 14-day free trial"}</span>
               <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/calculator"
+              className="inline-flex h-12 items-center gap-2 rounded-full border border-[#17181A] bg-white px-7 text-sm font-semibold text-[#17181A] transition-colors hover:bg-[#E4E7EB]/60 focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
+            >
+              <span>Calculate savings vs WATI</span>
             </Link>
             <a
               href="#how-it-works"
-              className="inline-flex h-12 items-center rounded-full border border-[#DADCE0] bg-white px-7 text-sm font-semibold text-[#17181A] transition-colors hover:bg-[#E4E7EB]/60 focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
+              className="inline-flex h-12 items-center rounded-full border border-[#DADCE0] bg-white px-6 text-sm font-semibold text-[#62666D] transition-colors hover:bg-[#E4E7EB]/60 hover:text-[#17181A] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
             >
               See how it works
             </a>

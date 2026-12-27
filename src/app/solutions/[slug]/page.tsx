@@ -36,6 +36,15 @@ export default async function SolutionDetailPage({
   const solution = getSolutionBySlug(slug);
   if (!solution) notFound();
 
+  const calculatorHref =
+    solution.slug === "agencies"
+      ? "/calculator?seats=10&wabas=5"
+      : solution.slug === "real-estate"
+        ? "/calculator?seats=5&wabas=1&mkt=8000&util=12000&svc=4000"
+        : solution.slug === "coaching"
+          ? "/calculator?seats=5&wabas=1&mkt=10000&util=15000&svc=5000"
+          : "/calculator";
+
   return (
     <MarketingShell>
       <div className="mx-auto max-w-[1280px] space-y-14 px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
@@ -64,16 +73,27 @@ export default async function SolutionDetailPage({
                 href="/signup"
                 className="inline-flex h-11 items-center gap-2 rounded-full bg-[#FFD426] px-6 text-sm font-semibold text-[#17181A] hover:bg-[#F2C313]"
               >
-                <span>Get started</span>
+                <span>Start 14-day free trial</span>
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
               <Link
+                href={calculatorHref}
+                className="inline-flex h-11 items-center rounded-full border border-[#17181A] bg-white px-6 text-sm font-semibold text-[#17181A] hover:bg-[#E4E7EB]/60"
+              >
+                Calculate ₹ savings
+              </Link>
+              <Link
                 href="/demo"
-                className="inline-flex h-11 items-center rounded-full border border-[#DADCE0] bg-white px-6 text-sm font-semibold text-[#17181A] hover:bg-[#F4F5F6]"
+                className="inline-flex h-11 items-center rounded-full border border-[#DADCE0] bg-white px-6 text-sm font-semibold text-[#62666D] hover:bg-[#F4F5F6] hover:text-[#17181A]"
               >
                 See interactive tour
               </Link>
             </div>
+            {solution.slug === "agencies" ? (
+              <p className="mt-4 inline-flex items-center rounded-full border border-[#F2C313] bg-[#FFF5CC]/60 px-3.5 py-1 text-xs font-semibold text-[#17181A]">
+                Includes 20% recurring agency referral commission ledger + up to 10 WABAs
+              </p>
+            ) : null}
           </div>
 
           {/* Fictional example card */}

@@ -197,7 +197,7 @@ export function TcoCalculator({ compact = false }: { compact?: boolean }) {
                     </td>
                     <td
                       className={cn(
-                        "px-4 py-3 text-right font-semibold",
+                        "px-4 py-3 text-right font-semibold whitespace-nowrap",
                         comp.annualSavingsVsVendorInr >= 0 ? "text-status-good" : "text-danger",
                       )}
                     >

@@ -54,27 +54,27 @@ export const COMPETITOR_DOSSIERS: readonly CompetitorDossier[] = [
   {
     slug: "wati",
     name: "WATI",
-    tagline: "Compare team seat limits, plan jumps, and messaging charges.",
-    regionContext: "India (INR, excluding 18% GST)",
-    planCompared: "Growth (₹2,999/mo, 3 seats max) & Pro (₹6,499/mo, 5 seats)",
+    tagline: "Compare team seat limits, quarterly plan jumps, and messaging charges.",
+    regionContext: "India (INR, billed quarterly, excluding 18% GST)",
+    planCompared: "Growth (₹2,699/mo, 3 seats), Pro (₹5,799/mo, 5 seats) & Business (₹16,799/mo)",
     zestPlanCompared: "Starter (₹499/mo, 2 seats) & Growth (₹999/mo, 5 seats)",
-    publishedStartingPrice: "₹2,999/month (Growth, 3 users); ₹6,499/month (Pro, 5 users)",
+    publishedStartingPrice: "₹2,699/mo (Growth, 3 users) · ₹5,799/mo (Pro, 5 users) · ₹16,799/mo (Business, billed quarterly)",
     messagingChargesNote:
       "WhatsApp messages billed separately on WATI rate cards above standard Meta rates (exact rates vary by tier and market).",
     sourceUrl: "https://www.wati.io/pricing/",
     sourceLabel: "wati.io/pricing",
-    lastVerified: RESEARCH_VERIFIED_DATE,
+    lastVerified: "December 27, 2026",
     summary:
-      "WATI is widely used for WhatsApp broadcasts and team support. Its entry Growth plan caps teams at 3 seats with no option to buy extra individual seats—teams of 4–5 must step up to Pro at ₹6,499/mo (extra seats ₹1,299/mo).",
+      "WATI is widely used for omnichannel broadcasts, Shopify sync, and AI agents. Its entry Growth plan caps teams at 3 seats with no option to buy extra individual seats—teams of 4–5 step up to Pro at ₹5,799/mo billed quarterly (+₹1,299/extra seat), and multiple WhatsApp numbers move up to Business at ₹16,799/mo (+₹2,199/extra seat).",
     caveat:
-      "Pricing and limits reflect published India plans verified on December 24, 2026. Check wati.io/pricing for current promotions or regional rates.",
+      "Pricing and limits reflect published WATI India quarterly plans verified on December 27, 2026. Check wati.io/pricing for current promotions or regional rates.",
     dimensions: [
       {
         label: "Subscription price",
         zestStatus: "Available",
         zestDetail: "₹999/mo (Growth, 5 seats) · ₹799/mo equiv. billed annually, excl. 18% GST",
         competitorStatus: "Available",
-        competitorDetail: "₹2,999/mo (Growth, 3 seats) · ₹6,499/mo (Pro, 5 seats), excl. 18% GST",
+        competitorDetail: "₹2,699/mo (Growth, 3 seats) · ₹5,799/mo (Pro, 5 seats) · ₹16,799/mo (Business), billed quarterly excl. 18% GST",
       },
       {
         label: "Additional messaging charges",
@@ -130,7 +130,7 @@ export const COMPETITOR_DOSSIERS: readonly CompetitorDossier[] = [
         zestStatus: "Available",
         zestDetail: "Starter 2 · Growth 5 · Business 15 · Agency 25",
         competitorStatus: "Limited",
-        competitorDetail: "Growth capped at 3 (no extra seats); Pro 5 (+₹1,299/extra seat)",
+        competitorDetail: "Growth capped at 3 (no extra seats); Pro 5 (+₹1,299/extra seat); Business 5 (+₹2,199/extra seat)",
       },
       {
         label: "Setup requirements",

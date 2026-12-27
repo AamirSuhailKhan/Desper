@@ -553,7 +553,7 @@ export function InteractiveDemoClient() {
                 <div
                   key={stage}
                   className={cn(
-                    "flex min-w-[220px] flex-col rounded-xl border p-3.5",
+                    "flex min-w-[200px] lg:min-w-0 flex-col rounded-xl border p-3.5",
                     stage === "Converted"
                       ? "border-status-good/30 bg-status-good/5"
                       : "border-border bg-surface",
