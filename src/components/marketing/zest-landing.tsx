@@ -14,7 +14,6 @@ import { LandingNav } from "@/components/marketing/landing/landing-nav";
 import {
   LandingAnnouncementBar,
   LandingCapabilitiesCarousel,
-  LandingIntegrationsGrid,
 } from "@/components/marketing/landing/landing-showcase-patterns";
 import {
   LandingClosingAndFooter,
@@ -70,7 +69,6 @@ export function ZestLanding({
             <LandingCapabilitiesCarousel />
             <BlueprintDeveloperAndSpotlight />
             <LandingStory />
-            <LandingIntegrationsGrid />
             <LandingIndustries />
             {compareSlot ?? <LandingComparePreview />}
             {pricingSlot ?? <LandingPricingOverview />}
