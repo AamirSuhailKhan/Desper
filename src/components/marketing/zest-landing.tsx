@@ -5,17 +5,16 @@ import { MotionConfig, motion, useScroll, useSpring } from "motion/react";
 
 import { LenisProvider } from "@/components/marketing/lenis-provider";
 import { ZestGlobalBackground } from "@/components/marketing/zest-global-background";
-import { LandingAutomationSection } from "@/components/marketing/landing/landing-automation";
-import { LandingFeaturesGrid } from "@/components/marketing/landing/landing-features";
-import { LandingHero } from "@/components/marketing/landing/landing-hero";
+import {
+  BlueprintDeveloperAndSpotlight,
+  BlueprintHero,
+  BlueprintPlatformShowcase,
+} from "@/components/marketing/landing/landing-blueprint";
 import { LandingNav } from "@/components/marketing/landing/landing-nav";
 import {
   LandingAnnouncementBar,
-  LandingArchitectureStack,
   LandingCapabilitiesCarousel,
-  LandingFlowBridge,
   LandingIntegrationsGrid,
-  LandingMetricsStrip,
 } from "@/components/marketing/landing/landing-showcase-patterns";
 import {
   LandingClosingAndFooter,
@@ -25,7 +24,6 @@ import {
   LandingPricingOverview,
 } from "@/components/marketing/landing/landing-sections";
 import { LandingStory } from "@/components/marketing/landing/landing-story";
-import { LandingWorkspace } from "@/components/marketing/landing/landing-workspace";
 import { useReducedMotion } from "@/lib/motion";
 import "./zest-landing.css";
 
@@ -67,16 +65,12 @@ export function ZestLanding({
           <LandingNav />
 
           <main id="main-content" className="relative z-10">
-            <LandingHero />
-            <LandingMetricsStrip />
-            <LandingFeaturesGrid />
+            <BlueprintHero />
+            <BlueprintPlatformShowcase />
             <LandingCapabilitiesCarousel />
+            <BlueprintDeveloperAndSpotlight />
             <LandingStory />
-            <LandingFlowBridge />
-            <LandingWorkspace />
-            <LandingAutomationSection />
             <LandingIntegrationsGrid />
-            <LandingArchitectureStack />
             <LandingIndustries />
             {compareSlot ?? <LandingComparePreview />}
             {pricingSlot ?? <LandingPricingOverview />}

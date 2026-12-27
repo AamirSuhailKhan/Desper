@@ -31,23 +31,23 @@ export function ZestFooter() {
               </p>
               <ul className="space-y-2.5 text-[#4E535B]">
                 <li>
-                  <Link href="/#messages" className="transition-colors hover:text-[#17181A]">
-                    Messages
+                  <Link href="/#platform" className="transition-colors hover:text-[#17181A]">
+                    Platform
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#customers" className="transition-colors hover:text-[#17181A]">
-                    Customers
+                  <Link href="/#developers" className="transition-colors hover:text-[#17181A]">
+                    API &amp; Cost Guard
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#sales" className="transition-colors hover:text-[#17181A]">
-                    Sales
+                  <Link href="/calculator" className="transition-colors hover:text-[#17181A]">
+                    Savings calculator
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#automatic-tasks" className="transition-colors hover:text-[#17181A]">
-                    Automatic tasks
+                  <Link href="/#how-it-works" className="transition-colors hover:text-[#17181A]">
+                    How it works
                   </Link>
                 </li>
                 <li>
