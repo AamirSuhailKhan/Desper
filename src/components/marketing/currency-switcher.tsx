@@ -10,7 +10,11 @@ import { cn } from "@/lib/utils";
 
 function writeCurrencyCookie(next: SupportedCurrency): void {
   if (typeof document === "undefined") return;
-  document.cookie = `${CURRENCY_COOKIE_NAME}=${next}; Path=/; Max-Age=${CURRENCY_COOKIE_MAX_AGE_SECONDS}; SameSite=Lax`;
+  const secure =
+    typeof window !== "undefined" && window.location.protocol === "https:"
+      ? "; Secure"
+      : "";
+  document.cookie = `${CURRENCY_COOKIE_NAME}=${next}; Path=/; Max-Age=${CURRENCY_COOKIE_MAX_AGE_SECONDS}; SameSite=Lax${secure}`;
 }
 
 export function CurrencySwitcher({

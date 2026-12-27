@@ -16,6 +16,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: [
           "/",
           "/pricing",
+          "/calculator",
           "/demo",
           "/solutions",
           "/help",

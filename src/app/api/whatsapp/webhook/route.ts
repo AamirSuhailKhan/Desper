@@ -567,8 +567,11 @@ async function handleStatusUpdate(
       const admin = supabaseAdmin()
       const msgRes = await admin
         .from('messages')
-        .select('content_type, sender_type, conversation_id')
+        .select(
+          'content_type, sender_type, conversation_id, conversations!inner(account_id, free_entry_expires_at)',
+        )
         .eq('message_id', status.id)
+        .eq('conversations.account_id', accountId)
         .limit(1)
         .maybeSingle()
       const msgRow = msgRes?.data
@@ -577,13 +580,11 @@ async function handleStatusUpdate(
         msgRow.content_type !== 'template' &&
         (msgRow.sender_type === 'agent' || msgRow.sender_type === 'bot')
       ) {
-        const convRes = await admin
-          .from('conversations')
-          .select('free_entry_expires_at')
-          .eq('id', msgRow.conversation_id)
-          .maybeSingle()
-        const isCtwaFree = isCtwaWindowActive(convRes?.data?.free_entry_expires_at).active
-        await admin.rpc('increment_service_count', {
+        const joinedConv = Array.isArray(msgRow.conversations)
+          ? msgRow.conversations[0]
+          : msgRow.conversations
+        const isCtwaFree = isCtwaWindowActive(joinedConv?.free_entry_expires_at).active
+        const { error: rpcErr } = await admin.rpc('increment_service_count', {
           p_account_id: accountId,
           p_phone_number_id: phoneNumberId,
           p_wamid: status.id,
@@ -592,9 +593,13 @@ async function handleStatusUpdate(
           ),
           p_is_ctwa_free: isCtwaFree,
         })
+        if (rpcErr) {
+          console.error('[cost-guard] increment_service_count RPC error:', rpcErr.message)
+        }
       }
-    } catch {
+    } catch (err) {
       // Fail-open: never block status webhook delivery if ledger migration is pending.
+      console.error('[cost-guard] increment_service_count failed:', err)
     }
   }
 

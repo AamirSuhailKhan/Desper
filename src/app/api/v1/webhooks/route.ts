@@ -17,6 +17,7 @@ import {
   generateWebhookSecret,
   checkWebhookUrl,
 } from '@/lib/webhooks/endpoints';
+import { isDeliverableUrl } from '@/lib/webhooks/ssrf';
 import {
   EntitlementError,
   assertEntitlement,
@@ -82,6 +83,13 @@ export async function POST(request: Request) {
       return fail('bad_request', urlCheck.message, 400);
     }
     const url = urlCheck.url;
+    if (!(await isDeliverableUrl(url))) {
+      return fail(
+        'bad_request',
+        "'url' must resolve to a public internet address",
+        400
+      );
+    }
 
     const events = normalizeEvents(body.events);
     if (!events) {

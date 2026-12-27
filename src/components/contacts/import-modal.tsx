@@ -499,23 +499,35 @@ export function ImportModal({
             <DialogTitle className="text-lg font-semibold text-foreground">
               {t('title')}
             </DialogTitle>
-            <DialogDescription
-              className="text-[13px] leading-relaxed text-text-secondary"
-              dangerouslySetInnerHTML={{
-                __html: t.markup('desc', {
-                  phoneCode: (chunks) =>
-                    `<code class="rounded bg-surface-muted px-1 py-0.5 text-[11px] text-foreground">${chunks}</code>`,
-                  nameCode: (chunks) =>
-                    `<code class="rounded bg-surface-muted px-1 py-0.5 text-[11px] text-foreground">${chunks}</code>`,
-                  emailCode: (chunks) =>
-                    `<code class="rounded bg-surface-muted px-1 py-0.5 text-[11px] text-foreground">${chunks}</code>`,
-                  companyCode: (chunks) =>
-                    `<code class="rounded bg-surface-muted px-1 py-0.5 text-[11px] text-foreground">${chunks}</code>`,
-                  tagsCode: (chunks) =>
-                    `<code class="rounded bg-surface-muted px-1 py-0.5 text-[11px] text-foreground">${chunks}</code>`,
-                }),
-              }}
-            />
+            <DialogDescription className="text-[13px] leading-relaxed text-text-secondary">
+              {t.rich('desc', {
+                phoneCode: (chunks) => (
+                  <code className="rounded bg-surface-muted px-1 py-0.5 text-[11px] text-foreground">
+                    {chunks}
+                  </code>
+                ),
+                nameCode: (chunks) => (
+                  <code className="rounded bg-surface-muted px-1 py-0.5 text-[11px] text-foreground">
+                    {chunks}
+                  </code>
+                ),
+                emailCode: (chunks) => (
+                  <code className="rounded bg-surface-muted px-1 py-0.5 text-[11px] text-foreground">
+                    {chunks}
+                  </code>
+                ),
+                companyCode: (chunks) => (
+                  <code className="rounded bg-surface-muted px-1 py-0.5 text-[11px] text-foreground">
+                    {chunks}
+                  </code>
+                ),
+                tagsCode: (chunks) => (
+                  <code className="rounded bg-surface-muted px-1 py-0.5 text-[11px] text-foreground">
+                    {chunks}
+                  </code>
+                ),
+              })}
+            </DialogDescription>
           </DialogHeader>
 
           {/* 3-Step Animated Stepper */}
