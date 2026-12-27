@@ -7,7 +7,7 @@ export function ZestFooter() {
   const year = new Date().getUTCFullYear();
 
   return (
-    <footer className="border-t border-[#CFD4DC] bg-[#E4E7EB] text-[#17181A]">
+    <footer className="relative overflow-hidden border-t border-[#CFD4DC] bg-[#E4E7EB] text-[#17181A]">
       <div className="mx-auto max-w-[1280px] px-4 pt-16 pb-10 sm:px-6 lg:px-8">
         <div className="grid gap-12 border-b border-[#C9CFD8] pb-12 lg:grid-cols-[1.35fr_2fr]">
           <div className="max-w-xs space-y-4">
@@ -169,6 +169,13 @@ export function ZestFooter() {
           <p>© {year} Desper. Built on open-source software (MIT notice preserved in LICENSE).</p>
           <p>Connected directly to your official WhatsApp Business account.</p>
         </div>
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none overflow-hidden text-center font-display text-[clamp(4.5rem,18vw,14rem)] leading-[0.78] font-extrabold tracking-[-0.06em] text-[#17181A]/[0.055] -mb-2"
+      >
+        Desper
       </div>
     </footer>
   );

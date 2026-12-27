@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import {
@@ -15,10 +15,12 @@ import {
   FileSpreadsheet,
   Globe,
   Kanban,
+  Lock,
   Mail,
   MessageSquare,
   ShieldCheck,
   Sparkles,
+  Terminal,
   Webhook,
   Workflow,
   Zap,
@@ -665,6 +667,317 @@ export function LandingIntegrationsGrid() {
 
           {BOTTOM_ROW_TILES.map((tile) => (
             <IntegrationTile key={tile.label} tile={tile} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================================
+ * TOP ANNOUNCEMENT STRIP (inspired by live WATI top bar, Desper-branded)
+ * ========================================================================== */
+
+export function LandingAnnouncementBar() {
+  return (
+    <div className="relative z-40 border-b border-[#E7C220]/60 bg-[#FFF5CC] px-4 py-2 text-center text-xs text-[#17181A]">
+      <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-center gap-2">
+        <span className="rounded-full bg-[#FFD426] px-2.5 py-0.5 text-[10px] font-extrabold tracking-[0.06em] text-[#17181A] uppercase">
+          Oct 2026
+        </span>
+        <span className="font-medium">
+          Meta&apos;s 1,000 free monthly replies cap is live — see your exact ₹ savings vs WATI &amp; AiSensy.
+        </span>
+        <Link
+          href="/calculator"
+          className="inline-flex items-center gap-1 font-bold underline decoration-[#17181A]/50 underline-offset-2 hover:decoration-[#17181A]"
+        >
+          <span>Open calculator</span>
+          <ArrowRight className="size-3" aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * PATTERN 5 — "From API to inbox." Interactive Architecture Stack
+ * Plus strictly verified REAL security/compliance badges (no fake ISO/SOC2).
+ * ========================================================================== */
+
+type StackLayerId = "api" | "inbox" | "ai" | "cost" | "data";
+type CodeLang = "node" | "curl" | "python";
+
+const CODE_SNIPPETS: Record<CodeLang, string> = {
+  node: `await fetch("https://your-desper-host/api/v1/messages", {
+  method: "POST",
+  headers: {
+    "Authorization": "Bearer wacrm_live_...",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    to: "+9198XXXXXXXX",
+    type: "text",
+    text: "Saturday 11 AM site visit confirmed.",
+  }),
+});`,
+  curl: `curl -X POST https://your-desper-host/api/v1/messages \\
+  -H "Authorization: Bearer wacrm_live_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "to": "+9198XXXXXXXX",
+    "type": "text",
+    "text": "Saturday 11 AM site visit confirmed."
+  }'`,
+  python: `import requests
+
+requests.post(
+    "https://your-desper-host/api/v1/messages",
+    headers={"Authorization": "Bearer wacrm_live_..."},
+    json={
+        "to": "+9198XXXXXXXX",
+        "type": "text",
+        "text": "Saturday 11 AM site visit confirmed.",
+    },
+)`,
+};
+
+const STACK_LAYERS: readonly {
+  id: StackLayerId;
+  eyebrow: string;
+  title: string;
+  desc: string;
+  icon: LucideIcon;
+  href: string;
+  linkLabel: string;
+}[] = [
+  {
+    id: "api",
+    eyebrow: "API · MCP",
+    title: "Build on clean rails.",
+    desc: "Scoped /api/v1 REST endpoints, HMAC-signed outgoing webhooks, and an MCP server for Claude & Cursor.",
+    icon: Terminal,
+    href: "/help",
+    linkLabel: "Read setup guide",
+  },
+  {
+    id: "inbox",
+    eyebrow: "Team Inbox",
+    title: "Every number. One shared inbox.",
+    desc: "Route 1, 3, or 10 WhatsApp numbers with role permissions, round-robin assignment, and private team notes.",
+    icon: MessageSquare,
+    href: "/demo",
+    linkLabel: "Try inbox tour",
+  },
+  {
+    id: "ai",
+    eyebrow: "BYO AI",
+    title: "Your own key. Zero AI seat tax.",
+    desc: "Connect OpenAI or Anthropic directly with pgvector knowledge retrieval, reply caps, and instant human handoff.",
+    icon: Bot,
+    href: "/pricing",
+    linkLabel: "See AI tiers",
+  },
+  {
+    id: "cost",
+    eyebrow: "Cost Guard",
+    title: "Built for Oct-2026 Meta rules.",
+    desc: "Live 1,000 free replies meter, 72h CTWA free entry tracking, promotional template guard, and STOP opt-out.",
+    icon: ShieldCheck,
+    href: "/calculator",
+    linkLabel: "Estimate savings",
+  },
+  {
+    id: "data",
+    eyebrow: "Broadcasts · Data",
+    title: "Send safely. Own every row.",
+    desc: "Personalized broadcasts with chunked Resume/Retry, Kanban deal stages, 1-click cancel, and full CSV/JSON export.",
+    icon: Database,
+    href: "/contact",
+    linkLabel: "Plan your switch",
+  },
+];
+
+const SECURITY_BADGES = [
+  { label: "51/51 RLS", note: "Tenant-isolated Postgres" },
+  { label: "AES-256-GCM", note: "Encrypted keys at rest" },
+  { label: "HMAC-SHA256", note: "timingSafeEqual webhooks" },
+  { label: "DPDP Rules 2025", note: "STOP opt-out & consent" },
+  { label: "Zero Lock-In", note: "Export & cancel anytime" },
+] as const;
+
+export function LandingArchitectureStack() {
+  const [activeLayer, setActiveLayer] = useState<StackLayerId>("api");
+  const [codeLang, setCodeLang] = useState<CodeLang>("node");
+
+  const current = STACK_LAYERS.find((l) => l.id === activeLayer) ?? STACK_LAYERS[0];
+
+  return (
+    <section
+      aria-label="From API to inbox architecture"
+      className="relative overflow-hidden border-b border-[#CFD4DC] bg-[#E4E7EB] py-16 sm:py-24"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-40 [background-image:linear-gradient(to_right,#CFD4DC_1px,transparent_1px),linear-gradient(to_bottom,#CFD4DC_1px,transparent_1px)] [background-size:48px_48px]"
+      />
+
+      <div className="relative mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="text-[11px] font-bold tracking-[0.14em] text-[#4E535B] uppercase">
+            Infrastructure
+          </span>
+          <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.04em] text-[#17181A] sm:text-5xl">
+            From API to inbox.
+          </h2>
+          <p className="mt-3 text-sm text-[#4E535B] sm:text-base">
+            Every layer engineered on Next.js 16 + Supabase Postgres with strict RLS isolation.
+          </p>
+        </div>
+
+        <div className="mt-12 grid items-start gap-8 lg:grid-cols-[1.05fr_0.95fr]">
+          {/* Left: 5 interactive stack rows */}
+          <div className="divide-y divide-[#C9CFD8] rounded-2xl border border-[#CFD4DC] bg-white/80 backdrop-blur-xs">
+            {STACK_LAYERS.map((layer) => {
+              const Icon = layer.icon;
+              const active = layer.id === activeLayer;
+              return (
+                <button
+                  key={layer.id}
+                  type="button"
+                  onClick={() => setActiveLayer(layer.id)}
+                  className={cn(
+                    "flex w-full items-start justify-between gap-4 px-5 py-4 text-left transition-colors first:rounded-t-2xl last:rounded-b-2xl sm:px-6 sm:py-5",
+                    active ? "bg-[#FFF5CC]/80" : "hover:bg-white",
+                  )}
+                >
+                  <div className="flex min-w-0 items-start gap-3.5">
+                    <span
+                      className={cn(
+                        "mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg border",
+                        active
+                          ? "border-[#17181A] bg-[#FFD426] text-[#17181A]"
+                          : "border-[#DADCE0] bg-[#F4F5F6] text-[#62666D]",
+                      )}
+                    >
+                      <Icon className="size-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold tracking-[0.08em] text-[#62666D] uppercase">
+                        {layer.eyebrow}
+                      </span>
+                      <p className="mt-0.5 font-display text-base font-bold text-[#17181A]">
+                        {layer.title}
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-[#4E535B]">{layer.desc}</p>
+                    </div>
+                  </div>
+                  <Link
+                    href={layer.href}
+                    onClick={(e) => e.stopPropagation()}
+                    className="mt-1 hidden shrink-0 items-center gap-1 text-xs font-bold text-[#17181A] underline decoration-[#FFD426] decoration-2 underline-offset-4 hover:decoration-[#17181A] sm:inline-flex"
+                  >
+                    <span>{layer.linkLabel}</span>
+                    <ArrowRight className="size-3" aria-hidden="true" />
+                  </Link>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right: Live visual panel (code tabs for API layer + stack summary cards) */}
+          <div className="space-y-4">
+            <div className="overflow-hidden rounded-2xl border border-[#17181A] bg-[#17181A] text-white shadow-[0_24px_48px_-20px_rgba(23,24,26,0.35)]">
+              <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+                <div className="flex items-center gap-2 text-[11px] font-semibold text-white/80">
+                  <span className="size-2 rounded-full bg-[#FFD426]" aria-hidden="true" />
+                  <span>{current.id === "api" ? "POST /api/v1/messages" : current.eyebrow}</span>
+                </div>
+                {current.id === "api" ? (
+                  <div className="inline-flex rounded-lg bg-white/10 p-0.5 text-[11px]">
+                    {(["node", "curl", "python"] as const).map((lang) => (
+                      <button
+                        key={lang}
+                        type="button"
+                        onClick={() => setCodeLang(lang)}
+                        className={cn(
+                          "rounded-md px-2.5 py-0.5 font-semibold capitalize transition-colors",
+                          codeLang === lang
+                            ? "bg-[#FFD426] text-[#17181A]"
+                            : "text-white/75 hover:text-white",
+                        )}
+                      >
+                        {lang === "curl" ? "cURL" : lang}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="rounded-full bg-[#FFD426] px-2.5 py-0.5 text-[10px] font-bold text-[#17181A]">
+                    Active Layer
+                  </span>
+                )}
+              </div>
+
+              {current.id === "api" ? (
+                <div className="p-4">
+                  <pre className="overflow-x-auto font-mono text-[11px] leading-relaxed text-[#E4E7EB]">
+                    <code>{CODE_SNIPPETS[codeLang]}</code>
+                  </pre>
+                  <div className="mt-3 flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-3 py-2 font-mono text-[10px]">
+                    <span className="text-[#4ADE80]">● 200 OK</span>
+                    <span className="text-white/70">{"{ \"status\": \"sent\", \"markup\": \"0%\" }"}</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3 p-5">
+                  <p className="font-display text-xl font-bold text-white">{current.title}</p>
+                  <p className="text-xs leading-relaxed text-white/75">{current.desc}</p>
+                  <div className="grid grid-cols-2 gap-2.5 pt-2 text-[11px]">
+                    <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+                      <span className="text-white/60">Isolation</span>
+                      <p className="mt-0.5 font-semibold text-[#FFD426]">Strict account_id RLS</p>
+                    </div>
+                    <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+                      <span className="text-white/60">Exit Policy</span>
+                      <p className="mt-0.5 font-semibold text-[#4ADE80]">Always exportable</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Compact visual stack indicator */}
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              {STACK_LAYERS.slice(0, 3).map((l) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  onClick={() => setActiveLayer(l.id)}
+                  className={cn(
+                    "rounded-xl border px-3 py-2.5 text-left text-[11px] transition-colors",
+                    activeLayer === l.id
+                      ? "border-[#17181A] bg-[#FFD426] font-bold text-[#17181A]"
+                      : "border-[#CFD4DC] bg-white font-semibold text-[#4E535B] hover:border-[#17181A]",
+                  )}
+                >
+                  {l.eyebrow}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Verified engineering security & compliance strip */}
+        <div className="mt-12 flex flex-wrap items-center justify-center gap-3 border-t border-[#C9CFD8] pt-8 sm:gap-4">
+          {SECURITY_BADGES.map((badge) => (
+            <div
+              key={badge.label}
+              className="inline-flex items-center gap-2 rounded-full border border-[#CFD4DC] bg-white px-4 py-2 text-xs"
+            >
+              <Lock className="size-3.5 shrink-0 text-[#15803D]" aria-hidden="true" />
+              <span className="font-bold text-[#17181A]">{badge.label}</span>
+              <span className="hidden text-[#62666D] sm:inline">· {badge.note}</span>
+            </div>
           ))}
         </div>
       </div>

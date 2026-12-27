@@ -10,6 +10,8 @@ import { LandingFeaturesGrid } from "@/components/marketing/landing/landing-feat
 import { LandingHero } from "@/components/marketing/landing/landing-hero";
 import { LandingNav } from "@/components/marketing/landing/landing-nav";
 import {
+  LandingAnnouncementBar,
+  LandingArchitectureStack,
   LandingCapabilitiesCarousel,
   LandingFlowBridge,
   LandingIntegrationsGrid,
@@ -61,6 +63,7 @@ export function ZestLanding({
             Skip to main content
           </a>
 
+          <LandingAnnouncementBar />
           <LandingNav />
 
           <main id="main-content" className="relative z-10">
@@ -73,6 +76,7 @@ export function ZestLanding({
             <LandingWorkspace />
             <LandingAutomationSection />
             <LandingIntegrationsGrid />
+            <LandingArchitectureStack />
             <LandingIndustries />
             {compareSlot ?? <LandingComparePreview />}
             {pricingSlot ?? <LandingPricingOverview />}
