@@ -24,7 +24,7 @@ const WORDMARK_SIZE = {
 
 /**
  * Desper folded-ribbon D emblem:
- * Geometric hexagonal ribbon mark in Primary Yellow (#FFD426) and Charcoal (#17181A).
+ * Geometric hexagonal ribbon mark in Charcoal (#1F2937) and Brushed Silver (#94A3B8).
  */
 export function ZestMark({
   className,
@@ -33,19 +33,19 @@ export function ZestMark({
   className?: string;
   tone?: "default" | "mono" | "inverse";
 }) {
-  const frontFill = tone === "mono" ? "fill-[#17181A] dark:fill-[#F4F5F6]" : "fill-[#FFD426]";
-  const frontStroke =
-    tone === "mono"
-      ? undefined
-      : tone === "inverse"
-        ? undefined
-        : "#D4AC0D";
-  const foldFill =
+  const frontFill =
     tone === "inverse"
       ? "fill-[#FFFFFF]"
       : tone === "mono"
+        ? "fill-[#17181A] dark:fill-[#F4F5F6]"
+        : "fill-[#1F2937] dark:fill-[#E5E7EB]";
+  const frontStroke = undefined;
+  const foldFill =
+    tone === "inverse"
+      ? "fill-[#94A3B8]"
+      : tone === "mono"
         ? "fill-[#62666D] dark:fill-[#9CA3AF]"
-        : "fill-[#17181A] dark:fill-[#FFFFFF]";
+        : "fill-[#94A3B8] dark:fill-[#64748B]";
 
   return (
     <span
