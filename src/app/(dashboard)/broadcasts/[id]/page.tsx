@@ -5,12 +5,32 @@ import { useParams, useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
 import { createClient } from '@/lib/supabase/client';
 import { fetchAllPages } from '@/lib/supabase/paged-query';
-import { Broadcast, BroadcastRecipient, RecipientStatus } from '@/types';
+import { Broadcast, BroadcastRecipient, RecipientStatus, Tag } from '@/types';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { NumberTicker } from '@/components/ui/number-ticker';
 import { Skeleton } from '@/components/dashboard/skeleton';
 import { StatusPill } from '@/components/broadcasts/status-badge';
 import { computeSegmentedProgress } from '@/lib/broadcasts/wizard-helpers';
+import {
+  buildRecipientsCsv,
+  COHORT_META,
+  computeCohortCounts,
+  diagnoseBroadcastFailures,
+  matchesCohort,
+  SMART_COHORTS,
+  suggestCohortTagName,
+  type SmartCohort,
+} from '@/lib/broadcasts/detail-helpers';
 import { EASING, useReducedMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import {
@@ -43,6 +63,9 @@ import {
   Trash2,
   PlayCircle,
   RotateCcw,
+  Tag as TagIcon,
+  ArrowRight,
+  ShieldCheck,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -186,15 +209,6 @@ const RECIPIENT_STATUSES: readonly RecipientStatus[] = [
   'failed',
 ];
 
-/**
- * CSV export helper — RFC 4180 quoting. Quote every field so
- * commas/newlines/quotes round-trip cleanly.
- */
-function toCsv(rows: string[][]): string {
-  const escape = (v: string) => `"${v.replace(/"/g, '""')}"`;
-  return rows.map((r) => r.map(escape).join(',')).join('\n');
-}
-
 function downloadBlob(filename: string, content: string) {
   const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -230,6 +244,21 @@ export default function BroadcastDetailPage() {
   const [expandedErrors, setExpandedErrors] = useState<Record<string, boolean>>(
     {},
   );
+  const [tagDialogCohort, setTagDialogCohort] = useState<SmartCohort | null>(null);
+  const [tagMode, setTagMode] = useState<'new' | 'existing'>('new');
+  const [newTagName, setNewTagName] = useState('');
+  const [existingTags, setExistingTags] = useState<Pick<Tag, 'id' | 'name' | 'color'>[]>([]);
+  const [selectedExistingTagId, setSelectedExistingTagId] = useState('');
+  const [loadingTags, setLoadingTags] = useState(false);
+  const [tagging, setTagging] = useState(false);
+  const [lastTaggedResult, setLastTaggedResult] = useState<{
+    cohort: SmartCohort;
+    tagId: string;
+    tagName: string;
+    taggedCount: number;
+    alreadyTaggedCount: number;
+    skippedOptedOut: number;
+  } | null>(null);
 
   function toggleErrorRow(id: string) {
     setExpandedErrors((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -278,7 +307,17 @@ export default function BroadcastDetailPage() {
     [recipients, statusFilter],
   );
 
-  function handleExport() {
+  const cohortCounts = useMemo(
+    () => computeCohortCounts(recipients),
+    [recipients],
+  );
+
+  const failureGroups = useMemo(
+    () => diagnoseBroadcastFailures(recipients),
+    [recipients],
+  );
+
+  function exportCsvFor(rowsToExport: BroadcastRecipient[], suffix?: string) {
     if (!broadcast) return;
     const header = [
       t('table.contact'),
@@ -289,18 +328,99 @@ export default function BroadcastDetailPage() {
       t('table.read'),
       t('table.error'),
     ];
-    const rows = recipients.map((r) => [
-      r.contact?.name ?? '',
-      r.contact?.phone ?? '',
-      r.status,
-      r.sent_at ?? '',
-      r.delivered_at ?? '',
-      r.read_at ?? '',
-      r.error_message ?? '',
-    ]);
-    const csv = toCsv([header, ...rows]);
+    const csv = buildRecipientsCsv(header, rowsToExport);
     const safeName = broadcast.name.replace(/[^a-z0-9-_]+/gi, '-').toLowerCase();
-    downloadBlob(`broadcast-${safeName}-${broadcastId.slice(0, 8)}.csv`, csv);
+    const part = suffix ? `-${suffix}` : '';
+    downloadBlob(`broadcast-${safeName}${part}-${broadcastId.slice(0, 8)}.csv`, csv);
+  }
+
+  function handleExport() {
+    exportCsvFor(
+      filteredRecipients,
+      statusFilter !== 'all' ? statusFilter : undefined,
+    );
+  }
+
+  async function openTagDialog(cohort: SmartCohort) {
+    setTagDialogCohort(cohort);
+    setTagMode('new');
+    setNewTagName(
+      broadcast ? suggestCohortTagName(broadcast.name, cohort) : `retarget-${cohort}`,
+    );
+    setSelectedExistingTagId('');
+    setLoadingTags(true);
+    try {
+      const supabase = createClient();
+      const { data } = await supabase
+        .from('tags')
+        .select('id, name, color')
+        .order('name');
+      setExistingTags(data ?? []);
+    } catch {
+      setExistingTags([]);
+    } finally {
+      setLoadingTags(false);
+    }
+  }
+
+  async function handleConfirmTagCohort() {
+    if (!tagDialogCohort) return;
+    const body =
+      tagMode === 'existing'
+        ? { cohort: tagDialogCohort, tagId: selectedExistingTagId, skipOptedOut: true }
+        : { cohort: tagDialogCohort, tagName: newTagName.trim(), skipOptedOut: true };
+
+    if (tagMode === 'existing' && !selectedExistingTagId) {
+      toast.error('Select an existing tag first.');
+      return;
+    }
+    if (tagMode === 'new' && !newTagName.trim()) {
+      toast.error('Enter a tag name first.');
+      return;
+    }
+
+    setTagging(true);
+    try {
+      const res = await fetch(
+        `/api/whatsapp/broadcast/${broadcastId}/tag-recipients`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        },
+      );
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(payload?.error || `Could not tag recipients (HTTP ${res.status})`);
+        return;
+      }
+      if (!payload?.tag) {
+        toast.info(
+          payload?.skippedOptedOut > 0
+            ? `No eligible contacts to tag (${payload.skippedOptedOut} opted out skipped).`
+            : 'No eligible contacts in this cohort.',
+        );
+        setTagDialogCohort(null);
+        return;
+      }
+
+      setLastTaggedResult({
+        cohort: tagDialogCohort,
+        tagId: payload.tag.id,
+        tagName: payload.tag.name,
+        taggedCount: payload.taggedCount ?? 0,
+        alreadyTaggedCount: payload.alreadyTaggedCount ?? 0,
+        skippedOptedOut: payload.skippedOptedOut ?? 0,
+      });
+      toast.success(
+        `Tagged ${payload.eligibleCount} contact${payload.eligibleCount === 1 ? '' : 's'} with "${payload.tag.name}".`,
+      );
+      setTagDialogCohort(null);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not tag recipients.');
+    } finally {
+      setTagging(false);
+    }
   }
 
   /**
@@ -333,9 +453,9 @@ export default function BroadcastDetailPage() {
       toast.success(
         payload.remaining > 0
           ? t('toastResumeStartedCapped', {
-              count: payload.resuming,
-              remaining: payload.remaining,
-            })
+            count: payload.resuming,
+            remaining: payload.remaining,
+          })
           : t('toastResumeStarted', { count: payload.resuming }),
       );
       // Delivery runs server-side after the 202, so the counts here are
@@ -583,6 +703,172 @@ export default function BroadcastDetailPage() {
 
       <SegmentedDeliveryBar broadcast={broadcast} />
 
+      {/* Smart Retargeting Cohorts — included free on every Desper plan */}
+      {recipients.length > 0 && (
+        <section
+          aria-label="Follow-up cohorts"
+          className="rounded-xl border border-border bg-card p-4 shadow-soft-1 space-y-4"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-foreground">
+                Follow-up cohorts
+              </h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Group contacts by how they responded and follow up in one click. Included on every plan, with opted-out contacts skipped automatically.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-2.5 py-1 text-[11px] font-medium text-foreground">
+              <ShieldCheck className="size-3.5 text-primary" aria-hidden="true" />
+              Opt-outs protected
+            </span>
+          </div>
+
+          {lastTaggedResult && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2.5 text-xs">
+              <div className="text-foreground">
+                <span className="font-semibold">&ldquo;{lastTaggedResult.tagName}&rdquo;</span>{' '}
+                ready — {lastTaggedResult.taggedCount} newly tagged
+                {lastTaggedResult.alreadyTaggedCount > 0
+                  ? `, ${lastTaggedResult.alreadyTaggedCount} already tagged`
+                  : ''}
+                {lastTaggedResult.skippedOptedOut > 0
+                  ? `, ${lastTaggedResult.skippedOptedOut} opted-out skipped`
+                  : ''}
+                .
+              </div>
+              <Button
+                size="sm"
+                onClick={() =>
+                  router.push(
+                    `/broadcasts/new?tagId=${encodeURIComponent(lastTaggedResult.tagId)}`,
+                  )
+                }
+                className="h-8 shrink-0"
+              >
+                Send follow-up broadcast
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Button>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {SMART_COHORTS.map((cohortKey) => {
+              const meta = COHORT_META[cohortKey];
+              const stat = cohortCounts[cohortKey];
+              return (
+                <div
+                  key={cohortKey}
+                  className={cn(
+                    'flex flex-col justify-between rounded-lg border p-3 transition-colors',
+                    meta.recommended && stat.eligible > 0
+                      ? 'border-primary/40 bg-primary/5'
+                      : 'border-border bg-muted/30',
+                  )}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                        <span
+                          className="size-2 rounded-full shrink-0"
+                          style={{ backgroundColor: meta.color }}
+                          aria-hidden="true"
+                        />
+                        {meta.label}
+                      </span>
+                      <span className="text-sm font-bold tabular-nums text-foreground">
+                        {stat.total.toLocaleString()}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">
+                      {meta.hint}
+                    </p>
+                    {stat.optedOut > 0 && (
+                      <p className="mt-1 text-[11px] font-medium text-warning">
+                        {stat.optedOut} opted-out skipped
+                      </p>
+                    )}
+                  </div>
+                  <div className="mt-3 flex items-center gap-1.5">
+                    <Button
+                      size="sm"
+                      variant={meta.recommended && stat.eligible > 0 ? 'default' : 'outline'}
+                      disabled={stat.eligible === 0}
+                      onClick={() => openTagDialog(cohortKey)}
+                      className="h-8 flex-1 text-xs"
+                    >
+                      <TagIcon className="size-3" aria-hidden="true" />
+                      Tag
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={stat.total === 0}
+                      onClick={() =>
+                        exportCsvFor(
+                          recipients.filter((r) => matchesCohort(r, cohortKey)),
+                          meta.tagSuffix,
+                        )
+                      }
+                      aria-label={`Export ${meta.label} CSV`}
+                      title={`Export ${meta.label} CSV`}
+                      className="h-8 px-2"
+                    >
+                      <Download className="size-3.5" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Plain-English Delivery Failure Diagnosis */}
+      {failureGroups.length > 0 && (
+        <section
+          aria-label="Why messages failed"
+          className="rounded-xl border border-red-500/25 bg-card p-4 shadow-soft-1 space-y-3"
+        >
+          <div>
+            <h2 className="text-sm font-semibold text-foreground">
+              Why messages failed
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Meta delivery codes translated into plain actions so you only retry what can actually go through.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+            {failureGroups.map((group) => (
+              <div
+                key={group.key}
+                className="flex flex-col justify-between gap-2 rounded-lg border border-border bg-muted/30 p-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-xs font-semibold text-foreground">
+                    {group.title}
+                    {group.code !== null && (
+                      <span className="ml-1.5 font-mono text-[10px] font-normal text-muted-foreground">
+                        #{group.code}
+                      </span>
+                    )}
+                  </p>
+                  <span className="shrink-0 rounded-full bg-red-500/10 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-status-critical">
+                    {group.count}
+                  </span>
+                </div>
+                <p className="text-[11px] leading-relaxed text-muted-foreground">
+                  {group.action}
+                </p>
+                <div className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  {group.retryable ? 'Safe to retry later' : 'Fix before re-sending'}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Recipients Table */}
       <div className="rounded-xl border border-border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
@@ -762,6 +1048,114 @@ export default function BroadcastDetailPage() {
           </div>
         )}
       </div>
+
+      {/* Tag Cohort Dialog */}
+      <Dialog
+        open={tagDialogCohort !== null}
+        onOpenChange={(open) => {
+          if (!open) setTagDialogCohort(null);
+        }}
+      >
+        <DialogContent className="bg-popover border-border sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-popover-foreground">
+              Tag {tagDialogCohort ? COHORT_META[tagDialogCohort].label : ''} contacts
+            </DialogTitle>
+            <DialogDescription className="text-muted-foreground">
+              {tagDialogCohort
+                ? `${cohortCounts[tagDialogCohort].eligible} eligible contact${
+                    cohortCounts[tagDialogCohort].eligible === 1 ? '' : 's'
+                  }${
+                    cohortCounts[tagDialogCohort].optedOut > 0
+                      ? ` (${cohortCounts[tagDialogCohort].optedOut} opted-out will be skipped automatically).`
+                      : '.'
+                  }`
+                : ''}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-1">
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant={tagMode === 'new' ? 'default' : 'outline'}
+                onClick={() => setTagMode('new')}
+                className="flex-1"
+              >
+                Create new tag
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={tagMode === 'existing' ? 'default' : 'outline'}
+                onClick={() => setTagMode('existing')}
+                className="flex-1"
+              >
+                Use existing tag
+              </Button>
+            </div>
+
+            {tagMode === 'new' ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="cohort-tag-name">Tag name</Label>
+                <Input
+                  id="cohort-tag-name"
+                  value={newTagName}
+                  onChange={(e) => setNewTagName(e.target.value)}
+                  maxLength={48}
+                  placeholder="e.g. diwali-read"
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  Reuses the tag if it already exists. Creating a brand-new tag requires an admin account.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                <Label htmlFor="cohort-existing-tag">Choose tag</Label>
+                {loadingTags ? (
+                  <div className="flex items-center gap-2 py-2 text-xs text-muted-foreground">
+                    <Loader2 className="size-3.5 animate-spin" />
+                    Loading tags...
+                  </div>
+                ) : existingTags.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    No tags yet. Switch to Create new tag.
+                  </p>
+                ) : (
+                  <select
+                    id="cohort-existing-tag"
+                    value={selectedExistingTagId}
+                    onChange={(e) => setSelectedExistingTagId(e.target.value)}
+                    className="h-9 w-full rounded-md border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
+                  >
+                    <option value="">Select a tag...</option>
+                    {existingTags.map((tg) => (
+                      <option key={tg.id} value={tg.id}>
+                        {tg.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            )}
+          </div>
+
+          <DialogFooter className="bg-popover border-border">
+            <Button
+              variant="outline"
+              onClick={() => setTagDialogCohort(null)}
+              disabled={tagging}
+            >
+              {t('cancel')}
+            </Button>
+            <Button onClick={handleConfirmTagCohort} disabled={tagging}>
+              {tagging && <Loader2 className="size-3.5 animate-spin" />}
+              Tag contacts
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

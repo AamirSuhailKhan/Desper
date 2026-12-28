@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
@@ -13,6 +13,7 @@ import { Step3Personalize } from '@/components/broadcasts/step3-personalize';
 import { Step4ScheduleSend } from '@/components/broadcasts/step4-schedule-send';
 import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
 import type { AudienceConfig } from '@/lib/broadcast-audience';
+import { isUuid } from '@/lib/api/v1/pagination';
 import {
   BROADCAST_WIZARD_STEPS,
   getBroadcastWizardStepMeta,
@@ -24,7 +25,16 @@ import { useTranslations } from 'next-intl';
 const steps = BROADCAST_WIZARD_STEPS.map((key) => ({ key, label: key }));
 
 export default function NewBroadcastPage() {
+  return (
+    <Suspense fallback={null}>
+      <NewBroadcastContent />
+    </Suspense>
+  );
+}
+
+function NewBroadcastContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const t = useTranslations('Broadcasts.new');
   const { accountId } = useAuth();
   const { createAndSendBroadcast, isProcessing, progress } = useBroadcastSending();
@@ -41,7 +51,12 @@ export default function NewBroadcastPage() {
   const activeKey = BROADCAST_WIZARD_STEPS[currentStep] ?? 'template';
   const wizardMeta = getBroadcastWizardStepMeta(activeKey);
   const [template, setTemplate] = useState<MessageTemplate | null>(null);
-  const [audience, setAudience] = useState<AudienceConfig>({ type: 'all' });
+  const [audience, setAudience] = useState<AudienceConfig>(() => {
+    const tagId = searchParams.get('tagId');
+    return tagId && isUuid(tagId)
+      ? { type: 'tags', tagIds: [tagId] }
+      : { type: 'all' };
+  });
   const [variables, setVariables] = useState<
     Record<string, { type: 'static' | 'field' | 'custom_field'; value: string }>
   >({});

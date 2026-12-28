@@ -63,6 +63,10 @@ import {
   TEMPLATE_LIMITS,
 } from '@/lib/whatsapp/template-validators';
 import { analyzeUtilityTemplateRisk } from '@/lib/whatsapp/template-category-guard';
+import {
+  TEMPLATE_STARTERS,
+  type TemplateStarter,
+} from '@/lib/whatsapp/template-starters';
 
 const CATEGORIES = ['Marketing', 'Utility', 'Authentication'] as const;
 type HeaderFormat = 'none' | 'text' | 'image' | 'video' | 'document';
@@ -269,6 +273,23 @@ export function TemplateManager() {
     setDialogOpen(true);
   }
 
+  function applyStarter(starter: TemplateStarter) {
+    setForm({
+      name: starter.name,
+      category: starter.category,
+      language: starter.language,
+      header_format: starter.header_text ? 'text' : 'none',
+      header_content: starter.header_text ?? '',
+      header_media_url: '',
+      header_sample: '',
+      body_text: starter.body_text,
+      body_samples: [...starter.body_samples],
+      footer_text: starter.footer_text,
+      buttons: starter.buttons.map((b) => ({ ...b })),
+    });
+    toast.success(`Loaded "${starter.label}" starter — review before submitting to Meta.`);
+  }
+
   async function handleSubmit() {
     // AUTHENTICATION is blocked by the persistent banner + disabled
     // submit button; this is a defensive second line of defense.
@@ -324,9 +345,9 @@ export function TemplateManager() {
       }
       toast.success(
         t('toastSyncCount', { total: data.total }) +
-          (data.inserted || data.updated
-            ? t('toastSyncDetails', { inserted: data.inserted, updated: data.updated })
-            : ''),
+        (data.inserted || data.updated
+          ? t('toastSyncDetails', { inserted: data.inserted, updated: data.updated })
+          : ''),
       );
       if (Array.isArray(data.errors) && data.errors.length > 0) {
         const preview = data.errors.slice(0, 3).map(
@@ -601,13 +622,12 @@ export function TemplateManager() {
                       )}
                       {template.quality_score && (
                         <span
-                          className={`text-[10px] uppercase font-medium ${
-                            template.quality_score === 'GREEN'
-                              ? 'text-status-good'
-                              : template.quality_score === 'YELLOW'
-                                ? 'text-amber-700 dark:text-amber-400'
-                                : 'text-status-critical'
-                          }`}
+                          className={`text-[10px] uppercase font-medium ${template.quality_score === 'GREEN'
+                            ? 'text-status-good'
+                            : template.quality_score === 'YELLOW'
+                              ? 'text-amber-700 dark:text-amber-400'
+                              : 'text-status-critical'
+                            }`}
                           title={t('qualityScoreTitle')}
                         >
                           {template.quality_score}
@@ -719,6 +739,39 @@ export function TemplateManager() {
           )}
 
           <div className="space-y-4 py-2">
+            {!editingId && (
+              <div className="space-y-2 rounded-lg border border-border bg-muted/40 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-foreground">
+                    Quick-start Utility templates
+                  </p>
+                  <span className="text-[11px] text-muted-foreground">
+                    Fills the draft only — never auto-submits
+                  </span>
+                </div>
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {TEMPLATE_STARTERS.map((starter) => (
+                    <button
+                      key={starter.id}
+                      type="button"
+                      onClick={() => applyStarter(starter)}
+                      className="min-w-[190px] shrink-0 rounded-md border border-border bg-card px-2.5 py-2 text-left transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <span className="block text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                        {starter.vertical}
+                      </span>
+                      <span className="mt-0.5 block text-xs font-semibold text-foreground">
+                        {starter.label}
+                      </span>
+                      <span className="mt-0.5 block line-clamp-2 text-[11px] leading-snug text-muted-foreground">
+                        {starter.summary}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="space-y-2">
               <Label className="text-muted-foreground">{t('templateName')}</Label>
               <Input
