@@ -1,15 +1,21 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { countAudience, type AudienceConfig } from '@/lib/broadcast-audience';
 import { phoneCountryOptions } from '@/lib/contacts/phone-country';
+import {
+  evaluateBanShield,
+  type RecentBroadcastSummary,
+} from '@/lib/whatsapp/ban-shield';
 import { computeBroadcastEstimate } from '@/lib/whatsapp/cost-guard';
+import type { MessagingLimit, QualityRating } from '@/lib/whatsapp/phone-health';
 import { createClient } from '@/lib/supabase/client';
 import { MessageTemplate } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NumberTicker } from '@/components/ui/number-ticker';
 import { TRANSITION, useReducedMotion } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 import {
   Dialog,
   DialogContent,
@@ -19,7 +25,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { ArrowLeft, Send, Loader2, Users, Save } from 'lucide-react';
+import {
+  ArrowLeft,
+  Send,
+  Loader2,
+  Users,
+  Save,
+  ShieldCheck,
+  ShieldAlert,
+  AlertTriangle,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 interface Step4Props {
@@ -49,23 +64,112 @@ export function Step4ScheduleSend({
   const locale = useLocale();
   const reducedMotion = useReducedMotion();
   const [showConfirm, setShowConfirm] = useState(false);
+  const [riskAck, setRiskAck] = useState(false);
   const [estimatedReach, setEstimatedReach] = useState<number>(0);
   const [loadingReach, setLoadingReach] = useState(true);
+  const [loadingShield, setLoadingShield] = useState(true);
+  const [healthQuality, setHealthQuality] = useState<QualityRating>('UNKNOWN');
+  const [healthLimit, setHealthLimit] = useState<MessagingLimit | null>(null);
+  const [recentBroadcasts, setRecentBroadcasts] = useState<RecentBroadcastSummary[]>([]);
+  const [optedOutCount, setOptedOutCount] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
     async function calculateReach() {
       setLoadingReach(true);
       try {
-        setEstimatedReach((await countAudience(createClient(), audience)) ?? 0);
+        const reach = (await countAudience(createClient(), audience)) ?? 0;
+        if (!cancelled) setEstimatedReach(reach);
       } catch {
-        setEstimatedReach(0);
+        if (!cancelled) setEstimatedReach(0);
       } finally {
-        setLoadingReach(false);
+        if (!cancelled) setLoadingReach(false);
       }
     }
 
-    calculateReach();
+    void calculateReach();
+    return () => {
+      cancelled = true;
+    };
   }, [audience]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadShieldInputs() {
+      setLoadingShield(true);
+      const supabase = createClient();
+      const cutoff48h = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
+
+      const [healthRes, recentRes, optedOutRes] = await Promise.allSettled([
+        fetch('/api/whatsapp/health', { cache: 'no-store' }).then((r) =>
+          r.ok ? r.json() : null,
+        ),
+        supabase
+          .from('broadcasts')
+          .select('name, status, total_recipients, created_at, audience_filter')
+          .neq('status', 'draft')
+          .gte('created_at', cutoff48h)
+          .order('created_at', { ascending: false })
+          .limit(50),
+        supabase
+          .from('contacts')
+          .select('id', { count: 'exact', head: true })
+          .eq('consent_status', 'opted_out'),
+      ]);
+
+      if (cancelled) return;
+
+      if (healthRes.status === 'fulfilled' && healthRes.value) {
+        const q = healthRes.value.quality;
+        if (q === 'GREEN' || q === 'YELLOW' || q === 'RED' || q === 'UNKNOWN') {
+          setHealthQuality(q);
+        }
+        setHealthLimit(healthRes.value.limit ?? null);
+      }
+      if (recentRes.status === 'fulfilled' && !recentRes.value.error) {
+        setRecentBroadcasts(
+          (recentRes.value.data ?? []) as RecentBroadcastSummary[],
+        );
+      }
+      if (optedOutRes.status === 'fulfilled' && !optedOutRes.value.error) {
+        setOptedOutCount(optedOutRes.value.count ?? 0);
+      }
+      setLoadingShield(false);
+    }
+
+    void loadShieldInputs();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const banShield = useMemo(
+    () =>
+      evaluateBanShield({
+        quality: healthQuality,
+        limit: healthLimit,
+        estimatedReach,
+        templateCategory: template.category ?? 'Marketing',
+        templateBody: template.body_text ?? '',
+        templateHeader:
+          template.header_type === 'text' ? template.header_content : null,
+        audience,
+        recentBroadcasts,
+        optedOutExcludedCount: optedOutCount,
+      }),
+    [
+      healthQuality,
+      healthLimit,
+      estimatedReach,
+      template.category,
+      template.body_text,
+      template.header_type,
+      template.header_content,
+      audience,
+      recentBroadcasts,
+      optedOutCount,
+    ],
+  );
 
   const audienceLabel =
     audience.type === 'all'
@@ -175,6 +279,85 @@ export function Step4ScheduleSend({
         </p>
       </div>
 
+      {/* WhatsApp Number Ban Shield — pre-send safety gate */}
+      <div
+        role="region"
+        aria-label="WhatsApp Number Ban Shield"
+        className={cn(
+          'rounded-xl border p-4 space-y-3 text-xs',
+          banShield.level === 'high_risk'
+            ? 'border-red-500/40 bg-red-500/5'
+            : banShield.level === 'caution'
+              ? 'border-warning/40 bg-warning/10'
+              : 'border-status-good/30 bg-status-good/5',
+        )}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            {banShield.level === 'high_risk' ? (
+              <ShieldAlert className="size-4 shrink-0 text-status-critical" aria-hidden="true" />
+            ) : banShield.level === 'caution' ? (
+              <AlertTriangle className="size-4 shrink-0 text-warning" aria-hidden="true" />
+            ) : (
+              <ShieldCheck className="size-4 shrink-0 text-status-good" aria-hidden="true" />
+            )}
+            <div>
+              <p className="font-semibold text-foreground">
+                Number Ban Shield · {loadingShield ? 'Checking…' : banShield.verdict}
+              </p>
+            </div>
+          </div>
+          {!loadingShield && (
+            <span
+              className={cn(
+                'rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums',
+                banShield.level === 'high_risk'
+                  ? 'bg-red-500/15 text-status-critical'
+                  : banShield.level === 'caution'
+                    ? 'bg-warning/20 text-foreground'
+                    : 'bg-status-good/15 text-status-good',
+              )}
+            >
+              {banShield.score}/100
+            </span>
+          )}
+        </div>
+
+        {loadingShield ? (
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+            <span>Checking live Meta quality rating, 24h cap, and 48h audience fatigue…</span>
+          </div>
+        ) : (
+          <ul className="space-y-1.5">
+            {banShield.checks.map((check) => (
+              <li
+                key={check.id}
+                className="flex items-start gap-2 rounded-md border border-border/60 bg-background/60 px-2.5 py-2"
+              >
+                {check.status === 'risk' ? (
+                  <ShieldAlert className="mt-0.5 size-3.5 shrink-0 text-status-critical" aria-hidden="true" />
+                ) : check.status === 'warn' ? (
+                  <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warning" aria-hidden="true" />
+                ) : (
+                  <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-status-good" aria-hidden="true" />
+                )}
+                <div className="min-w-0">
+                  <p className="font-medium text-foreground">{check.title}</p>
+                  <p className="text-[11px] leading-snug text-muted-foreground">
+                    {check.detail}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <p className="text-[11px] text-muted-foreground">
+          Why Desper shows this: flat-fee pricing means our revenue never depends on pushing more broadcasts through your number.
+        </p>
+      </div>
+
       {/* Processing overlay */}
       {isProcessing && (
         <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
@@ -227,7 +410,13 @@ export function Step4ScheduleSend({
             </Button>
           )}
 
-          <Dialog open={showConfirm} onOpenChange={setShowConfirm}>
+          <Dialog
+            open={showConfirm}
+            onOpenChange={(open) => {
+              setShowConfirm(open);
+              if (!open) setRiskAck(false);
+            }}
+          >
           <DialogTrigger
             render={
               <Button
@@ -252,20 +441,43 @@ export function Step4ScheduleSend({
                 })}
               </DialogDescription>
             </DialogHeader>
+            {banShield.requiresAck && (
+              <div className="space-y-2.5 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-xs">
+                <p className="font-semibold text-status-critical">
+                  Ban Shield flagged high risk ({banShield.score}/100)
+                </p>
+                <label className="flex cursor-pointer items-start gap-2 text-foreground">
+                  <input
+                    type="checkbox"
+                    checked={riskAck}
+                    onChange={(e) => setRiskAck(e.target.checked)}
+                    className="mt-0.5 size-4 accent-primary"
+                  />
+                  <span>
+                    I understand this send could lower my WhatsApp number quality rating or hit Meta limits, and I still want to proceed.
+                  </span>
+                </label>
+              </div>
+            )}
             <DialogFooter>
               <Button
                 variant="outline"
-                onClick={() => setShowConfirm(false)}
+                onClick={() => {
+                  setShowConfirm(false);
+                  setRiskAck(false);
+                }}
                 className="border-border text-muted-foreground"
               >
                 {t('cancel')}
               </Button>
               <Button
+                disabled={banShield.requiresAck && !riskAck}
                 onClick={() => {
                   setShowConfirm(false);
+                  setRiskAck(false);
                   onSend();
                 }}
-                className="bg-primary text-primary-foreground hover:bg-primary/90"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
                 {t('scheduleSend.sendNow')}
