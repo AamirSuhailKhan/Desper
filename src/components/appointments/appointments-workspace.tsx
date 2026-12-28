@@ -18,6 +18,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import {
+  buildRescheduleWhatsAppUrl,
+  computeShowUpStats,
+} from "@/lib/appointments/recovery";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -139,6 +143,7 @@ export function AppointmentsWorkspace() {
   // Book appointment modal
   const [bookOpen, setBookOpen] = useState(false);
   const [sendingReminders, setSendingReminders] = useState(false);
+  const [sendingRecoveryId, setSendingRecoveryId] = useState<string | null>(null);
   const [bookProviderId, setBookProviderId] = useState("");
   const [bookDate, setBookDate] = useState(todayDateInput);
   const [bookSlots, setBookSlots] = useState<OpenSlot[]>([]);
@@ -223,17 +228,10 @@ export function AppointmentsWorkspace() {
     };
   }, [bookOpen, bookProviderId, bookDate]);
 
-  const counts = useMemo(() => {
-    let confirmed = 0;
-    let completed = 0;
-    let closed = 0;
-    for (const a of appointments) {
-      if (a.status === "confirmed" || a.status === "rescheduled" || a.status === "pending") confirmed++;
-      else if (a.status === "completed") completed++;
-      else closed++;
-    }
-    return { total: appointments.length, confirmed, completed, closed };
-  }, [appointments]);
+  const recoveryStats = useMemo(
+    () => computeShowUpStats(appointments, providers),
+    [appointments, providers],
+  );
 
   const bookingUrl =
     typeof window !== "undefined"
@@ -315,6 +313,31 @@ export function AppointmentsWorkspace() {
       void loadAll();
     } finally {
       setBookSaving(false);
+    }
+  }
+
+  async function handleSendRecoveryNudge(id: string) {
+    setSendingRecoveryId(id);
+    try {
+      const res = await fetch(`/api/appointments/${id}/send-recovery`, {
+        method: "POST",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error || "Could not send recovery nudge.");
+        return;
+      }
+      if (data.sent) {
+        toast.success("Sent WhatsApp reschedule nudge!");
+      } else if (data.skippedReason === "opted_out") {
+        toast.info("Skipped — this contact opted out (STOP).");
+      } else if (data.skippedReason === "no_whatsapp_config") {
+        toast.info("Connect WhatsApp in Settings to send automatically, or use Rebook via WhatsApp.");
+      } else {
+        toast.error("WhatsApp send failed — try Rebook via WhatsApp.");
+      }
+    } finally {
+      setSendingRecoveryId(null);
     }
   }
 
@@ -463,31 +486,85 @@ export function AppointmentsWorkspace() {
         </div>
       </div>
 
-      {/* KPI Strip */}
+      {/* KPI Strip — Show-Up & No-Show Revenue Protection */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[
-          { label: "Shown", value: counts.total, icon: CalendarDays },
-          { label: "Active / Confirmed", value: counts.confirmed, icon: UserCheck },
-          { label: "Completed", value: counts.completed, icon: Check },
-          { label: "Cancelled / No-show", value: counts.closed, icon: Clock },
-        ].map((card) => {
-          const Icon = card.icon;
-          return (
-            <div
-              key={card.label}
-              className="rounded-xl border border-border bg-surface p-4"
-            >
-              <div className="flex items-center justify-between text-xs text-text-secondary">
-                <span>{card.label}</span>
-                <Icon className="size-3.5" aria-hidden="true" />
-              </div>
-              <p className="mt-2 font-display text-2xl font-bold text-foreground tabular-nums">
-                {card.value}
-              </p>
-            </div>
-          );
-        })}
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <div className="flex items-center justify-between text-xs text-text-secondary">
+            <span>Show-up rate</span>
+            <CalendarDays className="size-3.5" aria-hidden="true" />
+          </div>
+          <p className="mt-2 font-display text-2xl font-bold text-foreground tabular-nums">
+            {recoveryStats.showUpRatePct !== null
+              ? `${recoveryStats.showUpRatePct}%`
+              : "—"}
+          </p>
+          <p className="mt-0.5 text-[11px] text-text-secondary">
+            {recoveryStats.total} shown
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <div className="flex items-center justify-between text-xs text-text-secondary">
+            <span>Active / Confirmed</span>
+            <UserCheck className="size-3.5" aria-hidden="true" />
+          </div>
+          <p className="mt-2 font-display text-2xl font-bold text-foreground tabular-nums">
+            {recoveryStats.activeCount}
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <div className="flex items-center justify-between text-xs text-text-secondary">
+            <span>Completed</span>
+            <Check className="size-3.5" aria-hidden="true" />
+          </div>
+          <p className="mt-2 font-display text-2xl font-bold text-foreground tabular-nums">
+            {recoveryStats.completedCount}
+          </p>
+          {recoveryStats.completedFeeInr > 0 && (
+            <p className="mt-0.5 text-[11px] font-medium text-status-good tabular-nums">
+              ₹{recoveryStats.completedFeeInr.toLocaleString("en-IN")} fee value
+            </p>
+          )}
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <div className="flex items-center justify-between text-xs text-text-secondary">
+            <span>No-shows</span>
+            <Clock className="size-3.5" aria-hidden="true" />
+          </div>
+          <p className="mt-2 font-display text-2xl font-bold text-foreground tabular-nums">
+            {recoveryStats.noShowCount}
+          </p>
+          <p className="mt-0.5 text-[11px] text-text-secondary tabular-nums">
+            {recoveryStats.atRiskFeeInr > 0
+              ? `₹${recoveryStats.atRiskFeeInr.toLocaleString("en-IN")} at risk`
+              : `${recoveryStats.cancelledCount} cancelled`}
+          </p>
+        </div>
       </div>
+
+      {recoveryStats.noShowCount > 0 && filterStatus !== "no_show" && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-xs">
+          <p className="text-foreground">
+            <strong>
+              {recoveryStats.noShowCount} missed slot{recoveryStats.noShowCount === 1 ? "" : "s"}
+            </strong>{" "}
+            ready for recovery
+            {recoveryStats.atRiskFeeInr > 0
+              ? ` (~₹${recoveryStats.atRiskFeeInr.toLocaleString("en-IN")} recoverable fee value)`
+              : ""}
+            . Send a polite reschedule link in one click.
+          </p>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setTab("schedule");
+              setFilterStatus("no_show");
+            }}
+          >
+            Recover no-shows
+          </Button>
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="flex gap-1 border-b border-border text-sm font-medium">
@@ -619,7 +696,40 @@ export function AppointmentsWorkspace() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {apt.status !== "completed" && apt.status !== "cancelled" ? (
+                    {apt.status === "no_show" || apt.status === "cancelled" ? (
+                      <>
+                        <a
+                          href={buildRescheduleWhatsAppUrl({
+                            patientName: apt.patient_name,
+                            patientPhone: apt.patient_phone,
+                            clinicName: settings.clinic_name,
+                            providerName: apt.appointment_providers?.name || "our team",
+                            slotLabel: fmtWhen(apt.slot_start, settings.timezone),
+                            bookingUrl,
+                          })}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className="inline-flex h-8 items-center gap-1 rounded-md border border-border bg-background px-2.5 text-xs font-medium text-foreground hover:bg-surface-muted"
+                        >
+                          <Share2 className="size-3" aria-hidden="true" />
+                          <span>Rebook via WhatsApp</span>
+                        </a>
+                        <Button
+                          variant="default"
+                          size="sm"
+                          disabled={sendingRecoveryId === apt.id}
+                          onClick={() => void handleSendRecoveryNudge(apt.id)}
+                          className="gap-1"
+                        >
+                          {sendingRecoveryId === apt.id ? (
+                            <Loader2 className="size-3 animate-spin" />
+                          ) : (
+                            <Send className="size-3" aria-hidden="true" />
+                          )}
+                          <span>Send nudge</span>
+                        </Button>
+                      </>
+                    ) : apt.status !== "completed" ? (
                       <>
                         <Button
                           variant="outline"

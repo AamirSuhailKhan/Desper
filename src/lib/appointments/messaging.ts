@@ -18,7 +18,8 @@ interface NotifyAppointmentParams {
   timezone: string;
   templateName?: string | null;
   templateLanguage?: string;
-  kind: "confirmation" | "reminder";
+  bookingUrl?: string | null;
+  kind: "confirmation" | "reminder" | "recovery";
 }
 
 export interface NotifyResult {
@@ -69,7 +70,7 @@ export async function sendAppointmentWhatsAppNotice(
       params.timezone,
     );
 
-    if (params.templateName) {
+    if (params.templateName && params.kind !== "recovery") {
       await sendTemplateMessage({
         phoneNumberId: cfg.phone_number_id,
         accessToken,
@@ -83,6 +84,19 @@ export async function sendAppointmentWhatsAppNotice(
           when,
           params.bookingCode,
         ],
+      });
+    } else if (params.kind === "recovery") {
+      const linkLine = params.bookingUrl
+        ? `\nBook a new slot here: ${params.bookingUrl}`
+        : "";
+      const text =
+        `Hi ${params.patientName}, we missed you at ${params.clinicName} (${params.providerName}, ${when}).` +
+        `${linkLine}\nReply STOP anytime to pause messages.`;
+      await sendTextMessage({
+        phoneNumberId: cfg.phone_number_id,
+        accessToken,
+        to: params.patientPhone,
+        text,
       });
     } else {
       const heading =

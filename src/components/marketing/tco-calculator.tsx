@@ -1,14 +1,21 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, Check, Copy, Printer } from "lucide-react";
+import { ArrowRight, Check, Copy, Printer, Share2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { BENCHMARK_VERIFIED_DATE, OCT2026_INDIA_META_RATES } from "@/lib/commercial/competitor-benchmarks";
+import {
+  buildAuditShareUrl,
+  buildAuditSignupUrl,
+  buildAuditWhatsAppPitch,
+  normalizeAuditRefCode,
+  sanitizeAuditClientName,
+} from "@/lib/commercial/tco-audit";
 import { calculateTco } from "@/lib/commercial/tco-calculator";
 import { formatInr } from "@/lib/commercial/plans";
 import { cn } from "@/lib/utils";
@@ -29,7 +36,18 @@ export function TcoCalculator({ compact = false }: { compact?: boolean }) {
   const [util, setUtil] = useState(() => readNum(params, "util", 10000, 0, 100000));
   const [svc, setSvc] = useState(() => readNum(params, "svc", 3000, 0, 50000));
   const [chatbot, setChatbot] = useState(() => params?.get("bot") !== "0");
-  const [cycle, setCycle] = useState<"monthly" | "annual">("monthly");
+  const [cycle, setCycle] = useState<"monthly" | "annual">(() =>
+    params?.get("cycle") === "annual" ? "annual" : "monthly",
+  );
+  const [selectedVendorSlug, setSelectedVendorSlug] = useState<string>(
+    () => params?.get("vendor")?.trim().toLowerCase() || "wati",
+  );
+  const [clientName, setClientName] = useState<string>(() =>
+    sanitizeAuditClientName(params?.get("client")),
+  );
+  const [refCode, setRefCode] = useState<string>(() =>
+    normalizeAuditRefCode(params?.get("ref")),
+  );
   const [copied, setCopied] = useState(false);
 
   const result = useMemo(
@@ -51,20 +69,52 @@ export function TcoCalculator({ compact = false }: { compact?: boolean }) {
     0,
   );
 
+  const selectedVendor =
+    result.competitors.find((c) => c.slug === selectedVendorSlug) ??
+    result.competitors[0];
+
+  const cleanRef = normalizeAuditRefCode(refCode);
+  const origin = useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin,
+    () => "https://desper.in",
+  );
+  const shareUrl = buildAuditShareUrl(origin, {
+    seats,
+    wabas,
+    mkt,
+    util,
+    svc,
+    chatbot,
+    cycle,
+    vendor: selectedVendor?.slug ?? "wati",
+    client: clientName,
+    refCode: cleanRef,
+  });
+  const whatsappPitchUrl = selectedVendor
+    ? `https://wa.me/?text=${encodeURIComponent(
+        buildAuditWhatsAppPitch({
+          clientName,
+          vendorName: selectedVendor.name,
+          vendorMonthlyInr: selectedVendor.monthlyTotalInr,
+          desperMonthlyInr: result.zest.monthlyTotalInr,
+          annualSavingsInr: selectedVendor.annualSavingsVsVendorInr,
+          planName: result.zest.name,
+          shareUrl,
+        }),
+      )}`
+    : "#";
+  const signupUrl = buildAuditSignupUrl(result.recommendedPlan.id, cleanRef);
+
   function handleCopyShareUrl() {
     if (typeof window === "undefined") return;
-    const qs = new URLSearchParams({
-      seats: String(seats),
-      wabas: String(wabas),
-      mkt: String(mkt),
-      util: String(util),
-      svc: String(svc),
-      bot: chatbot ? "1" : "0",
-    });
-    const url = `${window.location.origin}/calculator?${qs.toString()}`;
-    void navigator.clipboard.writeText(url).then(() => {
+    void navigator.clipboard.writeText(shareUrl).then(() => {
       setCopied(true);
-      toast.success("Shareable quote URL copied!");
+      toast.success(
+        cleanRef
+          ? `Bill Leak Audit link copied (ref: ${cleanRef})!`
+          : "Shareable Bill Leak Audit link copied!",
+      );
       window.setTimeout(() => setCopied(false), 2000);
     });
   }
@@ -134,6 +184,54 @@ export function TcoCalculator({ compact = false }: { compact?: boolean }) {
             />
             <span>Include Flow / Chatbot Automation (adds ₹2,500/mo on AiSensy)</span>
           </label>
+
+          {/* Shareable Bill Leak Audit details */}
+          <div className="space-y-3 border-t border-border pt-4 print:hidden">
+            <p className="text-xs font-semibold text-foreground">
+              Shareable Bill Leak Audit (Optional)
+            </p>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 text-xs">
+              <label className="space-y-1">
+                <span className="text-text-secondary">Client name</span>
+                <input
+                  type="text"
+                  value={clientName}
+                  onChange={(e) => setClientName(e.target.value)}
+                  maxLength={48}
+                  placeholder="SmileCare Clinic"
+                  className="h-8 w-full rounded-md border border-border bg-background px-2 text-xs text-foreground"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="text-text-secondary">Compare against</span>
+                <select
+                  value={selectedVendor?.slug ?? "wati"}
+                  onChange={(e) => setSelectedVendorSlug(e.target.value)}
+                  className="h-8 w-full rounded-md border border-border bg-background px-2 text-xs text-foreground"
+                >
+                  {result.competitors.map((comp) => (
+                    <option key={comp.slug} value={comp.slug}>
+                      {comp.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="space-y-1">
+                <span className="text-text-secondary">Partner ref code</span>
+                <input
+                  type="text"
+                  value={refCode}
+                  onChange={(e) => setRefCode(e.target.value)}
+                  maxLength={32}
+                  placeholder="ZEST-..."
+                  className="h-8 w-full rounded-md border border-border bg-background px-2 font-mono text-xs uppercase text-foreground"
+                />
+              </label>
+            </div>
+            <p className="text-[11px] text-text-tertiary">
+              Partner ref codes stay attached to both the audit link and the free-trial button (20% recurring agency commission).
+            </p>
+          </div>
         </div>
 
         {/* Summary Highlight + Breakdown */}
@@ -163,15 +261,29 @@ export function TcoCalculator({ compact = false }: { compact?: boolean }) {
 
             <div className="flex flex-wrap gap-2 pt-2 print:hidden">
               <Link
-                href={`/signup?plan=${result.recommendedPlan.id}`}
+                href={signupUrl}
                 className={cn(buttonVariants({ size: "sm" }), "gap-1.5")}
               >
                 <span>Start 14-day free trial ({result.recommendedPlan.name})</span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
+              {selectedVendor && (
+                <a
+                  href={whatsappPitchUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "sm" }),
+                    "gap-1.5",
+                  )}
+                >
+                  <Share2 className="size-3.5" aria-hidden="true" />
+                  <span>Send audit on WhatsApp</span>
+                </a>
+              )}
               <Button variant="outline" size="sm" onClick={handleCopyShareUrl} className="gap-1.5">
                 {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-                <span>Copy shareable URL</span>
+                <span>Copy audit link</span>
               </Button>
               <Button variant="outline" size="sm" onClick={() => window.print()} className="gap-1.5">
                 <Printer className="size-3.5" />
@@ -179,6 +291,39 @@ export function TcoCalculator({ compact = false }: { compact?: boolean }) {
               </Button>
             </div>
           </div>
+
+          {selectedVendor && (clientName || selectedVendor.annualSavingsVsVendorInr > 0) && (
+            <div className="rounded-xl border border-border bg-surface p-4 text-xs flex flex-wrap items-center justify-between gap-2">
+              <p className="text-foreground">
+                {clientName ? (
+                  <>
+                    Bill Leak Audit for <strong>{sanitizeAuditClientName(clientName)}</strong>
+                    {" · "}
+                  </>
+                ) : (
+                  <>Bill Leak Audit · </>
+                )}
+                vs <strong>{selectedVendor.name}</strong> ({formatInr(selectedVendor.monthlyTotalInr)}/mo)
+                {cleanRef && (
+                  <span className="ml-2 rounded-full border border-border bg-surface-muted px-2 py-0.5 font-mono text-[10px] text-text-secondary">
+                    ref: {cleanRef}
+                  </span>
+                )}
+              </p>
+              <span
+                className={cn(
+                  "font-semibold tabular-nums",
+                  selectedVendor.annualSavingsVsVendorInr >= 0
+                    ? "text-[#15803D]"
+                    : "text-danger",
+                )}
+              >
+                {selectedVendor.annualSavingsVsVendorInr >= 0
+                  ? `${formatInr(selectedVendor.annualSavingsVsVendorInr)}/yr saved`
+                  : `${formatInr(Math.abs(selectedVendor.annualSavingsVsVendorInr))}/yr higher`}
+              </span>
+            </div>
+          )}
 
           <div className="overflow-x-auto rounded-2xl border border-border bg-surface">
             <table className="w-full min-w-[460px] border-collapse text-left text-xs">

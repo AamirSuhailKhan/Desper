@@ -114,6 +114,14 @@ export default function ReferralsPage() {
                 {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
                 <span>Copy Link</span>
               </Button>
+              {data?.code && (
+                <a
+                  href={`/calculator?ref=${encodeURIComponent(data.code)}`}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-xs font-semibold text-foreground transition-colors hover:bg-surface-muted"
+                >
+                  Open Bill Leak Audit
+                </a>
+              )}
             </div>
           </div>
 
