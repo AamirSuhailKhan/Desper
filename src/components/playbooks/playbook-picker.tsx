@@ -21,6 +21,30 @@ export function PlaybookPicker() {
   const [installs, setInstalls] = useState<InstallRow[]>([]);
   const [busySlug, setBusySlug] = useState<string | null>(null);
   const [previewSlug, setPreviewSlug] = useState<PlaybookSlug | null>(null);
+  const [query, setQuery] = useState("");
+  const [filterMode, setFilterMode] = useState<"all" | "installed" | "booking">("all");
+
+  const bookingSlugs = new Set<PlaybookSlug>([
+    "clinic-appointments",
+    "spas-salons",
+    "automotive-dealers",
+    "restaurants-food",
+  ]);
+  const visiblePlaybooks = PLAYBOOK_DEFINITIONS.filter((pb) => {
+    if (filterMode === "installed" && !installs.some((i) => i.playbook_slug === pb.slug)) {
+      return false;
+    }
+    if (filterMode === "booking" && !bookingSlugs.has(pb.slug)) {
+      return false;
+    }
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      pb.name.toLowerCase().includes(q) ||
+      pb.vertical.toLowerCase().includes(q) ||
+      pb.summary.toLowerCase().includes(q)
+    );
+  });
 
   const loadInstalls = useCallback(async () => {
     if (!accountId) return;
@@ -85,8 +109,48 @@ export function PlaybookPicker() {
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-3">
-      {PLAYBOOK_DEFINITIONS.map((pb) => {
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search industry (e.g. Travel, Salon, Auto, Decor)..."
+          aria-label="Search industry playbooks"
+          className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-foreground placeholder:text-text-tertiary focus:border-primary focus:outline-none sm:max-w-xs"
+        />
+        <div className="flex flex-wrap gap-1.5 text-xs">
+          {(
+            [
+              { id: "all", label: `All (${PLAYBOOK_DEFINITIONS.length})` },
+              { id: "booking", label: "Slot Booking Ready" },
+              { id: "installed", label: `Installed (${installs.length})` },
+            ] as const
+          ).map((pill) => (
+            <button
+              key={pill.id}
+              type="button"
+              onClick={() => setFilterMode(pill.id)}
+              className={`rounded-full border px-3 py-1 font-medium transition-colors ${
+                filterMode === pill.id
+                  ? "border-primary bg-primary-soft text-foreground"
+                  : "border-border bg-surface text-text-secondary hover:text-foreground"
+              }`}
+            >
+              {pill.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {visiblePlaybooks.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center text-xs text-text-secondary">
+          No playbooks match your search.
+        </div>
+      ) : null}
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {visiblePlaybooks.map((pb) => {
         const installed = installs.find((i) => i.playbook_slug === pb.slug);
         const isPreview = previewSlug === pb.slug;
         const busy = busySlug === pb.slug;
@@ -171,6 +235,7 @@ export function PlaybookPicker() {
           </div>
         );
       })}
+      </div>
     </div>
   );
 }

@@ -12,6 +12,13 @@ const InstallSchema = z.object({
     "interior-b2b-closer",
     "clinic-appointments",
     "agency-client-leads",
+    "travel-tourism",
+    "restaurants-food",
+    "spas-salons",
+    "health-wellness",
+    "beauty-cosmetics",
+    "automotive-dealers",
+    "home-decor",
   ]),
 });
 

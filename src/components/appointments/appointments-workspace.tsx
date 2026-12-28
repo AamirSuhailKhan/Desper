@@ -416,8 +416,8 @@ export function AppointmentsWorkspace() {
             Appointments
           </h1>
           <p className="mt-1 text-sm text-text-secondary">
-            Manage hospital/clinic OPD slots, double-booking protection, and patient WhatsApp
-            reminders.
+            Manage clinic doctors, salon stylists, wellness consultations, or test-drive slots with
+            double-booking protection and WhatsApp reminders.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

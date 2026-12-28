@@ -3,7 +3,14 @@ export type PlaybookSlug =
   | "coaching-admissions"
   | "interior-b2b-closer"
   | "clinic-appointments"
-  | "agency-client-leads";
+  | "agency-client-leads"
+  | "travel-tourism"
+  | "restaurants-food"
+  | "spas-salons"
+  | "health-wellness"
+  | "beauty-cosmetics"
+  | "automotive-dealers"
+  | "home-decor";
 
 export interface PlaybookDefinition {
   slug: PlaybookSlug;
@@ -402,6 +409,518 @@ export const PLAYBOOK_DEFINITIONS: readonly PlaybookDefinition[] = [
       { name: "Gaurav Bansal (Sample)", phone: "+919820000503", company: "Luxury Builder", dealTitle: "Launch Campaign + CRM", dealValueInr: 120_000 },
       { name: "Tanvi Deshpande (Sample)", phone: "+919820000504", company: "Skin Clinic", dealTitle: "Monthly Lead Gen", dealValueInr: 55_000 },
       { name: "Kunal Shah (Sample)", phone: "+919820000505", company: "B2B SaaS", dealTitle: "Performance Audit", dealValueInr: 60_000 },
+    ],
+  },
+  {
+    slug: "travel-tourism",
+    name: "Travel & Tour Packages",
+    vertical: "Travel and Tourism",
+    summary:
+      "Qualify destination, dates, and headcount in one reply, send custom itineraries, and track bookings through departure.",
+    pipelineName: "Travel Bookings",
+    stages: [
+      { name: "Trip Enquiry", color: "#38BDF8" },
+      { name: "Itinerary Sent", color: "#0EA5E9" },
+      { name: "Custom Quote", color: "#F59E0B" },
+      { name: "Advance Paid", color: "#8B5CF6" },
+      { name: "Ticketed / Confirmed", color: "#10B981" },
+      { name: "Post-Trip / Lost", color: "#94A3B8" },
+    ],
+    tags: [
+      { name: "Domestic", color: "#0EA5E9" },
+      { name: "International", color: "#6366F1" },
+      { name: "Family", color: "#10B981" },
+      { name: "Group-Tour", color: "#F59E0B" },
+      { name: "CTWA-Ad", color: "#3B82F6" },
+    ],
+    quickReplies: [
+      {
+        title: "Trip Details Intake",
+        contentText:
+          "Thanks for planning your trip with us! Reply with destination, travel dates, number of adults/kids, departure city, and rough budget so our advisor can send a custom itinerary.",
+      },
+      {
+        title: "Itinerary Shared Follow-up",
+        contentText:
+          "We have shared your draft itinerary above. Reply CHANGE to adjust hotel category or sightseeing days, or CALL for a quick 5-minute planning chat.",
+      },
+      {
+        title: "Booking Advance Checklist",
+        contentText:
+          "To lock your hotel & flight rates, reply CONFIRM and our desk will share the booking summary and required traveller ID details.",
+      },
+      {
+        title: "Pre-Departure Reminder",
+        contentText:
+          "Your trip is around the corner! Keep your government ID / passport copies handy and reply HELP anytime for transfer timings.",
+      },
+    ],
+    draftFlow: {
+      name: "Trip Planner Intake (Draft)",
+      description: "Captures domestic, international, or group tour intent cleanly.",
+      triggerType: "keyword",
+      keywords: ["trip", "package", "tour", "holiday", "flight", "hotel"],
+      entryNodeKey: "ask_trip_type",
+      nodes: [
+        {
+          node_key: "ask_trip_type",
+          node_type: "send_buttons",
+          config: {
+            kind: "buttons",
+            body: "Welcome! What kind of trip are you planning?",
+            buttons: [
+              { id: "tr_dom", title: "Domestic Holiday" },
+              { id: "tr_intl", title: "International" },
+              { id: "tr_group", title: "Group / Corporate" },
+            ],
+          },
+        },
+      ],
+    },
+    sampleLeads: [
+      { name: "Harsh Malhotra (Sample)", phone: "+919820000601", company: "Family Trip", dealTitle: "Goa 4N/5D Villa", dealValueInr: 68_000 },
+      { name: "Sonia Bhatia (Sample)", phone: "+919820000602", company: "Honeymoon", dealTitle: "Bali 5N Package", dealValueInr: 145_000 },
+      { name: "Vivek Jain (Sample)", phone: "+919820000603", company: "Corp Offsite", dealTitle: "Jim Corbett 30 Pax", dealValueInr: 420_000 },
+      { name: "Renu Nair (Sample)", phone: "+919820000604", company: "CTWA Ad Lead", dealTitle: "Kerala Backwaters", dealValueInr: 54_000 },
+      { name: "Aditya Rao (Sample)", phone: "+919820000605", company: "Referral", dealTitle: "Dubai 4N Tour", dealValueInr: 118_000 },
+    ],
+  },
+  {
+    slug: "restaurants-food",
+    name: "Restaurants, Cloud Kitchens & Catering",
+    vertical: "Restaurants & Food Business",
+    summary:
+      "Handle table reservations, takeaway/bulk catering quotes, menu links, and repeat diner reminders from one shared inbox.",
+    pipelineName: "Reservations & Catering",
+    stages: [
+      { name: "New Enquiry", color: "#38BDF8" },
+      { name: "Menu / Quote Sent", color: "#0EA5E9" },
+      { name: "Table / Order Booked", color: "#F59E0B" },
+      { name: "Served / Delivered", color: "#10B981" },
+      { name: "Feedback Due", color: "#8B5CF6" },
+      { name: "Cancelled / Closed", color: "#94A3B8" },
+    ],
+    tags: [
+      { name: "Dine-In", color: "#0EA5E9" },
+      { name: "Takeaway", color: "#F59E0B" },
+      { name: "Catering", color: "#8B5CF6" },
+      { name: "VIP-Regular", color: "#10B981" },
+    ],
+    quickReplies: [
+      {
+        title: "Menu + Table Booking Ask",
+        contentText:
+          "Welcome! Share whether you'd like to reserve a table (date, time & guest count), place a takeaway order, or request our catering menu.",
+      },
+      {
+        title: "Table Reservation Confirmed",
+        contentText:
+          "Your table reservation is confirmed! We will hold your table for 15 minutes past the slot time. Reply CHANGE if your guest count updates.",
+      },
+      {
+        title: "Catering Menu & Quote Intake",
+        contentText:
+          "We'd love to cater your event! Reply with event date, guest count, veg/non-veg preference, and area so our chef can send a custom quote.",
+      },
+      {
+        title: "Thank You & Feedback",
+        contentText:
+          "Thanks for dining with us today! Reply 1–5 to let us know how we did or message anytime to book your next table.",
+      },
+    ],
+    draftFlow: {
+      name: "Dine-In & Catering Router (Draft)",
+      description: "Separates table bookings, takeaway requests, and bulk catering quotes.",
+      triggerType: "keyword",
+      keywords: ["menu", "table", "reserve", "book", "catering", "order"],
+      entryNodeKey: "ask_food_need",
+      nodes: [
+        {
+          node_key: "ask_food_need",
+          node_type: "send_buttons",
+          config: {
+            kind: "buttons",
+            body: "Hi! How can our restaurant team help you today?",
+            buttons: [
+              { id: "fd_table", title: "Book a Table" },
+              { id: "fd_menu", title: "See Menu" },
+              { id: "fd_cater", title: "Catering Quote" },
+            ],
+          },
+        },
+      ],
+    },
+    sampleLeads: [
+      { name: "Manish Kapoor (Sample)", phone: "+919820000701", company: "Birthday Dinner", dealTitle: "Table for 10 Guests", dealValueInr: 14_000 },
+      { name: "Shruti Menon (Sample)", phone: "+919820000702", company: "Office Lunch", dealTitle: "Catering 60 Plates", dealValueInr: 36_000 },
+      { name: "Karan Bedi (Sample)", phone: "+919820000703", company: "Weekend Dine-In", dealTitle: "Table for 4 Guests", dealValueInr: 4_800 },
+      { name: "Preeti Verma (Sample)", phone: "+919820000704", company: "House Party", dealTitle: "Party Platter Order", dealValueInr: 18_500 },
+      { name: "Raghav Kulkarni (Sample)", phone: "+919820000705", company: "Anniversary", dealTitle: "Rooftop Table (2)", dealValueInr: 5_200 },
+    ],
+  },
+  {
+    slug: "spas-salons",
+    name: "Spas, Salons & Bridal Studios",
+    vertical: "Spas and Salons",
+    summary:
+      "Share your live slot-booking link (/appointments), prevent double-booked stylists, and send reminders & membership renewals cleanly.",
+    pipelineName: "Salon Bookings",
+    stages: [
+      { name: "Booking Request", color: "#38BDF8" },
+      { name: "Slot Offered", color: "#0EA5E9" },
+      { name: "Confirmed", color: "#10B981" },
+      { name: "Visited", color: "#22C55E" },
+      { name: "Rebook Recall", color: "#F59E0B" },
+      { name: "Cancelled / No-Show", color: "#94A3B8" },
+    ],
+    tags: [
+      { name: "Hair", color: "#0EA5E9" },
+      { name: "Skin-Facial", color: "#8B5CF6" },
+      { name: "Spa", color: "#10B981" },
+      { name: "Bridal", color: "#EC4899" },
+    ],
+    quickReplies: [
+      {
+        title: "Service Menu + Slot Link",
+        contentText:
+          "Thanks for messaging our salon! Share your preferred service (hair, skin, spa, or bridal) and day, or pick a live time slot directly from our booking link.",
+      },
+      {
+        title: "Stylist Appointment Confirmed",
+        contentText:
+          "Your appointment is confirmed! Please arrive 10 minutes early so we can start right on time. Reply RESCHEDULE if you need another slot.",
+      },
+      {
+        title: "Bridal Consultation Intake",
+        contentText:
+          "Congratulations! Share your wedding date, venue city, and makeup/skin trial preference so our senior artist can share availability and package details.",
+      },
+      {
+        title: "4-Week Refresh Reminder",
+        contentText:
+          "Time for your next refresh! Reply BOOK to view open weekday & weekend slots with your preferred stylist.",
+      },
+    ],
+    draftFlow: {
+      name: "Salon Slot Picker (Draft)",
+      description: "Qualifies hair/skin, spa sessions, or bridal consultations.",
+      triggerType: "keyword",
+      keywords: ["salon", "spa", "haircut", "facial", "bridal", "appointment"],
+      entryNodeKey: "ask_salon",
+      nodes: [
+        {
+          node_key: "ask_salon",
+          node_type: "send_buttons",
+          config: {
+            kind: "buttons",
+            body: "Welcome! Which service would you like to book?",
+            buttons: [
+              { id: "sl_hair", title: "Hair & Skin" },
+              { id: "sl_spa", title: "Spa Therapy" },
+              { id: "sl_bridal", title: "Bridal Consult" },
+            ],
+          },
+        },
+      ],
+    },
+    sampleLeads: [
+      { name: "Nisha Sharma (Sample)", phone: "+919820000801", company: "Bridal Inquiry", dealTitle: "Bridal Makeup Package", dealValueInr: 45_000 },
+      { name: "Tarun Gill (Sample)", phone: "+919820000802", company: "Weekend Slot", dealTitle: "Deep Tissue Spa 60m", dealValueInr: 3_200 },
+      { name: "Divya Nair (Sample)", phone: "+919820000803", company: "Returning", dealTitle: "Hair Color + Treatment", dealValueInr: 6_500 },
+      { name: "Pallavi Joshi (Sample)", phone: "+919820000804", company: "CTWA Ad Lead", dealTitle: "Hydra Facial Session", dealValueInr: 4_500 },
+      { name: "Aarti Rao (Sample)", phone: "+919820000805", company: "Membership", dealTitle: "Annual Glow Pass", dealValueInr: 18_000 },
+    ],
+  },
+  {
+    slug: "health-wellness",
+    name: "Health, Fitness & Wellness Brands",
+    vertical: "Health & Wellness Brands",
+    summary:
+      "Guide nutrition, fitness, and wellness buyers from first question to consultation, trial pack follow-up, and refill reminders.",
+    pipelineName: "Wellness Consults",
+    stages: [
+      { name: "New Question", color: "#38BDF8" },
+      { name: "Goal Captured", color: "#0EA5E9" },
+      { name: "Plan Recommended", color: "#F59E0B" },
+      { name: "Trial / Enrolled", color: "#10B981" },
+      { name: "Renewal Due", color: "#8B5CF6" },
+      { name: "Closed / Paused", color: "#94A3B8" },
+    ],
+    tags: [
+      { name: "Consultation", color: "#0EA5E9" },
+      { name: "Subscription", color: "#10B981" },
+      { name: "Nutrition", color: "#F59E0B" },
+      { name: "CTWA-Ad", color: "#3B82F6" },
+    ],
+    quickReplies: [
+      {
+        title: "Wellness Goal Intake",
+        contentText:
+          "Thanks for reaching out! Tell us your main goal (energy, weight care, sleep, or fitness) so our coach can suggest the right routine. Note: General wellness guidance only, not emergency medical advice.",
+      },
+      {
+        title: "Consult Slot Confirmed",
+        contentText:
+          "Your wellness consultation is confirmed! Keep any recent goals or preferences handy so we can personalize your plan.",
+      },
+      {
+        title: "7-Day Check-In",
+        contentText:
+          "Checking in on your first week! Reply GOOD if everything feels smooth or HELP if you want to adjust timing or routine.",
+      },
+      {
+        title: "Monthly Refill Reminder",
+        contentText:
+          "Your monthly plan is due for renewal in a few days. Reply RENEW to reserve your next cycle with zero break in routine.",
+      },
+    ],
+    draftFlow: {
+      name: "Wellness Goal Picker (Draft)",
+      description: "Routes consultation vs product plan vs refill requests.",
+      triggerType: "keyword",
+      keywords: ["wellness", "fitness", "diet", "plan", "coach", "refill"],
+      entryNodeKey: "ask_well",
+      nodes: [
+        {
+          node_key: "ask_well",
+          node_type: "send_buttons",
+          config: {
+            kind: "buttons",
+            body: "Hi! How can our wellness team support you today?",
+            buttons: [
+              { id: "wl_consult", title: "Book Consult" },
+              { id: "wl_plan", title: "Find a Plan" },
+              { id: "wl_refill", title: "Monthly Refill" },
+            ],
+          },
+        },
+      ],
+    },
+    sampleLeads: [
+      { name: "Kirti Mehta (Sample)", phone: "+919820000901", company: "Nutrition Plan", dealTitle: "12-Week Coaching", dealValueInr: 15_000 },
+      { name: "Varun Saxena (Sample)", phone: "+919820000902", company: "Fitness Studio", dealTitle: "Quarterly Membership", dealValueInr: 9_600 },
+      { name: "Neelam Kaur (Sample)", phone: "+919820000903", company: "Refill Lead", dealTitle: "Monthly Supplement Pack", dealValueInr: 2_800 },
+      { name: "Sagar Desai (Sample)", phone: "+919820000904", company: "CTWA Ad Lead", dealTitle: "Sleep & Stress Routine", dealValueInr: 4_200 },
+      { name: "Bhavna Roy (Sample)", phone: "+919820000905", company: "Referral", dealTitle: "Personal Training 1:1", dealValueInr: 24_000 },
+    ],
+  },
+  {
+    slug: "beauty-cosmetics",
+    name: "Beauty, Skincare & Cosmetics Desk",
+    vertical: "Beauty & Cosmetics Brands",
+    summary:
+      "Answer shade-matching & skincare questions fast, confirm COD orders cleanly, and trigger reorder reminders without markup.",
+    pipelineName: "Beauty Orders & Consults",
+    stages: [
+      { name: "Product Question", color: "#38BDF8" },
+      { name: "Shade / Routine Sent", color: "#0EA5E9" },
+      { name: "Order / COD Confirm", color: "#F59E0B" },
+      { name: "Dispatched", color: "#10B981" },
+      { name: "Reorder Recall", color: "#8B5CF6" },
+      { name: "Closed / Returned", color: "#94A3B8" },
+    ],
+    tags: [
+      { name: "Skincare", color: "#8B5CF6" },
+      { name: "Shade-Match", color: "#EC4899" },
+      { name: "COD-Verify", color: "#F59E0B" },
+      { name: "VIP-Repeat", color: "#10B981" },
+    ],
+    quickReplies: [
+      {
+        title: "Shade & Skin-Type Intake",
+        contentText:
+          "Happy to help you pick the right match! Reply with your skin type (oily/dry/combo), top concern, or natural-light photo description so our beauty advisor can suggest exact shades.",
+      },
+      {
+        title: "COD Order Confirmation",
+        contentText:
+          "Quick check before we dispatch your Cash-on-Delivery order! Reply YES to confirm delivery or CANCEL if you changed your mind.",
+      },
+      {
+        title: "How-To Routine Tip",
+        contentText:
+          "Start slow—apply on clean skin twice a week and patch-test first. Reply QUESTION anytime if you need help pairing it with your current routine.",
+      },
+      {
+        title: "Restock / Reorder Reminder",
+        contentText:
+          "Running low on your favourite essentials? Reply REORDER to get restock availability and shade options right here.",
+      },
+    ],
+    draftFlow: {
+      name: "Beauty Advisor Intake (Draft)",
+      description: "Separates shade matching, skincare routines, and order tracking.",
+      triggerType: "keyword",
+      keywords: ["shade", "skincare", "serum", "lipstick", "order", "cod"],
+      entryNodeKey: "ask_beauty",
+      nodes: [
+        {
+          node_key: "ask_beauty",
+          node_type: "send_buttons",
+          config: {
+            kind: "buttons",
+            body: "Hi! What can our beauty desk help you find today?",
+            buttons: [
+              { id: "bt_shade", title: "Shade Match" },
+              { id: "bt_skin", title: "Skin Routine" },
+              { id: "bt_order", title: "Order Help" },
+            ],
+          },
+        },
+      ],
+    },
+    sampleLeads: [
+      { name: "Mansi Gupta (Sample)", phone: "+919820001001", company: "Shade Match", dealTitle: "Foundation + Tint Kit", dealValueInr: 3_400 },
+      { name: "Rhea Kapoor (Sample)", phone: "+919820001002", company: "COD Order", dealTitle: "Vitamin C Routine Set", dealValueInr: 2_950 },
+      { name: "Isha Malhotra (Sample)", phone: "+919820001003", company: "VIP Repeat", dealTitle: "Quarterly Restock", dealValueInr: 6_200 },
+      { name: "Payal Singh (Sample)", phone: "+919820001004", company: "CTWA Ad Lead", dealTitle: "Bridal Lip Trio", dealValueInr: 1_990 },
+      { name: "Simran Gill (Sample)", phone: "+919820001005", company: "Skincare", dealTitle: "Acne Care Starter", dealValueInr: 2_450 },
+    ],
+  },
+  {
+    slug: "automotive-dealers",
+    name: "Car & Bike Dealership Sales",
+    vertical: "Automotive Industry",
+    summary:
+      "Capture model enquiries, book showroom or doorstep test drives (/appointments), track exchange quotes, and send service reminders.",
+    pipelineName: "Showroom & Test Drives",
+    stages: [
+      { name: "Model Enquiry", color: "#38BDF8" },
+      { name: "Brochure / Quote Sent", color: "#0EA5E9" },
+      { name: "Test Drive Booked", color: "#F59E0B" },
+      { name: "Exchange / Finance", color: "#8B5CF6" },
+      { name: "Booking Done", color: "#10B981" },
+      { name: "Delivered / Lost", color: "#94A3B8" },
+    ],
+    tags: [
+      { name: "Test-Drive", color: "#0EA5E9" },
+      { name: "New-Vehicle", color: "#10B981" },
+      { name: "Exchange", color: "#F59E0B" },
+      { name: "Service-Due", color: "#8B5CF6" },
+    ],
+    quickReplies: [
+      {
+        title: "Model & Test-Drive Ask",
+        contentText:
+          "Thanks for reaching out to our showroom! Share your preferred model/variant, fuel type, and whether you'd like a showroom or doorstep test drive this week.",
+      },
+      {
+        title: "Test Drive Confirmed",
+        contentText:
+          "Your test-drive slot is confirmed! Please keep a valid driving license handy. Reply RESCHEDULE if you'd like to switch times.",
+      },
+      {
+        title: "Exchange Valuation Intake",
+        contentText:
+          "Want to check exchange value? Reply with your current car/bike make, model year, odometer reading, and city for an initial estimate.",
+      },
+      {
+        title: "Periodic Service Reminder",
+        contentText:
+          "Your periodic vehicle service is due soon! Reply SERVICE with your preferred day to lock a workshop drop-off slot.",
+      },
+    ],
+    draftFlow: {
+      name: "Showroom Lead Triage (Draft)",
+      description: "Qualifies test drives, on-road quotes, and workshop service slots.",
+      triggerType: "keyword",
+      keywords: ["price", "test drive", "emi", "exchange", "service", "model"],
+      entryNodeKey: "ask_auto",
+      nodes: [
+        {
+          node_key: "ask_auto",
+          node_type: "send_buttons",
+          config: {
+            kind: "buttons",
+            body: "Welcome to our dealership! How can we assist you?",
+            buttons: [
+              { id: "au_td", title: "Book Test Drive" },
+              { id: "au_quote", title: "On-Road Quote" },
+              { id: "au_svc", title: "Service Booking" },
+            ],
+          },
+        },
+      ],
+    },
+    sampleLeads: [
+      { name: "Rajesh Khanna (Sample)", phone: "+919820001101", company: "Test Drive", dealTitle: "SUV Top Variant AT", dealValueInr: 1_850_000 },
+      { name: "Ankit Tiwari (Sample)", phone: "+919820001102", company: "Exchange", dealTitle: "Hatchback Upgrade", dealValueInr: 920_000 },
+      { name: "Sandeep Yadav (Sample)", phone: "+919820001103", company: "CTWA Ad Lead", dealTitle: "EV City Scooter", dealValueInr: 145_000 },
+      { name: "Mohan Lal (Sample)", phone: "+919820001104", company: "Service Due", dealTitle: "Annual Paid Service", dealValueInr: 12_500 },
+      { name: "Priyanka Roy (Sample)", phone: "+919820001105", company: "Finance Quote", dealTitle: "Compact SUV Loan", dealValueInr: 1_240_000 },
+    ],
+  },
+  {
+    slug: "home-decor",
+    name: "Home Decor & Furnishing Studio",
+    vertical: "Home Decor & Furnishing",
+    summary:
+      "Turn showroom and ad enquiries for furniture, curtains, lighting, and decor into scheduled measurements and closed orders.",
+    pipelineName: "Furnishing Orders",
+    stages: [
+      { name: "Product Enquiry", color: "#38BDF8" },
+      { name: "Catalog / Options Sent", color: "#0EA5E9" },
+      { name: "Visit / Measure Booked", color: "#F59E0B" },
+      { name: "Custom Quote Sent", color: "#8B5CF6" },
+      { name: "Order Confirmed", color: "#10B981" },
+      { name: "Delivered / Closed", color: "#94A3B8" },
+    ],
+    tags: [
+      { name: "Living-Room", color: "#0EA5E9" },
+      { name: "Curtains", color: "#8B5CF6" },
+      { name: "Lighting", color: "#F59E0B" },
+      { name: "Bulk-Order", color: "#10B981" },
+    ],
+    quickReplies: [
+      {
+        title: "Room Size & Style Intake",
+        contentText:
+          "Thanks for exploring our collection! Share your room type, rough dimensions, preferred colours/material, and city so our stylist can shortlist matching pieces.",
+      },
+      {
+        title: "Showroom / Measurement Visit",
+        contentText:
+          "Your showroom visit / home measurement slot is confirmed! Feel free to share reference photos here ahead of your appointment.",
+      },
+      {
+        title: "Custom Estimate Follow-up",
+        contentText:
+          "Checking in on the furnishing quote we shared. Reply SWATCH to review fabric/wood finishes or CALL to refine delivery timelines.",
+      },
+      {
+        title: "Delivery Ready Update",
+        contentText:
+          "Good news—your custom pieces are ready for dispatch! Reply with your preferred delivery window so our team can schedule installation.",
+      },
+    ],
+    draftFlow: {
+      name: "Decor & Furnishing Intake (Draft)",
+      description: "Qualifies furniture, curtains/soft furnishings, or lighting enquiries.",
+      triggerType: "keyword",
+      keywords: ["sofa", "decor", "curtain", "lamp", "furniture", "catalog"],
+      entryNodeKey: "ask_decor",
+      nodes: [
+        {
+          node_key: "ask_decor",
+          node_type: "send_buttons",
+          config: {
+            kind: "buttons",
+            body: "Hi! What space are you styling today?",
+            buttons: [
+              { id: "hd_furn", title: "Furniture" },
+              { id: "hd_curt", title: "Curtains & Rugs" },
+              { id: "hd_visit", title: "Showroom Visit" },
+            ],
+          },
+        },
+      ],
+    },
+    sampleLeads: [
+      { name: "Shilpa Agarwal (Sample)", phone: "+919820001201", company: "New Flat", dealTitle: "L-Shape Sofa + Rug", dealValueInr: 165_000 },
+      { name: "Nitin Grover (Sample)", phone: "+919820001202", company: "Curtain Measure", dealTitle: "3BHK Sheer & Blackout", dealValueInr: 95_000 },
+      { name: "Meghna Das (Sample)", phone: "+919820001203", company: "Lighting", dealTitle: "Dining Chandelier Set", dealValueInr: 42_000 },
+      { name: "Sameer Jain (Sample)", phone: "+919820001204", company: "Bulk Hotel", dealTitle: "Lobby Accent Pieces", dealValueInr: 310_000 },
+      { name: "Anuradha Rao (Sample)", phone: "+919820001205", company: "CTWA Ad Lead", dealTitle: "Bedroom Wardrobe Decor", dealValueInr: 120_000 },
     ],
   },
 ] as const;
