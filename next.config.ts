@@ -37,11 +37,13 @@ const SECURITY_HEADERS = [
       'camera=(), microphone=(self), geolocation=(), payment=(self "https://checkout.razorpay.com" "https://api.razorpay.com"), usb=()',
   },
   {
-    // Flip key from `Content-Security-Policy-Report-Only` to
-    // `Content-Security-Policy` once staging checks verify zero console
-    // violations across Meta Embedded Signup, Razorpay Checkout, Inbox
-    // media previews, and Realtime websockets.
-    key: "Content-Security-Policy-Report-Only",
+    // Set ENFORCE_CSP=true in production once staging checks verify zero
+    // console violations across Meta Embedded Signup, Razorpay Checkout,
+    // Inbox media previews, and Realtime websockets.
+    key:
+      process.env.ENFORCE_CSP === "true"
+        ? "Content-Security-Policy"
+        : "Content-Security-Policy-Report-Only",
     value: [
       "default-src 'self'",
       // Next.js needs 'unsafe-inline' for its inline hydration script
@@ -113,6 +115,7 @@ const PRIVATE_HTML_SOURCES = [
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  poweredByHeader: false,
   turbopack: {
     resolveAlias: {
       "@app-messages": `./messages/${APP_LOCALE}.json`,

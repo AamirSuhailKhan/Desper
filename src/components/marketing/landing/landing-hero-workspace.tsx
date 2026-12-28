@@ -354,43 +354,49 @@ export function LandingHeroWorkspace() {
           </div>
 
           {/* 5-Stage Interactive Progress Strip */}
-          <div className="flex gap-1 overflow-x-auto border-b border-[#DDE0E4] bg-white px-3 py-2.5 sm:px-5">
-            {STAGE_STEPS.map((st) => {
-              const reached = step >= st.id;
-              const current = step === st.id;
-              return (
-                <button
-                  key={st.id}
-                  type="button"
-                  onClick={() => {
-                    setStep(st.id);
-                    setPlaying(false);
-                  }}
-                  className={cn(
-                    "inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors",
-                    current
-                      ? "bg-[#FFF4C2] font-semibold text-[#17181A]"
-                      : reached
-                        ? "text-[#17181A] hover:bg-[#F4F5F7]"
-                        : "text-[#62666D] hover:bg-[#F4F5F7]",
-                  )}
-                >
-                  <span
+          <div className="relative border-b border-[#DDE0E4] bg-white">
+            <div className="flex gap-1 overflow-x-auto px-3 py-2.5 pr-8 sm:px-5 sm:pr-5">
+              {STAGE_STEPS.map((st) => {
+                const reached = step >= st.id;
+                const current = step === st.id;
+                return (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => {
+                      setStep(st.id);
+                      setPlaying(false);
+                    }}
                     className={cn(
-                      "inline-flex size-4 items-center justify-center rounded-full text-[10px] font-bold",
+                      "inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors",
                       current
-                        ? "bg-[#FFD426] text-[#17181A]"
+                        ? "bg-[#FFF4C2] font-semibold text-[#17181A]"
                         : reached
-                          ? "bg-[#17181A] text-white"
-                          : "bg-[#E5E7EB] text-[#62666D]",
+                          ? "text-[#17181A] hover:bg-[#F4F5F7]"
+                          : "text-[#62666D] hover:bg-[#F4F5F7]",
                     )}
                   >
-                    {reached && !current ? <Check className="size-2.5" /> : st.id + 1}
-                  </span>
-                  <span>{st.label}</span>
-                </button>
-              );
-            })}
+                    <span
+                      className={cn(
+                        "inline-flex size-4 items-center justify-center rounded-full text-[10px] font-bold",
+                        current
+                          ? "bg-[#FFD426] text-[#17181A]"
+                          : reached
+                            ? "bg-[#17181A] text-white"
+                            : "bg-[#E5E7EB] text-[#62666D]",
+                      )}
+                    >
+                      {reached && !current ? <Check className="size-2.5" /> : st.id + 1}
+                    </span>
+                    <span>{st.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-transparent sm:hidden"
+            />
           </div>
 
           {/* 3-Pane Realistic Workspace Body */}

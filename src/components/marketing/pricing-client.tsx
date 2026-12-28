@@ -159,12 +159,12 @@ export function PricingClient({
               className={cn(
                 "flex flex-col justify-between rounded-2xl border p-6",
                 plan.highlighted
-                  ? "border-2 border-[#FFD426] bg-[#E4E7EB] text-[#17181A] shadow-[0_20px_44px_-16px_rgba(23,24,26,0.14)]"
+                  ? "border-2 border-[#FFD426] bg-[#E4E7EB] p-[23px] text-[#17181A] shadow-[0_20px_44px_-16px_rgba(23,24,26,0.14)]"
                   : "border-[#DADCE0] bg-white text-[#17181A]",
               )}
             >
               <div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex min-h-[1.75rem] items-center justify-between gap-2">
                   <h2 className="font-display text-xl font-bold">{plan.name}</h2>
                   {plan.highlighted ? (
                     <span className="rounded-full bg-[#FFD426] px-2.5 py-0.5 text-[11px] font-bold text-[#17181A]">
@@ -174,7 +174,7 @@ export function PricingClient({
                 </div>
                 <p
                   className={cn(
-                    "mt-2 text-xs leading-relaxed",
+                    "mt-2 text-xs leading-relaxed md:min-h-[3.75rem]",
                     plan.highlighted ? "text-[#4E535B]" : "text-[#62666D]",
                   )}
                 >

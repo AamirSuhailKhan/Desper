@@ -29,6 +29,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           "/dashboard",
           "/inbox",
+          "/appointments",
           "/contacts",
           "/pipelines",
           "/broadcasts",
@@ -38,6 +39,7 @@ export default function robots(): MetadataRoute.Robots {
           "/notifications",
           "/settings",
           "/onboarding",
+          "/playbooks",
           "/concepts",
           "/login",
           "/signup",
