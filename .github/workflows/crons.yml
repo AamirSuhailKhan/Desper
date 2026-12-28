@@ -1,0 +1,83 @@
+name: Scheduled Jobs (Free Cron)
+
+# Hourly runner (~720 min/mo) — stays well inside GitHub's 2,000 free
+# minutes/month on private repos and replaces paid Vercel Pro crons ($20/mo).
+#
+# Required GitHub Repository Secrets (Settings -> Secrets and variables -> Actions):
+#   APP_BASE_URL   e.g. https://app.yourdomain.com (no trailing slash)
+#   CRON_SECRET    must match the CRON_SECRET env var on Cloud Run / Vercel
+#
+# Until both secrets are configured, the job skips cleanly instead of failing.
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: desper-free-crons
+  cancel-in-progress: false
+
+jobs:
+  run-crons:
+    name: Trigger Desper worker & cron endpoints
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      APP_BASE_URL: ${{ secrets.APP_BASE_URL }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Check secrets
+        id: check
+        run: |
+          if [ -z "$APP_BASE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "APP_BASE_URL or CRON_SECRET secret is not set — skipping safely."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run health check & cron endpoints
+        if: steps.check.outputs.configured == 'true'
+        run: |
+          set -euo pipefail
+          BASE="${APP_BASE_URL%/}"
+          FAIL=0
+
+          hit() {
+            local label="$1"
+            local path="$2"
+            local auth="${3:-yes}"
+            local code
+            if [ "$auth" = "yes" ]; then
+              code=$(curl -sS -o /tmp/cron_body.txt -w "%{http_code}" --max-time 55 \
+                -H "Authorization: Bearer ${CRON_SECRET}" \
+                "${BASE}${path}" || echo "000")
+            else
+              code=$(curl -sS -o /tmp/cron_body.txt -w "%{http_code}" --max-time 30 \
+                "${BASE}${path}" || echo "000")
+            fi
+            echo "[${label}] ${path} -> HTTP ${code}"
+            if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then
+              FAIL=1
+              cat /tmp/cron_body.txt || true
+              echo ""
+            fi
+          }
+
+          # Keeps free-tier Supabase awake and monitors DB connectivity.
+          hit "health" "/api/health" "no"
+          hit "check-sla" "/api/workers/check-sla"
+          hit "appointment-reminders" "/api/workers/send-appointment-reminders"
+          hit "automations" "/api/automations/cron"
+          hit "flows" "/api/flows/cron"
+
+          # Monthly ROI receipts only run on days 1-3 at 03:00 UTC (idempotent).
+          DAY=$(date -u +%d)
+          HOUR=$(date -u +%H)
+          if [ "$HOUR" = "03" ] && [ "$DAY" -le "03" ]; then
+            hit "roi-receipts" "/api/workers/send-roi-receipts"
+          else
+            echo "[roi-receipts] skipped (UTC day=${DAY}, hour=${HOUR})"
+          fi
+
+          exit "$FAIL"
