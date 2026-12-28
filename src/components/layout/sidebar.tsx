@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutGroup, motion } from "motion/react";
@@ -39,6 +39,15 @@ import { useAuth } from "@/hooks/use-auth";
 import { useTotalUnread } from "@/hooks/use-total-unread";
 import { SPRING, useReducedMotion } from "@/lib/motion";
 import { isNavItemActive } from "@/lib/navigation";
+import {
+  BUSINESS_FOCUS_EVENT,
+  DEFAULT_BUSINESS_FOCUS,
+  getBusinessFocusLabel,
+  readBusinessFocus,
+  shouldShowSidebarLink,
+  writeBusinessFocus,
+  type BusinessFocusState,
+} from "@/lib/workspace/business-focus";
 import type { AccountRole } from "@/lib/auth/roles";
 import {
   Avatar,
@@ -104,9 +113,21 @@ export function Sidebar({
   const t = useTranslations("Sidebar");
   const pathname = usePathname();
   const reducedMotion = useReducedMotion();
-  const { profile, profileLoading, account, accountRole, signOut } = useAuth();
+  const { profile, profileLoading, account, accountId, accountRole, signOut } = useAuth();
   const totalUnread = useTotalUnread();
   const [devOpen, setDevOpen] = useState(false);
+  const [businessFocus, setBusinessFocus] = useState<BusinessFocusState>(DEFAULT_BUSINESS_FOCUS);
+
+  useEffect(() => {
+    const sync = () => setBusinessFocus(readBusinessFocus(accountId));
+    sync();
+    window.addEventListener(BUSINESS_FOCUS_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(BUSINESS_FOCUS_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, [accountId]);
 
   const primaryLinks: Array<{
     href: string;
@@ -137,6 +158,20 @@ export function Sidebar({
     { href: "/settings/referrals", label: "Referrals (20%)", icon: UsersRound },
     { href: "/settings?tab=api", label: "Advanced connections", icon: KeyRound },
   ];
+
+  const visiblePrimaryLinks = primaryLinks.filter((item) =>
+    shouldShowSidebarLink(item.href, businessFocus),
+  );
+  const focusLabel = getBusinessFocusLabel(businessFocus.slug);
+
+  const toggleAllTools = () => {
+    const next: BusinessFocusState = {
+      ...businessFocus,
+      showAllTools: !businessFocus.showAllTools,
+    };
+    setBusinessFocus(next);
+    writeBusinessFocus(accountId, next);
+  };
 
   const renderSimpleLink = (
     item: { href: string; label: string; icon: typeof LayoutDashboard; badgeHref?: string },
@@ -260,12 +295,25 @@ export function Sidebar({
         >
           <LayoutGroup id={isMobile ? "mobile-nav-group" : "desktop-nav-group"}>
             <ul className="flex flex-col gap-0.5">
-              {primaryLinks.map((item) => (
+              {visiblePrimaryLinks.map((item) => (
                 <li key={item.href}>
                   {renderSimpleLink(item, isRail, isMobile, pillId)}
                 </li>
               ))}
             </ul>
+
+            {focusLabel && (!isRail || isMobile) ? (
+              <button
+                type="button"
+                onClick={toggleAllTools}
+                className="mt-2 flex w-full items-center justify-between rounded-sm border border-sidebar-border bg-surface px-2.5 py-1.5 text-[11px] font-medium text-text-secondary transition-colors hover:bg-surface-muted hover:text-foreground"
+              >
+                <span className="truncate">{focusLabel}</span>
+                <span className="shrink-0 font-semibold text-foreground">
+                  {businessFocus.showAllTools ? "Focus" : "All tools"}
+                </span>
+              </button>
+            ) : null}
 
             <div className="my-3 border-t border-sidebar-border" />
 
