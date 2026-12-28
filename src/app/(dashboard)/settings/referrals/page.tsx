@@ -75,14 +75,24 @@ export default function ReferralsPage() {
             unique link. Self-referrals are automatically blocked.
           </p>
         </div>
-        <a
-          href="/api/account/agency-report"
-          download
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-surface-muted"
-        >
-          <Download className="size-3.5" aria-hidden="true" />
-          <span>Download 30-day report (CSV)</span>
-        </a>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <a
+            href="/api/analytics/attribution?days=30&format=csv"
+            download
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-surface-muted"
+          >
+            <Download className="size-3.5" aria-hidden="true" />
+            <span>CTWA Attribution (CSV)</span>
+          </a>
+          <a
+            href="/api/account/agency-report"
+            download
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-surface-muted"
+          >
+            <Download className="size-3.5" aria-hidden="true" />
+            <span>Download 30-day report (CSV)</span>
+          </a>
+        </div>
       </div>
 
       {loading ? (

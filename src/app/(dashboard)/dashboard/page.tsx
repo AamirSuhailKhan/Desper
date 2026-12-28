@@ -32,6 +32,7 @@ import { SetupChecklist } from '@/components/dashboard/setup-checklist'
 import { TeamCard } from '@/components/dashboard/team-card'
 import { TeamInviteBanner } from '@/components/dashboard/team-invite-banner'
 import { RoiSavingsCard } from '@/components/dashboard/roi-savings-card'
+import { AttributionCard } from '@/components/dashboard/attribution-card'
 
 const POLL_MS = 60_000
 const REALTIME_DEBOUNCE_MS = 2_000
@@ -157,6 +158,7 @@ function DashboardPageInner() {
 
       <TeamInviteBanner />
       <RoiSavingsCard />
+      <AttributionCard />
 
       {data && needsSetup(data.setup) ? (
         <SetupChecklist setup={data.setup} />
