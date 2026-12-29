@@ -68,6 +68,7 @@ jobs:
           hit "health" "/api/health" "no"
           hit "check-sla" "/api/workers/check-sla"
           hit "appointment-reminders" "/api/workers/send-appointment-reminders"
+          hit "clinic-daily-report" "/api/workers/send-clinic-daily-report"
           hit "automations" "/api/automations/cron"
           hit "flows" "/api/flows/cron"
 

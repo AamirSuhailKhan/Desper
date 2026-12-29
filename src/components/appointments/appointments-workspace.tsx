@@ -59,6 +59,29 @@ interface AppointmentRow {
     | null;
 }
 
+interface WaitlistRow {
+  id: string;
+  provider_id: string | null;
+  patient_name: string;
+  patient_phone: string;
+  preferred_date: string | null;
+  reason: string | null;
+  status: string;
+  offered_slot_start: string | null;
+  appointment_providers: { id: string; name: string; department: string } | null;
+}
+
+interface DailyReportPreview {
+  dateStr: string;
+  clinicName: string;
+  bookedCount: number;
+  cancelledCount: number;
+  upcomingCount: number;
+  availableSlotsCount: number;
+  waitlistWaitingCount: number;
+  hourlyBreakdown: Array<{ hour: number; label: string; count: number }>;
+}
+
 interface BookingSettings {
   public_slug: string;
   clinic_name: string;
@@ -69,6 +92,11 @@ interface BookingSettings {
   reminder_template_name: string | null;
   template_language: string;
   disclaimer: string;
+  whatsapp_booking_enabled?: boolean;
+  daily_report_enabled?: boolean;
+  daily_report_hour?: number;
+  daily_report_email?: string | null;
+  daily_report_whatsapp_phone?: string | null;
 }
 
 interface OpenSlot {
@@ -118,10 +146,18 @@ function fmtWhen(iso: string, tz: string): string {
 }
 
 export function AppointmentsWorkspace() {
-  const [tab, setTab] = useState<"schedule" | "providers" | "settings">("schedule");
+  const [tab, setTab] = useState<"schedule" | "waitlist" | "report" | "providers" | "settings">("schedule");
   const [loading, setLoading] = useState(true);
   const [providers, setProviders] = useState<ProviderRow[]>([]);
   const [appointments, setAppointments] = useState<AppointmentRow[]>([]);
+  const [waitlist, setWaitlist] = useState<WaitlistRow[]>([]);
+  const [dailyReport, setDailyReport] = useState<DailyReportPreview | null>(null);
+  const [waitName, setWaitName] = useState("");
+  const [waitPhone, setWaitPhone] = useState("");
+  const [waitDate, setWaitDate] = useState("");
+  const [waitProviderId, setWaitProviderId] = useState("");
+  const [waitReason, setWaitReason] = useState("");
+  const [waitSaving, setWaitSaving] = useState(false);
   const [settings, setSettings] = useState<BookingSettings>({
     public_slug: "my-clinic",
     clinic_name: "My Clinic",
@@ -133,6 +169,11 @@ export function AppointmentsWorkspace() {
     template_language: "en",
     disclaimer:
       "For medical emergencies, call emergency services immediately — do not wait for WhatsApp confirmation.",
+    whatsapp_booking_enabled: true,
+    daily_report_enabled: true,
+    daily_report_hour: 8,
+    daily_report_email: "",
+    daily_report_whatsapp_phone: "",
   });
 
   // Filters
@@ -177,10 +218,12 @@ export function AppointmentsWorkspace() {
       if (filterProvider) qs.set("providerId", filterProvider);
       if (filterStatus) qs.set("status", filterStatus);
 
-      const [aptRes, provRes, setRes] = await Promise.all([
+      const [aptRes, provRes, setRes, waitRes, repRes] = await Promise.all([
         fetch(`/api/appointments?${qs.toString()}`),
         fetch("/api/appointments/providers"),
         fetch("/api/appointments/settings"),
+        fetch("/api/appointments/waitlist"),
+        fetch("/api/appointments/daily-report"),
       ]);
 
       if (aptRes.ok) {
@@ -198,6 +241,14 @@ export function AppointmentsWorkspace() {
       if (setRes.ok) {
         const d = await setRes.json();
         if (d.settings) setSettings(d.settings);
+      }
+      if (waitRes.ok) {
+        const d = await waitRes.json();
+        setWaitlist(d.waitlist ?? []);
+      }
+      if (repRes.ok) {
+        const d = await repRes.json();
+        setDailyReport(d.report ?? null);
       }
     } catch {
       toast.error("Could not load appointments — check database migration 084.");
@@ -352,7 +403,54 @@ export function AppointmentsWorkspace() {
       toast.error(data.error || "Could not update status");
       return;
     }
-    toast.success(`Marked as ${status.replace("_", " ")}`);
+    if (status === "cancelled" && data.waitlist?.notified > 0) {
+      toast.success(
+        `Cancelled — notified ${data.waitlist.notified} waitlisted patient${data.waitlist.notified === 1 ? "" : "s"}!`,
+      );
+    } else {
+      toast.success(`Marked as ${status.replace("_", " ")}`);
+    }
+    void loadAll();
+  }
+
+  async function handleAddWaitlist(e: React.FormEvent) {
+    e.preventDefault();
+    setWaitSaving(true);
+    try {
+      const res = await fetch("/api/appointments/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          patientName: waitName,
+          patientPhone: waitPhone,
+          providerId: waitProviderId || null,
+          preferredDate: waitDate || null,
+          reason: waitReason || null,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Could not add to waitlist");
+        return;
+      }
+      toast.success(`Added ${waitName} to smart waitlist!`);
+      setWaitName("");
+      setWaitPhone("");
+      setWaitDate("");
+      setWaitReason("");
+      void loadAll();
+    } finally {
+      setWaitSaving(false);
+    }
+  }
+
+  async function handleRemoveWaitlist(id: string) {
+    const res = await fetch(`/api/appointments/waitlist/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      toast.error("Could not remove waitlist entry");
+      return;
+    }
+    toast.success("Removed from waitlist");
     void loadAll();
   }
 
@@ -406,6 +504,11 @@ export function AppointmentsWorkspace() {
           reminderTemplateName: settings.reminder_template_name || null,
           templateLanguage: settings.template_language || "en",
           disclaimer: settings.disclaimer,
+          whatsappBookingEnabled: settings.whatsapp_booking_enabled ?? true,
+          dailyReportEnabled: settings.daily_report_enabled ?? true,
+          dailyReportHour: Number(settings.daily_report_hour ?? 8),
+          dailyReportEmail: settings.daily_report_email || "",
+          dailyReportWhatsappPhone: settings.daily_report_whatsapp_phone || "",
         }),
       });
       const data = await res.json();
@@ -567,10 +670,15 @@ export function AppointmentsWorkspace() {
       )}
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b border-border text-sm font-medium">
+      <div className="flex gap-1 overflow-x-auto border-b border-border text-sm font-medium">
         {(
           [
             { id: "schedule", label: "Schedule" },
+            {
+              id: "waitlist",
+              label: `Waitlist (${waitlist.filter((w) => w.status === "waiting" || w.status === "offered").length})`,
+            },
+            { id: "report", label: "Daily report" },
             { id: "providers", label: `Doctors & hours (${providers.length})` },
             { id: "settings", label: "Booking settings" },
           ] as const
@@ -759,6 +867,191 @@ export function AppointmentsWorkspace() {
                 </div>
               ))}
             </div>
+          )}
+        </div>
+      ) : null}
+
+      {/* WAITLIST TAB */}
+      {tab === "waitlist" ? (
+        <div className="grid gap-6 lg:grid-cols-[0.95fr_1.25fr]">
+          <form
+            onSubmit={handleAddWaitlist}
+            className="space-y-3 rounded-xl border border-border bg-surface p-5 text-xs"
+          >
+            <div>
+              <h2 className="font-display text-base font-bold text-foreground">
+                Add to Smart Waitlist
+              </h2>
+              <p className="mt-1 text-text-secondary">
+                When a booked slot is cancelled, waiting patients get a WhatsApp alert automatically. First reply <strong>YES</strong> books it atomically.
+              </p>
+            </div>
+            <label className="block space-y-1">
+              <span className="font-medium text-foreground">Patient name</span>
+              <input
+                required
+                value={waitName}
+                onChange={(e) => setWaitName(e.target.value)}
+                placeholder="Neha Kapoor"
+                className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="font-medium text-foreground">WhatsApp number</span>
+              <input
+                required
+                value={waitPhone}
+                onChange={(e) => setWaitPhone(e.target.value)}
+                placeholder="+91 9876543210"
+                className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+              />
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block space-y-1">
+                <span className="font-medium text-foreground">Doctor (optional)</span>
+                <select
+                  value={waitProviderId}
+                  onChange={(e) => setWaitProviderId(e.target.value)}
+                  className="h-9 w-full rounded-md border border-border bg-background px-2 text-xs"
+                >
+                  <option value="">Any doctor</option>
+                  {providers.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block space-y-1">
+                <span className="font-medium text-foreground">Preferred date</span>
+                <input
+                  type="date"
+                  value={waitDate}
+                  onChange={(e) => setWaitDate(e.target.value)}
+                  className="h-9 w-full rounded-md border border-border bg-background px-2 text-xs"
+                />
+              </label>
+            </div>
+            <label className="block space-y-1">
+              <span className="font-medium text-foreground">Reason (optional)</span>
+              <input
+                value={waitReason}
+                onChange={(e) => setWaitReason(e.target.value)}
+                placeholder="Follow-up visit"
+                className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+              />
+            </label>
+            <Button type="submit" disabled={waitSaving} className="w-full">
+              {waitSaving ? "Adding..." : "Add to waitlist"}
+            </Button>
+          </form>
+
+          <div className="space-y-2.5">
+            {waitlist.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center text-xs text-text-secondary">
+                No patients on the waitlist yet. Add patients who want earlier cancelled slots.
+              </div>
+            ) : (
+              waitlist.map((w) => (
+                <div
+                  key={w.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 text-xs"
+                >
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold text-foreground">{w.patient_name}</span>
+                      <span
+                        className={cn(
+                          "rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase",
+                          w.status === "booked"
+                            ? "border-[#BBF7D0] bg-[#ECFDF3] text-[#15803D]"
+                            : w.status === "offered"
+                              ? "border-[#F2C313] bg-[#FFF8DC] text-[#17181A]"
+                              : "border-[#DADCE0] bg-[#F4F5F6] text-[#4E535B]",
+                        )}
+                      >
+                        {w.status.replace("_", " ")}
+                      </span>
+                    </div>
+                    <p className="text-text-secondary">
+                      +{w.patient_phone} · {w.appointment_providers?.name || "Any doctor"}
+                      {w.preferred_date ? ` · ${w.preferred_date}` : " · Next open slot"}
+                    </p>
+                  </div>
+                  {(w.status === "waiting" || w.status === "offered") && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-danger"
+                      onClick={() => void handleRemoveWaitlist(w.id)}
+                    >
+                      Remove
+                    </Button>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      ) : null}
+
+      {/* DAILY REPORT TAB */}
+      {tab === "report" ? (
+        <div className="max-w-3xl space-y-5 rounded-xl border border-border bg-surface p-6">
+          <div>
+            <h2 className="font-display text-lg font-bold text-foreground">
+              Daily Clinic Owner Report {dailyReport ? `— ${dailyReport.dateStr}` : ""}
+            </h2>
+            <p className="mt-1 text-xs text-text-secondary">
+              Automatically emailed or sent on WhatsApp every morning at your configured hour (default 8:00 AM).
+            </p>
+          </div>
+          {!dailyReport ? (
+            <p className="text-xs text-text-secondary">Loading today&apos;s summary...</p>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                {[
+                  { label: "Booked", value: dailyReport.bookedCount },
+                  { label: "Upcoming", value: dailyReport.upcomingCount },
+                  { label: "Open slots", value: dailyReport.availableSlotsCount },
+                  { label: "Cancelled", value: dailyReport.cancelledCount },
+                  { label: "Waitlist", value: dailyReport.waitlistWaitingCount },
+                ].map((m) => (
+                  <div key={m.label} className="rounded-lg border border-border bg-background p-3 text-center">
+                    <p className="font-display text-2xl font-bold tabular-nums text-foreground">
+                      {m.value}
+                    </p>
+                    <p className="text-[11px] text-text-secondary">{m.label}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-xs font-semibold text-foreground">Appointments by Hour</h3>
+                <div className="space-y-1.5">
+                  {dailyReport.hourlyBreakdown.map((h) => {
+                    const max = Math.max(1, ...dailyReport.hourlyBreakdown.map((x) => x.count));
+                    const pct = Math.round((h.count / max) * 100);
+                    return (
+                      <div key={h.hour} className="flex items-center gap-3 text-xs">
+                        <span className="w-12 shrink-0 text-text-secondary tabular-nums">
+                          {h.label}
+                        </span>
+                        <div className="h-3 flex-1 overflow-hidden rounded-full bg-surface-muted">
+                          <div
+                            className="h-full rounded-full bg-primary transition-[width] duration-300"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <span className="w-6 text-right font-semibold tabular-nums text-foreground">
+                          {h.count}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
           )}
         </div>
       ) : null}
@@ -1019,6 +1312,69 @@ export function AppointmentsWorkspace() {
             />
             <span>Enable public patient booking page</span>
           </label>
+          <div className="space-y-3 border-t border-border pt-4">
+            <h3 className="text-xs font-semibold text-foreground">
+              In-Chat WhatsApp Booking &amp; Daily Owner Report
+            </h3>
+            <label className="flex items-center gap-2 font-medium text-foreground">
+              <input
+                type="checkbox"
+                checked={settings.whatsapp_booking_enabled ?? true}
+                onChange={(e) =>
+                  setSettings({ ...settings, whatsapp_booking_enabled: e.target.checked })
+                }
+              />
+              <span>Enable in-chat WhatsApp booking, reschedule, cancel &amp; waitlist YES auto-reply</span>
+            </label>
+            <label className="flex items-center gap-2 font-medium text-foreground">
+              <input
+                type="checkbox"
+                checked={settings.daily_report_enabled ?? true}
+                onChange={(e) =>
+                  setSettings({ ...settings, daily_report_enabled: e.target.checked })
+                }
+              />
+              <span>Send daily clinic owner summary automatically</span>
+            </label>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <label className="block space-y-1">
+                <span className="font-medium text-foreground">Report hour (0–23)</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={23}
+                  value={settings.daily_report_hour ?? 8}
+                  onChange={(e) =>
+                    setSettings({ ...settings, daily_report_hour: Number(e.target.value) })
+                  }
+                  className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="font-medium text-foreground">Owner email (opt.)</span>
+                <input
+                  type="email"
+                  value={settings.daily_report_email ?? ""}
+                  onChange={(e) =>
+                    setSettings({ ...settings, daily_report_email: e.target.value })
+                  }
+                  placeholder="owner@clinic.com"
+                  className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="font-medium text-foreground">Owner WhatsApp (opt.)</span>
+                <input
+                  value={settings.daily_report_whatsapp_phone ?? ""}
+                  onChange={(e) =>
+                    setSettings({ ...settings, daily_report_whatsapp_phone: e.target.value })
+                  }
+                  placeholder="+919876543210"
+                  className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+                />
+              </label>
+            </div>
+          </div>
           <Button type="submit" disabled={settingsSaving}>
             {settingsSaving ? "Saving..." : "Save settings"}
           </Button>

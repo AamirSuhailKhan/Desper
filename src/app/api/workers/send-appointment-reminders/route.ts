@@ -75,7 +75,8 @@ async function handleReminders(request: Request) {
     }
   }
 
-  let sent = 0;
+  let sent24h = 0;
+  let sent1h = 0;
   let skippedOptedOut = 0;
   let skippedOutsideWindow = 0;
   let skippedOther = 0;
@@ -100,6 +101,7 @@ async function handleReminders(request: Request) {
     const res = await sendAppointmentWhatsAppNotice({
       admin,
       accountId: row.account_id,
+      appointmentId: row.id,
       contactId: row.contact_id,
       patientName: row.patient_name,
       patientPhone: row.patient_phone,
@@ -119,7 +121,7 @@ async function handleReminders(request: Request) {
         .update({ reminder_sent_at: new Date().toISOString() })
         .eq("id", row.id)
         .eq("account_id", row.account_id);
-      sent++;
+      sent24h++;
     } else if (res.skippedReason === "opted_out") {
       // Stamp so opted-out patients aren't re-scanned repeatedly
       await admin
@@ -133,9 +135,89 @@ async function handleReminders(request: Request) {
     }
   }
 
+  // Second pass: 1-hour-before reminder (requires migration 086).
+  const oneHourEnd = new Date(now.getTime() + 65 * 60_000).toISOString();
+  const { data: soonRows, error: soonErr } = await admin
+    .from("appointments")
+    .select(
+      "id, account_id, contact_id, patient_name, patient_phone, slot_start, booking_code, appointment_providers(name)",
+    )
+    .in("status", ["confirmed", "rescheduled"])
+    .is("reminder_1h_sent_at", null)
+    .gt("slot_start", now.toISOString())
+    .lte("slot_start", oneHourEnd)
+    .order("slot_start", { ascending: true })
+    .limit(100);
+
+  if (!soonErr && soonRows && soonRows.length > 0) {
+    const missingAcctIds = [
+      ...new Set(soonRows.map((r) => r.account_id).filter((id) => !settingsMap.has(id))),
+    ];
+    if (missingAcctIds.length > 0) {
+      const { data: extraSettings } = await admin
+        .from("appointment_settings")
+        .select(
+          "account_id, clinic_name, timezone, reminder_hours_before, reminder_template_name, template_language",
+        )
+        .in("account_id", missingAcctIds);
+      for (const s of extraSettings ?? []) {
+        settingsMap.set(s.account_id, s);
+      }
+    }
+
+    for (const row of soonRows) {
+      const settings = settingsMap.get(row.account_id);
+      const providerJoin = row.appointment_providers as
+        | { name?: string }
+        | { name?: string }[]
+        | null;
+      const providerName = Array.isArray(providerJoin)
+        ? providerJoin[0]?.name || "Doctor"
+        : providerJoin?.name || "Doctor";
+
+      const res = await sendAppointmentWhatsAppNotice({
+        admin,
+        accountId: row.account_id,
+        appointmentId: row.id,
+        contactId: row.contact_id,
+        patientName: row.patient_name,
+        patientPhone: row.patient_phone,
+        providerName,
+        clinicName: settings?.clinic_name || "Our Clinic",
+        bookingCode: row.booking_code,
+        slotStartIso: row.slot_start,
+        timezone: settings?.timezone || "Asia/Kolkata",
+        templateName: null,
+        templateLanguage: settings?.template_language || "en",
+        kind: "reminder_1h",
+      });
+
+      if (res.sent) {
+        await admin
+          .from("appointments")
+          .update({ reminder_1h_sent_at: new Date().toISOString() })
+          .eq("id", row.id)
+          .eq("account_id", row.account_id);
+        sent1h++;
+      } else if (res.skippedReason === "opted_out") {
+        await admin
+          .from("appointments")
+          .update({ reminder_1h_sent_at: new Date().toISOString() })
+          .eq("id", row.id)
+          .eq("account_id", row.account_id);
+        skippedOptedOut++;
+      } else {
+        skippedOther++;
+      }
+    }
+  }
+
   return NextResponse.json({
     scanned: rows?.length ?? 0,
-    sent,
+    scanned1h: soonErr ? 0 : (soonRows?.length ?? 0),
+    sent: sent24h + sent1h,
+    sent24h,
+    sent1h,
     skippedOptedOut,
     skippedOutsideWindow,
     skippedOther,

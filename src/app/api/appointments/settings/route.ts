@@ -9,13 +9,35 @@ import {
 export async function GET() {
   try {
     const ctx = await getCurrentAccount();
-    const { data, error } = await ctx.supabase
+    let { data, error } = await ctx.supabase
       .from("appointment_settings")
       .select(
-        "account_id, public_slug, clinic_name, timezone, booking_enabled, reminder_hours_before, confirmation_template_name, reminder_template_name, template_language, disclaimer, updated_at",
+        "account_id, public_slug, clinic_name, timezone, booking_enabled, reminder_hours_before, confirmation_template_name, reminder_template_name, template_language, disclaimer, whatsapp_booking_enabled, daily_report_enabled, daily_report_hour, daily_report_email, daily_report_whatsapp_phone, updated_at",
       )
       .eq("account_id", ctx.accountId)
       .maybeSingle();
+
+    // Graceful fallback before migration 086 is pushed remotely.
+    if (error && /column .* does not exist/i.test(error.message)) {
+      const legacy = await ctx.supabase
+        .from("appointment_settings")
+        .select(
+          "account_id, public_slug, clinic_name, timezone, booking_enabled, reminder_hours_before, confirmation_template_name, reminder_template_name, template_language, disclaimer, updated_at",
+        )
+        .eq("account_id", ctx.accountId)
+        .maybeSingle();
+      data = legacy.data
+        ? {
+            ...legacy.data,
+            whatsapp_booking_enabled: true,
+            daily_report_enabled: true,
+            daily_report_hour: 8,
+            daily_report_email: null,
+            daily_report_whatsapp_phone: null,
+          }
+        : null;
+      error = legacy.error;
+    }
 
     if (error) {
       console.error("[appointment settings GET] failed:", error.message);
@@ -33,6 +55,11 @@ export async function GET() {
         reminder_template_name: null,
         template_language: "en",
         disclaimer: DEFAULT_EMERGENCY_DISCLAIMER,
+        whatsapp_booking_enabled: true,
+        daily_report_enabled: true,
+        daily_report_hour: 8,
+        daily_report_email: null,
+        daily_report_whatsapp_phone: null,
       },
       configured: Boolean(data),
     });
@@ -67,6 +94,11 @@ export async function PUT(request: Request) {
           reminder_template_name: parsed.data.reminderTemplateName || null,
           template_language: parsed.data.templateLanguage,
           disclaimer: parsed.data.disclaimer,
+          whatsapp_booking_enabled: parsed.data.whatsappBookingEnabled,
+          daily_report_enabled: parsed.data.dailyReportEnabled,
+          daily_report_hour: parsed.data.dailyReportHour,
+          daily_report_email: parsed.data.dailyReportEmail?.trim() || null,
+          daily_report_whatsapp_phone: parsed.data.dailyReportWhatsappPhone?.trim() || null,
           updated_at: new Date().toISOString(),
         },
         { onConflict: "account_id" },

@@ -47,6 +47,11 @@ export const AppointmentSettingsSchema = z.object({
   reminderTemplateName: z.string().trim().max(128).nullable().optional(),
   templateLanguage: z.string().trim().min(2).max(12).default("en"),
   disclaimer: z.string().trim().max(320).default(DEFAULT_EMERGENCY_DISCLAIMER),
+  whatsappBookingEnabled: z.boolean().default(true),
+  dailyReportEnabled: z.boolean().default(true),
+  dailyReportHour: z.number().int().min(0).max(23).default(8),
+  dailyReportEmail: z.string().trim().email().max(200).nullable().optional().or(z.literal("")),
+  dailyReportWhatsappPhone: z.string().trim().max(24).nullable().optional().or(z.literal("")),
 });
 
 export const ProviderSchema = z

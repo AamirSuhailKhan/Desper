@@ -1,0 +1,154 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { queryAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector';
+import { decrypt } from '@/lib/whatsapp/encryption';
+import { sendTextMessage } from '@/lib/whatsapp/meta-api';
+import { isOptedOutContact } from '@/lib/whatsapp/opt-out';
+import {
+  buildWaitlistOfferMessage,
+  waitlistMatchesFreedSlot,
+} from './waitlist';
+
+interface WaitlistRow {
+  id: string;
+  provider_id: string | null;
+  contact_id: string | null;
+  patient_name: string;
+  patient_phone: string;
+  preferred_date: string | null;
+  status: string;
+}
+
+/**
+ * Broadcasts a newly cancelled future appointment slot to matching waitlisted
+ * patients (first-YES-wins via `claim_waitlist_slot` RPC). Respects STOP opt-outs
+ * and fails softly if WhatsApp is unconfigured or migration 086 isn't pushed.
+ */
+export async function notifyWaitlistForFreedSlot(
+  admin: SupabaseClient,
+  input: {
+    accountId: string;
+    providerId: string;
+    slotStartIso: string;
+    slotEndIso: string;
+    clinicName?: string;
+    providerName?: string;
+    timezone?: string;
+    maxNotify?: number;
+  },
+): Promise<{ matched: number; notified: number; skippedOptedOut: number }> {
+  if (new Date(input.slotStartIso).getTime() <= Date.now()) {
+    return { matched: 0, notified: 0, skippedOptedOut: 0 };
+  }
+
+  const maxNotify = Math.min(20, Math.max(1, input.maxNotify ?? 10));
+
+  const [{ data: waitingRows, error: wErr }, { data: settings }, { data: provider }] =
+    await Promise.all([
+      admin
+        .from('appointment_waitlist')
+        .select('id, provider_id, contact_id, patient_name, patient_phone, preferred_date, status')
+        .eq('account_id', input.accountId)
+        .eq('status', 'waiting')
+        .order('created_at', { ascending: true })
+        .limit(50),
+      admin
+        .from('appointment_settings')
+        .select('clinic_name, timezone')
+        .eq('account_id', input.accountId)
+        .maybeSingle(),
+      admin
+        .from('appointment_providers')
+        .select('name')
+        .eq('id', input.providerId)
+        .eq('account_id', input.accountId)
+        .maybeSingle(),
+    ]);
+
+  if (wErr || !waitingRows || waitingRows.length === 0) {
+    return { matched: 0, notified: 0, skippedOptedOut: 0 };
+  }
+
+  const timezone = input.timezone || settings?.timezone || 'Asia/Kolkata';
+  const clinicName = input.clinicName || settings?.clinic_name || 'Our Clinic';
+  const providerName = input.providerName || provider?.name || 'the doctor';
+
+  const candidates = (waitingRows as WaitlistRow[])
+    .filter((row) =>
+      waitlistMatchesFreedSlot(row, input.providerId, input.slotStartIso, timezone),
+    )
+    .slice(0, maxNotify);
+
+  if (candidates.length === 0) {
+    return { matched: 0, notified: 0, skippedOptedOut: 0 };
+  }
+
+  // Filter out opted-out contacts (STOP guard)
+  const contactIds = candidates
+    .map((c) => c.contact_id)
+    .filter((id): id is string => Boolean(id));
+  const optedOutSet = new Set<string>();
+  if (contactIds.length > 0) {
+    const { data: contacts } = await admin
+      .from('contacts')
+      .select('id, consent_status')
+      .eq('account_id', input.accountId)
+      .in('id', contactIds);
+    for (const c of contacts ?? []) {
+      if (isOptedOutContact(c)) optedOutSet.add(c.id);
+    }
+  }
+
+  const { data: cfg } = await queryAccountWhatsAppConfig<{
+    phone_number_id: string;
+    access_token: string;
+  }>(admin, input.accountId, { columns: 'phone_number_id, access_token' });
+
+  const accessToken = cfg?.access_token ? decrypt(cfg.access_token) : null;
+  const offerText = buildWaitlistOfferMessage({
+    clinicName,
+    providerName,
+    slotStartIso: input.slotStartIso,
+    timezone,
+  });
+
+  let notified = 0;
+  let skippedOptedOut = 0;
+  const nowIso = new Date().toISOString();
+
+  for (const row of candidates) {
+    if (row.contact_id && optedOutSet.has(row.contact_id)) {
+      skippedOptedOut += 1;
+      continue;
+    }
+
+    await admin
+      .from('appointment_waitlist')
+      .update({
+        status: 'offered',
+        offered_provider_id: input.providerId,
+        offered_slot_start: input.slotStartIso,
+        offered_slot_end: input.slotEndIso,
+        offered_at: nowIso,
+        updated_at: nowIso,
+      })
+      .eq('id', row.id)
+      .eq('account_id', input.accountId)
+      .eq('status', 'waiting');
+
+    if (cfg?.phone_number_id && accessToken) {
+      try {
+        await sendTextMessage({
+          phoneNumberId: cfg.phone_number_id,
+          accessToken,
+          to: row.patient_phone,
+          text: offerText,
+        });
+        notified += 1;
+      } catch (err) {
+        console.warn('[waitlist] WhatsApp offer send failed:', err);
+      }
+    }
+  }
+
+  return { matched: candidates.length, notified, skippedOptedOut };
+}

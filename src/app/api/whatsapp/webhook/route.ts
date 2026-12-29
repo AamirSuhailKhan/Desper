@@ -40,6 +40,7 @@ import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
+import { handleClinicInboundMessage } from '@/lib/appointments/inbound-handler'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import {
   applyBroadcastRecipientStatus,
@@ -1039,7 +1040,18 @@ async function processMessage(
   // no active flows take the runner's early-exit "no_match" path
   // basically for free (one indexed SELECT for the active run).
   // ============================================================
-  const flowResult = await dispatchInboundToFlows({
+  const clinicBotResult = await handleClinicInboundMessage(supabaseAdmin(), {
+    accountId,
+    contactId: contactRecord.id,
+    conversationId: conversation.id,
+    patientPhone: message.from ?? '',
+    patientName: contactRecord.name ?? null,
+    inboundText: contentText ?? message.text?.body ?? '',
+    interactiveReplyId: interactiveReplyId ?? null,
+  })
+  const flowResult = clinicBotResult.consumed
+    ? { consumed: true }
+    : await dispatchInboundToFlows({
     accountId,
     userId: configOwnerUserId,
     contactId: contactRecord.id,

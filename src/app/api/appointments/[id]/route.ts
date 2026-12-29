@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentAccount, requireRole, toErrorResponse } from "@/lib/auth/account";
 import { UpdateAppointmentSchema } from "@/lib/appointments/slots";
+import { notifyWaitlistForFreedSlot } from "@/lib/appointments/waitlist-service";
+import { supabaseAdmin } from "@/lib/commercial/admin-client";
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit";
 
 const UuidSchema = z.string().uuid();
@@ -64,7 +66,7 @@ export async function PATCH(
 
     const { data: existing, error: exErr } = await ctx.supabase
       .from("appointments")
-      .select("id, provider_id, slot_start")
+      .select("id, provider_id, slot_start, slot_end, status")
       .eq("id", id)
       .eq("account_id", ctx.accountId)
       .maybeSingle();
@@ -99,6 +101,7 @@ export async function PATCH(
       patch.slot_start = start.toISOString();
       patch.slot_end = end.toISOString();
       patch.reminder_sent_at = null;
+      patch.reminder_1h_sent_at = null;
       if (parsed.data.status === undefined) {
         patch.status = "rescheduled";
       }
@@ -123,7 +126,22 @@ export async function PATCH(
       return NextResponse.json({ error: "Failed to update appointment" }, { status: 500 });
     }
 
-    return NextResponse.json({ appointment: updated });
+    let waitlistResult: { matched: number; notified: number; skippedOptedOut: number } | null =
+      null;
+    if (
+      parsed.data.status === "cancelled" &&
+      existing.status !== "cancelled" &&
+      existing.slot_end
+    ) {
+      waitlistResult = await notifyWaitlistForFreedSlot(supabaseAdmin(), {
+        accountId: ctx.accountId,
+        providerId: existing.provider_id,
+        slotStartIso: existing.slot_start,
+        slotEndIso: existing.slot_end,
+      }).catch(() => null);
+    }
+
+    return NextResponse.json({ appointment: updated, waitlist: waitlistResult });
   } catch (err) {
     return toErrorResponse(err);
   }
