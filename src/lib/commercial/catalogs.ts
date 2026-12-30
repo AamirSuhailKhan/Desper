@@ -170,12 +170,12 @@ export const SOLUTIONS_CATALOG: readonly SolutionVertical[] = [
         detail: "Guide incoming enquiries with quick-reply buttons so prospects pick what they need right away.",
       },
       {
-        step: "Connected lead tracking",
-        detail: "Keep qualified client leads linked with external tools and update your team automatically.",
+        step: "Ad-to-sale tracking",
+        detail: "See which WhatsApp ads turned into booked calls and won retainers, with INR and USD kept separate.",
       },
       {
-        step: "Deal attribution",
-        detail: "Track retainer values across Proposal Sent, Negotiation, and Won stages with team attribution.",
+        step: "Shareable client bill audits",
+        detail: "Send prospects a 4-line cost audit link carrying your partner referral code and track recurring commissions.",
       },
     ],
     sampleEnquiry: {
@@ -242,12 +242,12 @@ export const SOLUTIONS_CATALOG: readonly SolutionVertical[] = [
         detail: "Receptionists and specialists sign in securely from their own laptops or phones without passing one handset.",
       },
       {
-        step: "Instant customer context",
-        detail: "Every repeat booking opens alongside previous chats, custom preferences, and assigned staff.",
+        step: "In-chat booking & smart waitlist",
+        detail: "Patients pick, reschedule, or cancel doctor slots right inside WhatsApp; cancelled slots auto-offer to the first YES on the waitlist.",
       },
       {
-        step: "Scheduled service reminders",
-        detail: "Schedule follow-up messages and approved template reminders for upcoming renewals or checkups.",
+        step: "24h + 1h reminders & daily report",
+        detail: "Queue two visit reminders, recover missed appointments in one tap, and get an 8:00 AM daily clinic owner summary.",
       },
     ],
     sampleEnquiry: {

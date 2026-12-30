@@ -11,6 +11,7 @@ import {
 describe("agency referral helpers", () => {
   it("generates valid codes, blocks self-referrals, and computes 20% recurring commission", () => {
     const code = generateReferralCode("123e4567-e89b-12d3-a456-426614174000");
+    expect(code.startsWith("DESPER-")).toBe(true);
     expect(isValidReferralCode(code)).toBe(true);
     expect(isValidReferralCode("bad code!")).toBe(false);
 

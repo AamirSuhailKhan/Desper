@@ -81,6 +81,21 @@ async function handleDailyReports(request: Request) {
       continue;
     }
 
+    // Atomically claim today's daily report slot so concurrent cron hits never double-send.
+    if (!force) {
+      const { data: claimed } = await admin
+        .from('appointment_settings')
+        .update({ last_daily_report_date: localDate })
+        .eq('account_id', s.account_id)
+        .or(`last_daily_report_date.is.null,last_daily_report_date.neq.${localDate}`)
+        .select('account_id')
+        .maybeSingle();
+      if (!claimed) {
+        skipped += 1;
+        continue;
+      }
+    }
+
     const windowStart = new Date(now.getTime() - 24 * 60 * 60_000).toISOString();
     const windowEnd = new Date(now.getTime() + 48 * 60 * 60_000).toISOString();
 
@@ -170,12 +185,22 @@ async function handleDailyReports(request: Request) {
     }
 
     if (deliveredAny) {
-      await admin
-        .from('appointment_settings')
-        .update({ last_daily_report_date: localDate })
-        .eq('account_id', s.account_id);
+      if (force) {
+        await admin
+          .from('appointment_settings')
+          .update({ last_daily_report_date: localDate })
+          .eq('account_id', s.account_id);
+      }
       sent += 1;
     } else {
+      // Revert claim so the report retries once email/WhatsApp is reachable.
+      if (!force) {
+        await admin
+          .from('appointment_settings')
+          .update({ last_daily_report_date: s.last_daily_report_date })
+          .eq('account_id', s.account_id)
+          .eq('last_daily_report_date', localDate);
+      }
       skipped += 1;
     }
   }

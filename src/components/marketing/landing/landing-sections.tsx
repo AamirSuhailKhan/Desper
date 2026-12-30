@@ -82,8 +82,8 @@ const PLAN_COPY_BY_ID: Record<
     highlights: [
       "1 WhatsApp number (0% markup)",
       "Up to 2 team members",
-      "3 automatic follow-up tasks",
-      "Monthly free-reply tracker",
+      "Number safety check & follow-up groups",
+      "Utility starters & free-reply meter",
       "1-click cancel & data export",
     ],
   },
@@ -92,9 +92,9 @@ const PLAN_COPY_BY_ID: Record<
     highlights: [
       "1 WhatsApp number (0% markup)",
       "Up to 5 team members",
-      "15 automatic tasks & sales boards",
-      "Patient & client appointment booking",
-      "Optional smart reply assistant",
+      "In-chat booking, waitlist & 24h + 1h alerts",
+      "8 AM clinic report & no-show recovery",
+      "Ad-to-sale tracking & 15 tasks",
     ],
   },
   business: {
@@ -102,8 +102,8 @@ const PLAN_COPY_BY_ID: Record<
     highlights: [
       "Up to 3 WhatsApp numbers (0% markup)",
       "Up to 15 team members",
-      "Unlimited tasks & sales boards",
-      "Appointment booking & reminders",
+      "Everything in Growth + unlimited boards",
+      "Team roles & follow-up groups",
       "Priority email support",
     ],
   },
@@ -112,7 +112,7 @@ const PLAN_COPY_BY_ID: Record<
     highlights: [
       "Up to 10 WhatsApp numbers (0% markup)",
       "Up to 25 team members",
-      "Unlimited tasks & sales boards",
+      "Shareable client bill audit & referral links",
       "20% recurring partner commission",
       "Dedicated onboarding guidance",
     ],
@@ -181,7 +181,7 @@ export function LandingComparePreview({
               href="/calculator"
               className="inline-flex h-10 w-fit items-center gap-1.5 rounded-lg bg-[#FFD426] px-4 text-xs font-semibold whitespace-nowrap text-[#17181A] transition-[background-color,transform] hover:bg-[#F2C313] active:scale-[0.98]"
             >
-              <span>Savings calculator</span>
+              <span>Bill leak audit</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
             <Link
@@ -264,7 +264,7 @@ export function LandingComparePreview({
                     <span>Direct Meta billing (no platform markup)</span>
                   </p>
                   <p className="mt-1 text-xs text-[#62666D]">
-                    1,000 free monthly replies per number · no prepaid wallet lock-in
+                    1,000 free monthly replies · free follow-up groups · no wallet lock-in
                   </p>
                 </td>
                 <td className="px-5 py-4 text-right align-middle">
@@ -519,10 +519,10 @@ export function LandingPricingOverview({
               <div
                 key={plan.id}
                 className={cn(
-                  "flex flex-col justify-between rounded-2xl border p-6 transition-colors",
+                  "flex flex-col justify-between rounded-2xl border transition-colors",
                   plan.highlighted
-                    ? "border-2 border-[#FFD426] bg-[#FFF4C2]/60 text-[#17181A]"
-                    : "border-[#DDE0E4] bg-white text-[#17181A]",
+                    ? "border-2 border-[#FFD426] bg-[#FFF4C2]/60 p-[23px] text-[#17181A]"
+                    : "border-[#DDE0E4] bg-white p-6 text-[#17181A]",
                 )}
               >
                 <div>
@@ -617,7 +617,19 @@ const FAQS = [
   },
   {
     q: "Can a hospital or clinic book patient appointments?",
-    a: "Yes. You can share a simple booking link on WhatsApp with doctor schedules, time-slot limits that prevent double-booking, unique booking IDs, easy cancellation, and automatic reminders before visits.",
+    a: "Yes. Patients can book, reschedule, or cancel right inside WhatsApp chat—or through a booking link—with doctor schedules, slot limits, 24h and 1h reminders, a smart waitlist that offers cancelled slots to the first YES reply, missed-visit recovery nudges, and an 8:00 AM daily clinic owner report. No separate Google Calendar setup is required.",
+  },
+  {
+    q: "How does Desper help protect my WhatsApp number from blocks?",
+    a: "Before every broadcast sends, Desper calculates a 0–100 safety score that checks your number quality, daily send limits, recent message frequency, cold contact lists, and promotional wording. High-risk sends pause for explicit review, and STOP or UNSUBSCRIBE replies opt contacts out immediately.",
+  },
+  {
+    q: "Are broadcast follow-up groups included, or do they cost extra?",
+    a: "They are included free on every plan. After any broadcast, you can view plain-English delivery failure reasons and group contacts who read, received without reading, replied, or failed—then follow up with opted-in groups in one click.",
+  },
+  {
+    q: "Can I see which WhatsApp ads bring bookings and sales?",
+    a: "Yes. Enquiries arriving from WhatsApp ads stay linked through booked visits and won deals, with INR and USD totals tracked separately so reporting stays accurate. You can export the summary anytime.",
   },
   {
     q: "Can my whole team reply from the same number?",

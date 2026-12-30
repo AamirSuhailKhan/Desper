@@ -93,7 +93,9 @@ export async function POST(request: Request) {
         name: row.name?.trim() || undefined,
         email: row.email?.trim() || undefined,
         company: row.company?.trim() || undefined,
-        tags: row.tags ?? [],
+        tags: Array.from(
+          new Set((row.tags ?? []).map((t) => t.trim()).filter((t) => t.length > 0 && t.length <= 48)),
+        ),
       });
     }
 
@@ -106,40 +108,118 @@ export async function POST(request: Request) {
       }
     }
 
+    // Resolve or create all referenced tags once (avoids per-row N+1 queries).
+    const allTagNames = new Set<string>();
+    for (const row of validRows) {
+      for (const tg of row.tags) allTagNames.add(tg);
+    }
+    const tagIdByLower = new Map<string, string>();
+    if (allTagNames.size > 0) {
+      const { data: existingTags } = await admin
+        .from("tags")
+        .select("id, name")
+        .eq("account_id", ctx.accountId);
+      for (const tg of existingTags ?? []) {
+        if (tg?.name && tg?.id) tagIdByLower.set(String(tg.name).toLowerCase(), String(tg.id));
+      }
+      const missingTagNames = [...allTagNames].filter(
+        (name) => !tagIdByLower.has(name.toLowerCase()),
+      );
+      if (missingTagNames.length > 0) {
+        const { data: createdTags } = await admin
+          .from("tags")
+          .insert(
+            missingTagNames.map((name) => ({
+              account_id: ctx.accountId,
+              user_id: ctx.userId,
+              name,
+              color: "#FFD426",
+            })),
+          )
+          .select("id, name");
+        for (const tg of createdTags ?? []) {
+          if (tg?.name && tg?.id) tagIdByLower.set(String(tg.name).toLowerCase(), String(tg.id));
+        }
+      }
+    }
+
     let imported = 0;
     let skippedDupes = 0;
     const consentedAt = new Date().toISOString();
     const CHUNK = 500;
+    const contactTagPairs: Array<{ contact_id: string; tag_id: string }> = [];
+
+    const queueTags = (contactId: string, tags: string[]) => {
+      for (const tg of tags) {
+        const tagId = tagIdByLower.get(tg.toLowerCase());
+        if (tagId) contactTagPairs.push({ contact_id: contactId, tag_id: tagId });
+      }
+    };
 
     for (let i = 0; i < validRows.length; i += CHUNK) {
       const slice = validRows.slice(i, i + CHUNK);
-      for (const row of slice) {
-        const { data: existing } = await admin
-          .from("contacts")
-          .select("id, name, email, company")
-          .eq("account_id", ctx.accountId)
-          .eq("phone", row.phone)
-          .maybeSingle();
+      const phones = Array.from(new Set(slice.map((r) => r.phone)));
 
-        if (existing?.id) {
-          if (parsed.data.duplicateRule === "skip") {
-            skippedDupes++;
-            continue;
-          }
+      const { data: existingRows, error: existingErr } = await admin
+        .from("contacts")
+        .select("id, phone, name, email, company")
+        .eq("account_id", ctx.accountId)
+        .in("phone", phones);
+      if (existingErr) {
+        console.error("[switch/import] batch lookup failed:", existingErr.message);
+        for (const row of slice) {
+          failedDetails.push({
+            phone: row.phone,
+            name: row.name,
+            reason: "Could not verify existing contacts for this batch",
+          });
+        }
+        continue;
+      }
+
+      const existingByPhone = new Map<
+        string,
+        { id: string; phone: string; name?: string | null; email?: string | null; company?: string | null }
+      >();
+      for (const ex of existingRows ?? []) {
+        if (ex?.phone && ex?.id) existingByPhone.set(String(ex.phone), ex);
+      }
+
+      const toInsert: typeof slice = [];
+      const seenInBatch = new Set<string>();
+
+      for (const row of slice) {
+        const existing = existingByPhone.get(row.phone);
+        if (existing) {
           if (parsed.data.duplicateRule === "update_empty") {
             const patch: Record<string, unknown> = {};
             if (!existing.name && row.name) patch.name = row.name;
             if (!existing.email && row.email) patch.email = row.email;
             if (!existing.company && row.company) patch.company = row.company;
             if (Object.keys(patch).length > 0) {
-              await admin.from("contacts").update(patch).eq("id", existing.id);
+              await admin
+                .from("contacts")
+                .update(patch)
+                .eq("id", existing.id)
+                .eq("account_id", ctx.accountId);
             }
+          } else if (parsed.data.duplicateRule === "merge_tags" && row.tags.length > 0) {
+            queueTags(existing.id, row.tags);
           }
           skippedDupes++;
           continue;
         }
 
-        const { error: insErr } = await admin.from("contacts").insert({
+        if (seenInBatch.has(row.phone)) {
+          skippedDupes++;
+          continue;
+        }
+        seenInBatch.add(row.phone);
+        toInsert.push(row);
+      }
+
+      if (toInsert.length > 0) {
+        const rowsToInsert = toInsert.map((row) => ({
           account_id: ctx.accountId,
           user_id: ctx.userId,
           phone: row.phone,
@@ -147,19 +227,61 @@ export async function POST(request: Request) {
           email: row.email ?? null,
           company: row.company ?? null,
           consent_status: "opted_in",
-          consent_source: `zest_switch:${parsed.data.sourcePlatform}`,
+          consent_source: `desper_switch:${parsed.data.sourcePlatform}`,
           consented_at: consentedAt,
-        });
+        }));
 
-        if (insErr) {
-          failedDetails.push({
-            phone: row.phone,
-            name: row.name,
-            reason: insErr.message,
-          });
+        const { data: insertedRows, error: bulkErr } = await admin
+          .from("contacts")
+          .insert(rowsToInsert)
+          .select("id, phone");
+
+        if (!bulkErr) {
+          const insertedIdByPhone = new Map<string, string>();
+          for (const rec of insertedRows ?? []) {
+            if (rec?.phone && rec?.id) insertedIdByPhone.set(String(rec.phone), String(rec.id));
+          }
+          for (const row of toInsert) {
+            imported++;
+            const newId = insertedIdByPhone.get(row.phone);
+            if (newId && row.tags.length > 0) queueTags(newId, row.tags);
+          }
         } else {
-          imported++;
+          // Graceful per-row fallback if one row in the batch conflicts/fails.
+          console.warn("[switch/import] bulk insert failed, falling back per row:", bulkErr.message);
+          for (let idx = 0; idx < toInsert.length; idx++) {
+            const row = toInsert[idx];
+            const { data: insertedOne, error: insErr } = await admin
+              .from("contacts")
+              .insert(rowsToInsert[idx])
+              .select("id")
+              .single();
+            if (insErr) {
+              console.error("[switch/import] row insert failed:", insErr.message);
+              failedDetails.push({
+                phone: row.phone,
+                name: row.name,
+                reason: insErr.code === "23505" ? "Duplicate contact" : "Could not save contact row",
+              });
+            } else {
+              imported++;
+              if (insertedOne?.id && row.tags.length > 0) {
+                queueTags(String(insertedOne.id), row.tags);
+              }
+            }
+          }
         }
+      }
+    }
+
+    // Batch-attach tags for newly imported contacts and merge_tags duplicates.
+    for (let i = 0; i < contactTagPairs.length; i += CHUNK) {
+      const slice = contactTagPairs.slice(i, i + CHUNK);
+      const { error: tagErr } = await admin
+        .from("contact_tags")
+        .upsert(slice, { onConflict: "contact_id,tag_id", ignoreDuplicates: true });
+      if (tagErr) {
+        console.error("[switch/import] contact_tags upsert failed:", tagErr.message);
       }
     }
 

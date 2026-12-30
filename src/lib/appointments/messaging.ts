@@ -75,7 +75,7 @@ export async function sendAppointmentWhatsAppNotice(
       params.timezone,
     );
 
-    if (params.templateName && params.kind !== "recovery" && params.kind !== "reminder_1h") {
+    if (params.templateName && params.kind !== "recovery") {
       await sendTemplateMessage({
         phoneNumberId: cfg.phone_number_id,
         accessToken,

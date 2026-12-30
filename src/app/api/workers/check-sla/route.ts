@@ -42,7 +42,7 @@ async function handleCheckSla(request: Request) {
   const { data, error } = await supabaseAdmin().rpc("raise_sla_alerts").single<SlaRun>();
   if (error) {
     console.error("[workers/check-sla] scan failed:", error.message);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: "SLA scan failed" }, { status: 500 });
   }
 
   return NextResponse.json({

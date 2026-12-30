@@ -130,6 +130,7 @@ export async function POST(request: Request) {
       template_language,
       template_params,
       phone_number_id: requestedPhoneNumberId,
+      risk_acknowledged: riskAcknowledged,
     } = body
 
     // Normalize to a list of {phone, params} regardless of shape.
@@ -187,6 +188,7 @@ export async function POST(request: Request) {
     const { data: config, error: configError } = await queryAccountWhatsAppConfig<{
       phone_number_id: string
       access_token: string
+      quality_rating?: string | null
     }>(supabase, accountId, {
       columns: '*',
       phoneNumberId: explicitPhoneNumberId,
@@ -205,6 +207,19 @@ export async function POST(request: Request) {
             t('common.whatsappNotConfiguredSetup'),
         },
         { status: 400 }
+      )
+    }
+
+    // Server-side Ban Shield enforcement: refuse broadcasts on RED-quality
+    // numbers unless the caller explicitly acknowledged the risk.
+    if (config.quality_rating === 'RED' && riskAcknowledged !== true) {
+      return NextResponse.json(
+        {
+          error:
+            'Number quality rating is RED. Acknowledge the Ban Shield risk warning before sending.',
+          code: 'BAN_SHIELD_HIGH_RISK',
+        },
+        { status: 409 },
       )
     }
 
@@ -267,7 +282,15 @@ export async function POST(request: Request) {
         .eq('consent_status', 'opted_out')
         .in('phone_normalized', candidateNormalized)
       if (optedOutErr) {
+        // Fail closed: never risk messaging STOP/opted-out contacts on a lookup outage.
         console.error('[broadcast] opted-out lookup failed:', optedOutErr.message)
+        return NextResponse.json(
+          {
+            error: 'Could not verify opt-out consent list. Broadcast paused for safety.',
+            code: 'OPT_OUT_CHECK_FAILED',
+          },
+          { status: 503 },
+        )
       } else {
         for (const row of optedOutRows ?? []) {
           if (row.phone_normalized) optedOutNormalized.add(String(row.phone_normalized))

@@ -16,7 +16,7 @@ export default function ContactPage() {
   return (
     <MarketingShell>
       <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
-        <span className="inline-flex items-center rounded-full border border-[#F2C313] bg-[#FFF5CC] px-3 py-1 text-xs font-semibold text-[#17181A]">
+        <span className="inline-flex items-center rounded-full border border-[#F2C313] bg-[#FFF4C2] px-3 py-1 text-xs font-semibold text-[#17181A]">
           0% Meta Markup · Zero Lock-In Switch
         </span>
         <h1 className="mt-4 font-display text-4xl font-bold tracking-[-0.04em] text-[#17181A] sm:text-5xl">
@@ -43,7 +43,7 @@ export default function ContactPage() {
             <div className="mt-5 flex flex-wrap gap-2.5">
               <Link
                 href="/calculator"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#FFD426] px-5 text-sm font-semibold text-[#17181A] hover:bg-[#F2C313]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#FFD426] px-5 text-sm font-semibold text-[#17181A] hover:bg-[#F2C313]"
               >
                 <span>Open Bill Calculator</span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -66,7 +66,7 @@ export default function ContactPage() {
             <div className="mt-5 flex flex-wrap gap-2.5">
               <Link
                 href="/pricing"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#17181A] px-5 text-sm font-semibold text-white hover:bg-[#2A2C30]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#17181A] px-5 text-sm font-semibold text-white hover:bg-[#2A2C30]"
               >
                 <span>See plans &amp; setup</span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -87,7 +87,7 @@ export default function ContactPage() {
             </p>
             <Link
               href="/demo"
-              className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-full border border-[#DADCE0] bg-white px-5 text-sm font-semibold text-[#17181A] hover:bg-[#F4F5F6]"
+              className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#DDE0E4] bg-white px-5 text-sm font-semibold text-[#17181A] hover:bg-[#F4F5F7]"
             >
               <span>Explore tour</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -107,7 +107,7 @@ export default function ContactPage() {
             </p>
             <Link
               href="/help"
-              className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-full border border-[#DADCE0] bg-white px-5 text-sm font-semibold text-[#17181A] hover:bg-[#F4F5F6]"
+              className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#DDE0E4] bg-white px-5 text-sm font-semibold text-[#17181A] hover:bg-[#F4F5F7]"
             >
               <span>Open Help Center</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -117,7 +117,7 @@ export default function ContactPage() {
 
         {/* Anti-lock-in reassurance bar */}
         <div className="mt-8 flex flex-wrap items-start gap-3 rounded-2xl border border-[#DADCE0] bg-[#F4F5F6] p-5 text-sm text-[#4E535B]">
-          <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[#15803D]" aria-hidden="true" />
+          <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[#17181A]" aria-hidden="true" />
           <div className="space-y-1">
             <p className="font-semibold text-[#17181A]">
               1-click cancel · Full data export · Direct WABA ownership

@@ -55,7 +55,10 @@ export async function GET(
     .eq('account_id', accountId)
     .maybeSingle()
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) {
+    console.error('[automations/:id GET] failed:', error.message)
+    return NextResponse.json({ error: 'Could not load automation.' }, { status: 500 })
+  }
   if (!automation) return NextResponse.json({ error: t('common.notFound') }, { status: 404 })
 
   const steps = await loadStepsTree(id)
@@ -140,7 +143,10 @@ export async function PATCH(
       .update(update)
       .eq('id', id)
       .eq('account_id', accountId)
-    if (updErr) return NextResponse.json({ error: updErr.message }, { status: 500 })
+    if (updErr) {
+      console.error('[automations/:id PATCH] failed:', updErr.message)
+      return NextResponse.json({ error: 'Could not update automation.' }, { status: 500 })
+    }
   }
 
   if (Array.isArray(body.steps)) {
@@ -173,7 +179,10 @@ export async function DELETE(
     .eq('id', id)
     .eq('account_id', accountId)
     .select('id')
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) {
+    console.error('[automations/:id DELETE] failed:', error.message)
+    return NextResponse.json({ error: 'Could not delete automation.' }, { status: 500 })
+  }
   if (!deleted || deleted.length === 0) {
     return NextResponse.json({ error: t('common.notFound') }, { status: 404 })
   }

@@ -30,7 +30,8 @@ export async function POST(
       .maybeSingle();
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error("[dead-letters/retry] failed:", error.message);
+      return NextResponse.json({ error: "Could not requeue dead-letter event" }, { status: 500 });
     }
     if (!data) {
       return NextResponse.json({ error: "Dead-letter event not found" }, { status: 404 });

@@ -42,7 +42,7 @@ interface Step4Props {
   onNameChange: (name: string) => void;
   template: MessageTemplate;
   audience: AudienceConfig;
-  onSend: () => void;
+  onSend: (riskAcknowledged?: boolean) => void;
   onSaveDraft?: () => void;
   onBack: () => void;
   isProcessing: boolean;
@@ -473,9 +473,10 @@ export function Step4ScheduleSend({
               <Button
                 disabled={banShield.requiresAck && !riskAck}
                 onClick={() => {
+                  const acked = banShield.requiresAck && riskAck;
                   setShowConfirm(false);
                   setRiskAck(false);
-                  onSend();
+                  onSend(acked);
                 }}
                 className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >

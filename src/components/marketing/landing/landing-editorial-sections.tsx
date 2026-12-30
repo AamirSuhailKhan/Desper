@@ -33,26 +33,26 @@ const INBOX_ROWS = [
 ] as const;
 
 const APPOINTMENT_SLOTS = [
-  { time: "10:00 AM", status: "booked", note: "Already reserved" },
-  { time: "10:30 AM", status: "open", note: "Open slot · reminder queued on booking" },
-  { time: "11:00 AM", status: "open", note: "Open slot · instant booking ID issued" },
+  { time: "10:00 AM", status: "booked", note: "Booked · 24h & 1h reminders queued" },
+  { time: "10:30 AM", status: "open", note: "Open slot · bookable right in WhatsApp" },
+  { time: "11:00 AM", status: "open", note: "Waitlist ready · auto-fills if cancelled" },
 ] as const;
 
 const FOLLOWUP_STEPS = [
   {
-    time: "Right away",
-    label: "Send welcome reply with quick choices",
-    detail: "Helps customers tell you what they need without waiting for an agent.",
+    time: "Before send",
+    label: "Number safety check (0–100 score)",
+    detail: "Flags risky promo wording, cold lists, daily caps, and opt-outs before sending.",
   },
   {
-    time: "After 30 min",
-    label: "Alert team if no one has replied yet",
-    detail: "Flags unanswered enquiries so warm leads do not slip through.",
+    time: "After send",
+    label: "Free follow-up groups on every plan",
+    detail: "Sort read, delivered-unread, replied, and failed chats in one click — zero add-on fee.",
   },
   {
-    time: "Before visit",
-    label: "Remind customer about tomorrow's slot",
-    detail: "Sends a scheduled template reminder with timing and booking details.",
+    time: "Auto opt-out",
+    label: "STOP & UNSUBSCRIBE respected automatically",
+    detail: "Opted-out customers are paused from broadcasts and automated replies immediately.",
   },
 ] as const;
 
@@ -174,11 +174,12 @@ export function LandingCapabilitiesBento() {
                 <CalendarDays className="size-4" aria-hidden="true" />
               </span>
               <h3 className="mt-4 font-display text-2xl font-bold tracking-[-0.03em] text-[#17181A]">
-                Book patient and client appointments cleanly.
+                Book patient and client appointments right in chat.
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#62666D]">
-                Share a self-service booking link from WhatsApp with doctor schedules, slot limits
-                that prevent double-booking, and automated reminders.
+                Let customers pick doctor slots inside WhatsApp or via a booking link—with 24h and
+                1h reminders, self-service reschedule, smart waitlist auto-fill, no-show recovery,
+                and an 8 AM daily owner report.
               </p>
             </div>
 
@@ -225,11 +226,11 @@ export function LandingCapabilitiesBento() {
                 <Bell className="size-4" aria-hidden="true" />
               </span>
               <h3 className="mt-4 font-display text-2xl font-bold tracking-[-0.03em] text-[#17181A]">
-                Never forget a warm lead.
+                Broadcast safely and follow up for free.
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#62666D]">
-                Set instant welcome replies, gentle follow-up reminders, and alerts whenever an
-                enquiry sits waiting without an answer.
+                Check every campaign with a pre-send number safety score, group delivered-unread or
+                replied chats without paying extra, and honor STOP opt-outs automatically.
               </p>
             </div>
 
@@ -273,11 +274,11 @@ export function LandingCapabilitiesBento() {
                 <MessageSquare className="size-4" aria-hidden="true" />
               </span>
               <h3 className="mt-4 font-display text-2xl font-bold tracking-[-0.03em] text-[#17181A]">
-                Keep every opportunity visible beside the chat.
+                Track every deal from WhatsApp ad to closed sale.
               </h3>
               <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#62666D]">
-                Move customers through clear stages from new enquiry to booked visit or confirmed
-                sale so nothing gets buried in old messages.
+                Move customers from first chat to booked visit or won order—and see which WhatsApp
+                ads turn into confirmed revenue with INR and USD totals kept separate.
               </p>
             </div>
 
@@ -418,8 +419,8 @@ const COMM_SCENARIOS: readonly CommScenario[] = [
     initials: "SI",
     incoming: "Hi, is Dr. Asha free for a dental checkup tomorrow morning?",
     autoReply: "Yes Suresh! Tomorrow 10:30 AM is open. Your slot is reserved under APT-7M2Q. Please arrive 10 minutes early.",
-    outcome: "Appointment saved · Reminder queued",
-    quickOptions: ["Move to 11:00 AM instead?", "Directions shared!"],
+    outcome: "In-chat slot saved · 24h & 1h reminders queued",
+    quickOptions: ["Add to waitlist instead?", "Directions shared!"],
   },
   {
     id: "realestate",
@@ -429,7 +430,7 @@ const COMM_SCENARIOS: readonly CommScenario[] = [
     initials: "AM",
     incoming: "Saw your 3BHK listing. Can we visit this Saturday morning?",
     autoReply: "Welcome Aarav! Saturday 11 AM works well. Ananya from our team will host your visit and share the map pin.",
-    outcome: "Lead qualified · Visit booked",
+    outcome: "Ad lead tracked · Visit booked",
     quickOptions: ["Floor plan PDF sent.", "Afternoon 4 PM is also open."],
   },
   {
@@ -798,18 +799,18 @@ const JOURNEY_STEPS = [
   {
     n: 4,
     short: "Follow-up scheduled",
-    title: "Reminders keep things moving on time.",
-    detail: "Queue appointment confirmations, directions, or follow-up templates before a warm enquiry cools off.",
-    example: "Reminder queued: Friday 6 PM directions",
-    note: "Scheduled follow-up care",
+    title: "Reminders and waitlists keep things moving.",
+    detail: "Queue 24h and 1h visit reminders, refill cancelled slots via first-YES waitlist offers, or re-message opted-in follow-up groups.",
+    example: "Reminder queued: 24h & 1h before visit",
+    note: "Smart reminders & waitlist",
   },
   {
     n: 5,
     short: "Sale progressed",
     title: "Move the enquiry clearly across your board.",
-    detail: "Update the deal stage right beside the chat and keep the full relationship history ready for repeat business.",
+    detail: "Update the deal stage right beside the chat and see which WhatsApp ads actually turned into booked visits or won orders.",
     example: "Stage updated: Visit booked → Confirmed",
-    note: "Simple sales visibility",
+    note: "Ad-to-sale visibility",
   },
 ] as const;
 
@@ -1014,8 +1015,8 @@ export function LandingMessagingCosts() {
                   Flat workspace fee
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#62666D]">
-                  Covers your shared inbox, customer records, appointments, sales board, and
-                  follow-ups based on your plan tier.
+                  Covers your shared inbox, booking with waitlist, number safety checks, free
+                  follow-up groups, and sales boards by plan tier.
                 </p>
               </div>
               <div className="rounded-xl border border-[#FFD426] bg-[#FFF4C2]/65 p-5">
@@ -1024,8 +1025,8 @@ export function LandingMessagingCosts() {
                   Official message rates
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#17181A]/80">
-                  Desper adds 0% markup. Meta publishes 1,000 free monthly service replies per
-                  number; extra replies and templates bill directly to your Meta account.
+                  Desper adds 0% markup. Utility starter templates help avoid surprise promo rates,
+                  and Meta publishes 1,000 free monthly replies per number.
                 </p>
               </div>
               <div className="rounded-xl border border-[#DDE0E4] bg-white p-5">
@@ -1101,13 +1102,17 @@ export function LandingMessagingCosts() {
                 <span>Desper markup fee</span>
                 <span className="font-semibold text-[#17181A]">₹0</span>
               </div>
+              <div className="flex items-center justify-between px-3.5 text-[11px] text-[#62666D]">
+                <span>Follow-up groups &amp; safety check</span>
+                <span className="font-semibold text-[#17181A]">Included free</span>
+              </div>
             </div>
 
             <Link
               href="/calculator"
               className="mt-6 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#FFD426] px-4 text-xs font-semibold text-[#17181A] transition-[background-color,transform] hover:bg-[#F2C313] active:scale-[0.98]"
             >
-              <span>Open full calculator</span>
+              <span>Run free Bill Leak Audit</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
             <p className="mt-3 text-[11px] leading-relaxed text-[#62666D]">

@@ -26,19 +26,18 @@ function isHttpsRequest(request: NextRequest): boolean {
     ?.split(',')[0]
     ?.trim()
     .toLowerCase()
-  return (
-    forwardedProto === 'https' ||
-    request.nextUrl.protocol === 'https:' ||
-    process.env.NODE_ENV === 'production'
-  )
+  return forwardedProto === 'https' || request.nextUrl.protocol === 'https:'
 }
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
   const pathname = request.nextUrl.pathname
   const refParam = request.nextUrl.searchParams.get('ref')?.trim().toUpperCase()
-  if (refParam && /^[A-Z0-9_-]{4,32}$/.test(refParam)) {
-    supabaseResponse.cookies.set(REFERRAL_COOKIE_NAME, refParam, {
+  const pendingRefCode =
+    refParam && /^[A-Z0-9_-]{4,32}$/.test(refParam) ? refParam : null
+  const applyReferralCookie = (response: NextResponse) => {
+    if (!pendingRefCode) return
+    response.cookies.set(REFERRAL_COOKIE_NAME, pendingRefCode, {
       httpOnly: true,
       sameSite: 'lax',
       secure: isHttpsRequest(request),
@@ -46,6 +45,7 @@ export async function proxy(request: NextRequest) {
       path: '/',
     })
   }
+  applyReferralCookie(supabaseResponse)
   const isUiPreview =
     process.env.NODE_ENV !== 'production' &&
     process.env.NEXT_PUBLIC_UI_PREVIEW === 'true'
@@ -90,6 +90,8 @@ export async function proxy(request: NextRequest) {
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options)
           )
+          // Re-apply pending referral cookie after Supabase replaces supabaseResponse.
+          applyReferralCookie(supabaseResponse)
         },
       },
     })
@@ -118,6 +120,7 @@ export async function proxy(request: NextRequest) {
     supabaseResponse.cookies.getAll().forEach((cookie) => {
       response.cookies.set(cookie)
     })
+    applyReferralCookie(response)
     return response
   }
 

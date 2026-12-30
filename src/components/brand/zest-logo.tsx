@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export interface ZestLogoProps {
   /** Lockup layout: standalone mark, wordmark only, compact badge, or horizontal lockup. */
   variant?: "mark" | "wordmark" | "horizontal" | "compact";
-  /** Surface tone: default yellow mark + charcoal ink, inverse for dark panels, or mono ink. */
+  /** Surface tone: default Charcoal + Brushed Silver mark, inverse for dark panels, or mono ink. */
   tone?: "default" | "mono" | "inverse";
   size?: "sm" | "md" | "lg";
   className?: string;

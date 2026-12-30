@@ -51,7 +51,7 @@ export async function GET(request: Request) {
     })
     if (error) {
       console.error('[flows-cron] timed-out run scan failed:', error.message)
-      return NextResponse.json({ error: error.message, swept }, { status: 500 })
+      return NextResponse.json({ error: 'Flow sweep failed', swept }, { status: 500 })
     }
 
     const rows = (runs ?? []) as TimedOutRunRow[]

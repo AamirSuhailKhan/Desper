@@ -132,7 +132,8 @@ export async function POST(
     .select()
     .maybeSingle()
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    console.error('[flows/:id/activate] failed:', error.message)
+    return NextResponse.json({ error: 'Could not update flow status.' }, { status: 500 })
   }
 
   if (status !== 'active') {

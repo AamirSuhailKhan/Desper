@@ -31,39 +31,39 @@ function getPlainPlanHighlights(planId: string, currency: SupportedCurrency): re
   switch (planId) {
     case "starter":
       return [
-        "1 WhatsApp Business number",
+        "1 WhatsApp Business number (0% markup)",
         "2 team members included",
         `Up to ${maxContacts} customers`,
-        "Up to 3 automatic tasks",
-        "Live monthly free-reply tracker",
-        "Export your data anytime",
+        "Number safety check & free follow-up groups",
+        "Utility starters & free-reply meter",
+        "1-click cancel & data export",
       ];
     case "growth":
       return [
-        "1 WhatsApp Business number",
+        "1 WhatsApp Business number (0% markup)",
         "5 team members included",
         `Up to ${maxContacts} customers`,
-        "Up to 15 automatic tasks",
-        "Sales boards & follow-up reminders",
-        "Optional AI reply helper (your own account)",
+        "In-chat booking, waitlist & 24h + 1h alerts",
+        "8 AM clinic report & no-show recovery",
+        "Ad-to-sale tracking & 15 automatic tasks",
         "Guided setup included free on annual billing",
       ];
     case "business":
       return [
-        "Up to 3 WhatsApp Business numbers",
+        "Up to 3 WhatsApp Business numbers (0% markup)",
         "15 team members included",
         `Up to ${maxContacts} customers`,
-        "Unlimited automatic tasks",
-        "Optional AI reply helper",
+        "Everything in Growth + unlimited boards",
+        "Team roles & free follow-up groups",
         "Priority email support & free annual setup",
       ];
     case "agency":
       return [
-        "Up to 10 WhatsApp Business numbers",
+        "Up to 10 WhatsApp Business numbers (0% markup)",
         "25 team members included",
         `Up to ${maxContacts} customers`,
-        "Unlimited automatic tasks",
-        "20% recurring referral share",
+        "Shareable client bill audit & referral links",
+        "20% recurring partner commission",
         "Dedicated onboarding & free annual setup",
       ];
     default:
@@ -209,7 +209,7 @@ export function PricingClient({
                   {highlights.map((item) => (
                     <li key={item} className="flex items-start gap-2">
                       <Check
-                        className="mt-0.5 size-3.5 shrink-0 text-[#15803D]"
+                        className="mt-0.5 size-3.5 shrink-0 text-[#17181A]"
                         aria-hidden="true"
                       />
                       <span className="text-[#17181A]">

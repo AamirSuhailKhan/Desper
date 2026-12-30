@@ -52,6 +52,8 @@ interface BroadcastPayload {
    * falls back to the template's stored URL only when this is empty.
    */
   headerMediaUrl?: string;
+  /** True when the user explicitly acknowledged a high-risk Ban Shield warning. */
+  riskAcknowledged?: boolean;
 }
 
 export type BroadcastSendInterruption = 'lease_lost' | 'lease_error';
@@ -500,6 +502,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
                 recipients: apiRecipients,
                 template_name: payload.template.name,
                 template_language: payload.template.language ?? 'en_US',
+                ...(payload.riskAcknowledged ? { risk_acknowledged: true } : {}),
               }),
             });
 

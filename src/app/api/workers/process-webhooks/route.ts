@@ -99,7 +99,7 @@ async function handleProcessWebhooks(request: Request) {
 
   if (claimErr) {
     console.error("[workers/process-webhooks] claim failed:", claimErr.message);
-    return NextResponse.json({ error: claimErr.message }, { status: 500 });
+    return NextResponse.json({ error: "Failed to claim webhook events" }, { status: 500 });
   }
 
   const rows = (claimed ?? []) as ClaimedWebhookEvent[];

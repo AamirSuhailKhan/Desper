@@ -63,7 +63,7 @@ function NewBroadcastContent() {
   const [headerMediaUrl, setHeaderMediaUrl] = useState('');
   const [name, setName] = useState('');
 
-  async function handleSend() {
+  async function handleSend(riskAcknowledged?: boolean) {
     if (!template) return;
 
     try {
@@ -80,6 +80,7 @@ function NewBroadcastContent() {
         },
         variables,
         headerMediaUrl,
+        riskAcknowledged,
       });
       if (interruption === 'lease_lost') toast.warning(t('toastSendTakenOver'));
       if (interruption === 'lease_error') toast.error(t('toastSendInterrupted'));

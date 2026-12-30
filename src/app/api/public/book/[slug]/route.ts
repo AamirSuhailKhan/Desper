@@ -172,12 +172,24 @@ export async function POST(
     .eq("id", settings.account_id)
     .single();
 
-  const { data: existingContact } = await admin
+  const phoneDigits = phone.replace(/\D+/g, "");
+  const { data: existingByNormalized } = await admin
     .from("contacts")
     .select("id")
     .eq("account_id", settings.account_id)
-    .eq("phone", phone)
+    .eq("phone_normalized", phoneDigits)
     .maybeSingle();
+
+  const existingContact =
+    existingByNormalized ??
+    (
+      await admin
+        .from("contacts")
+        .select("id")
+        .eq("account_id", settings.account_id)
+        .eq("phone", phone)
+        .maybeSingle()
+    ).data;
 
   if (existingContact?.id) {
     contactId = existingContact.id;
@@ -206,7 +218,8 @@ export async function POST(
       provider_id: provider.id,
       contact_id: contactId,
       patient_name: parsed.data.patientName,
-      patient_phone: phone,
+      // Store canonical digits (no leading `+`) to match WhatsApp bot & waitlist queries.
+      patient_phone: phoneDigits,
       reason: parsed.data.reason ?? null,
       source: "public_link",
       slot_start: matched.startIso,

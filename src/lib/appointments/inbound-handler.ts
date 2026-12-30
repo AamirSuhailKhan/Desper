@@ -191,6 +191,11 @@ export async function handleClinicInboundMessage(
     const disclaimer = settings?.disclaimer || DEFAULT_EMERGENCY_DISCLAIMER;
     const activeProviders = providers as ProviderRow[];
     const phoneDigits = input.patientPhone.replace(/\D+/g, '');
+    if (!phoneDigits) {
+      // Username-only BSUID sender without phone number — skip phone-based clinic flow safely.
+      return { consumed: false };
+    }
+    const phoneLookupVariants = [phoneDigits, `+${phoneDigits}`];
 
     // 3. Load active chat session + active waitlist offer for this patient.
     const [{ data: sessionRow }, { data: offeredWait }] = await Promise.all([
@@ -206,7 +211,7 @@ export async function handleClinicInboundMessage(
         .from('appointment_waitlist')
         .select('id, offered_provider_id, offered_slot_start')
         .eq('account_id', input.accountId)
-        .eq('patient_phone', phoneDigits)
+        .in('patient_phone', phoneLookupVariants)
         .eq('status', 'offered')
         .order('offered_at', { ascending: false })
         .limit(1)
@@ -370,7 +375,7 @@ export async function handleClinicInboundMessage(
         .from('appointments')
         .select('id, booking_code, slot_start, appointment_providers(name)')
         .eq('account_id', input.accountId)
-        .eq('patient_phone', phoneDigits)
+        .in('patient_phone', phoneLookupVariants)
         .in('status', ['pending', 'confirmed', 'rescheduled'])
         .gt('slot_start', new Date().toISOString())
         .order('slot_start', { ascending: true })
@@ -402,7 +407,21 @@ export async function handleClinicInboundMessage(
       const doc = activeProviders.find((p) => p.id === session.selected_provider_id);
       if (!doc) return { consumed: false };
       const start = new Date(intent.slotStartIso);
-      const end = new Date(start.getTime() + doc.slot_duration_minutes * 60_000);
+      if (Number.isNaN(start.getTime()) || start.getTime() <= Date.now()) {
+        await reply('That time slot is no longer valid. Please reply RESCHEDULE to pick a fresh slot.');
+        return { consumed: true };
+      }
+      const slotDateStr = getLocalDateStr(start, timeZone);
+      const validSlots = await fetchOpenSlotsForDate(admin, input.accountId, doc, slotDateStr, timeZone);
+      const matchedSlot = validSlots.find(
+        (s) => Math.abs(new Date(s.startIso).getTime() - start.getTime()) < 60_000,
+      );
+      if (!matchedSlot) {
+        await reply('That time slot is no longer open. Please reply RESCHEDULE to pick another available time.');
+        return { consumed: true };
+      }
+      const confirmedStart = new Date(matchedSlot.startIso);
+      const confirmedEnd = new Date(matchedSlot.endIso);
       const { data: oldApt } = await admin
         .from('appointments')
         .select('provider_id, slot_start, slot_end, booking_code')
@@ -413,8 +432,8 @@ export async function handleClinicInboundMessage(
       const { error: updErr } = await admin
         .from('appointments')
         .update({
-          slot_start: start.toISOString(),
-          slot_end: end.toISOString(),
+          slot_start: confirmedStart.toISOString(),
+          slot_end: confirmedEnd.toISOString(),
           status: 'rescheduled',
           reminder_sent_at: null,
           reminder_1h_sent_at: null,
@@ -431,7 +450,7 @@ export async function handleClinicInboundMessage(
       await saveSession(admin, input.accountId, input.contactId, input.conversationId, phoneNumberId, {
         step: 'idle',
       });
-      const when = formatAppointmentDateTime(start, timeZone);
+      const when = formatAppointmentDateTime(confirmedStart, timeZone);
       await safeSendButtons(
         phoneNumberId,
         accessToken,
@@ -565,7 +584,21 @@ export async function handleClinicInboundMessage(
       const doc = activeProviders.find((p) => p.id === session.selected_provider_id);
       if (!doc) return { consumed: false };
       const start = new Date(intent.slotStartIso);
-      const end = new Date(start.getTime() + doc.slot_duration_minutes * 60_000);
+      if (Number.isNaN(start.getTime()) || start.getTime() <= Date.now()) {
+        await reply('That time slot is no longer valid. Please reply BOOK to see fresh open timings.');
+        return { consumed: true };
+      }
+      const slotDateStr = getLocalDateStr(start, timeZone);
+      const validSlots = await fetchOpenSlotsForDate(admin, input.accountId, doc, slotDateStr, timeZone);
+      const matchedSlot = validSlots.find(
+        (s) => Math.abs(new Date(s.startIso).getTime() - start.getTime()) < 60_000,
+      );
+      if (!matchedSlot) {
+        await reply('That slot is no longer available. Please reply BOOK to pick another open time.');
+        return { consumed: true };
+      }
+      const confirmedStart = new Date(matchedSlot.startIso);
+      const confirmedEnd = new Date(matchedSlot.endIso);
       const bookingCode = generateBookingCode();
       const patientName = session.draft_name || input.patientName || contactRow?.name || 'Patient';
 
@@ -580,8 +613,8 @@ export async function handleClinicInboundMessage(
           patient_phone: phoneDigits,
           reason: session.draft_reason || null,
           source: 'whatsapp',
-          slot_start: start.toISOString(),
-          slot_end: end.toISOString(),
+          slot_start: confirmedStart.toISOString(),
+          slot_end: confirmedEnd.toISOString(),
           status: 'confirmed',
           booking_code: bookingCode,
           confirmation_sent_at: new Date().toISOString(),
@@ -602,7 +635,7 @@ export async function handleClinicInboundMessage(
       await saveSession(admin, input.accountId, input.contactId, input.conversationId, phoneNumberId, {
         step: 'idle',
       });
-      const when = formatAppointmentDateTime(start, timeZone);
+      const when = formatAppointmentDateTime(confirmedStart, timeZone);
       await safeSendButtons(
         phoneNumberId,
         accessToken,

@@ -5,7 +5,7 @@ export const DEFAULT_REFERRAL_COMMISSION_PCT = 20;
 export function generateReferralCode(accountId: string): string {
   const short = accountId.replaceAll("-", "").slice(0, 6).toUpperCase();
   const suffix = crypto.randomBytes(2).toString("hex").toUpperCase();
-  return `ZEST-${short}-${suffix}`;
+  return `DESPER-${short}-${suffix}`;
 }
 
 export function isValidReferralCode(code: string | null | undefined): boolean {

@@ -2,7 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   requireRole: vi.fn(),
+  existingContacts: [] as Array<{ id: string; phone: string; name?: string | null; email?: string | null; company?: string | null }>,
   insertedContacts: [] as Array<Record<string, unknown>>,
+  existingTags: [] as Array<{ id: string; name: string }>,
+  insertedTags: [] as Array<Record<string, unknown>>,
+  contactTagLinks: [] as Array<{ contact_id: string; tag_id: string }>,
   jobs: [] as Array<Record<string, unknown>>,
 }));
 
@@ -18,13 +22,48 @@ vi.mock("@/lib/commercial/admin-client", () => ({
         return {
           select: () => ({
             eq: () => ({
-              eq: () => ({
-                maybeSingle: async () => ({ data: null, error: null }),
+              in: async (_col: string, phones: string[]) => ({
+                data: h.existingContacts.filter((c) => phones.includes(c.phone)),
+                error: null,
               }),
             }),
           }),
-          insert: async (row: Record<string, unknown>) => {
-            h.insertedContacts.push(row);
+          update: () => ({
+            eq: () => ({
+              eq: async () => ({ error: null }),
+            }),
+          }),
+          insert: (rows: Array<Record<string, unknown>>) => ({
+            select: async () => {
+              const created = rows.map((row, i) => {
+                h.insertedContacts.push(row);
+                return { id: `new-c-${i + 1}`, phone: row.phone };
+              });
+              return { data: created, error: null };
+            },
+          }),
+        };
+      }
+      if (table === "tags") {
+        return {
+          select: () => ({
+            eq: async () => ({ data: h.existingTags, error: null }),
+          }),
+          insert: (rows: Array<Record<string, unknown>>) => ({
+            select: async () => {
+              const created = rows.map((row, i) => {
+                h.insertedTags.push(row);
+                return { id: `tag-${i + 1}`, name: row.name };
+              });
+              return { data: created, error: null };
+            },
+          }),
+        };
+      }
+      if (table === "contact_tags") {
+        return {
+          upsert: async (rows: Array<{ contact_id: string; tag_id: string }>) => {
+            h.contactTagLinks.push(...rows);
             return { error: null };
           },
         };
@@ -47,7 +86,11 @@ import { POST } from "./route";
 describe("POST /api/switch/import", () => {
   beforeEach(() => {
     h.requireRole.mockReset();
+    h.existingContacts = [];
     h.insertedContacts = [];
+    h.existingTags = [];
+    h.insertedTags = [];
+    h.contactTagLinks = [];
     h.jobs = [];
   });
 
@@ -68,7 +111,7 @@ describe("POST /api/switch/import", () => {
     expect((await res.json()).code).toBe("CONSENT_ATTESTATION_REQUIRED");
   });
 
-  it("normalizes E.164 phones, logs consent, and emits failed-rows CSV", async () => {
+  it("normalizes E.164 phones, logs desper_switch consent, attaches tags, and emits failed-rows CSV", async () => {
     h.requireRole.mockResolvedValue({ accountId: "acc-1", userId: "u1", role: "admin" });
     const res = await POST(
       new Request("http://localhost/api/switch/import", {
@@ -78,7 +121,7 @@ describe("POST /api/switch/import", () => {
           duplicateRule: "skip",
           consentAttested: true,
           rows: [
-            { phone: "9820000101", name: "Raj" },
+            { phone: "9820000101", name: "Raj", tags: ["VIP"] },
             { phone: "invalid", name: "Bad" },
           ],
         }),
@@ -90,6 +133,30 @@ describe("POST /api/switch/import", () => {
     expect(json.failedRows).toBe(1);
     expect(json.failedCsv).toContain("invalid");
     expect(h.insertedContacts[0].consent_status).toBe("opted_in");
+    expect(h.insertedContacts[0].consent_source).toBe("desper_switch:interakt");
+    expect(h.insertedTags).toHaveLength(1);
+    expect(h.contactTagLinks).toEqual([{ contact_id: "new-c-1", tag_id: "tag-1" }]);
     expect(h.jobs).toHaveLength(1);
+  });
+
+  it("merges tags onto existing contacts when duplicateRule is merge_tags", async () => {
+    h.requireRole.mockResolvedValue({ accountId: "acc-1", userId: "u1", role: "admin" });
+    h.existingContacts = [{ id: "existing-1", phone: "919820000101", name: "Raj" }];
+    const res = await POST(
+      new Request("http://localhost/api/switch/import", {
+        method: "POST",
+        body: JSON.stringify({
+          sourcePlatform: "wati",
+          duplicateRule: "merge_tags",
+          consentAttested: true,
+          rows: [{ phone: "9820000101", name: "Raj", tags: ["Migrated"] }],
+        }),
+      }),
+    );
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.importedRows).toBe(0);
+    expect(json.skippedDupes).toBe(1);
+    expect(h.contactTagLinks).toEqual([{ contact_id: "existing-1", tag_id: "tag-1" }]);
   });
 });

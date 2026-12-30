@@ -114,6 +114,18 @@ describe("proxy — referral cookie and preview guard", () => {
     expect(setCookie).toMatch(/Secure/i);
   });
 
+  it("preserves desper_ref cookie even when Supabase SSR refreshes auth cookies", async () => {
+    mockUser = { id: "user-1" };
+    refreshedCookies = [ROTATED];
+
+    const res = await proxy(
+      new NextRequest("https://app.test/?ref=agency_keep1"),
+    );
+
+    expect(res.cookies.get(ROTATED.name)?.value).toBe(ROTATED.value);
+    expect(res.cookies.get(REFERRAL_COOKIE_NAME)?.value).toBe("AGENCY_KEEP1");
+  });
+
   it("ignores NEXT_PUBLIC_UI_PREVIEW when NODE_ENV is production", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("NEXT_PUBLIC_UI_PREVIEW", "true");

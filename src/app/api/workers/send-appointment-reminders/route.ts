@@ -98,6 +98,17 @@ async function handleReminders(request: Request) {
       ? providerJoin[0]?.name || "Doctor"
       : providerJoin?.name || "Doctor";
 
+    const claimStamp = new Date().toISOString();
+    const { data: claimed } = await admin
+      .from("appointments")
+      .update({ reminder_sent_at: claimStamp })
+      .eq("id", row.id)
+      .eq("account_id", row.account_id)
+      .is("reminder_sent_at", null)
+      .select("id")
+      .maybeSingle();
+    if (!claimed) continue;
+
     const res = await sendAppointmentWhatsAppNotice({
       admin,
       accountId: row.account_id,
@@ -116,21 +127,18 @@ async function handleReminders(request: Request) {
     });
 
     if (res.sent) {
-      await admin
-        .from("appointments")
-        .update({ reminder_sent_at: new Date().toISOString() })
-        .eq("id", row.id)
-        .eq("account_id", row.account_id);
       sent24h++;
     } else if (res.skippedReason === "opted_out") {
-      // Stamp so opted-out patients aren't re-scanned repeatedly
-      await admin
-        .from("appointments")
-        .update({ reminder_sent_at: new Date().toISOString() })
-        .eq("id", row.id)
-        .eq("account_id", row.account_id);
+      // Keep claim stamp so opted-out patients aren't re-scanned repeatedly
       skippedOptedOut++;
     } else {
+      // Release claim on transient/unconfigured send failure so next cron retries.
+      await admin
+        .from("appointments")
+        .update({ reminder_sent_at: null })
+        .eq("id", row.id)
+        .eq("account_id", row.account_id)
+        .eq("reminder_sent_at", claimStamp);
       skippedOther++;
     }
   }
@@ -175,6 +183,17 @@ async function handleReminders(request: Request) {
         ? providerJoin[0]?.name || "Doctor"
         : providerJoin?.name || "Doctor";
 
+      const claimStamp = new Date().toISOString();
+      const { data: claimed } = await admin
+        .from("appointments")
+        .update({ reminder_1h_sent_at: claimStamp })
+        .eq("id", row.id)
+        .eq("account_id", row.account_id)
+        .is("reminder_1h_sent_at", null)
+        .select("id")
+        .maybeSingle();
+      if (!claimed) continue;
+
       const res = await sendAppointmentWhatsAppNotice({
         admin,
         accountId: row.account_id,
@@ -187,26 +206,22 @@ async function handleReminders(request: Request) {
         bookingCode: row.booking_code,
         slotStartIso: row.slot_start,
         timezone: settings?.timezone || "Asia/Kolkata",
-        templateName: null,
+        templateName: settings?.reminder_template_name ?? null,
         templateLanguage: settings?.template_language || "en",
         kind: "reminder_1h",
       });
 
       if (res.sent) {
-        await admin
-          .from("appointments")
-          .update({ reminder_1h_sent_at: new Date().toISOString() })
-          .eq("id", row.id)
-          .eq("account_id", row.account_id);
         sent1h++;
       } else if (res.skippedReason === "opted_out") {
-        await admin
-          .from("appointments")
-          .update({ reminder_1h_sent_at: new Date().toISOString() })
-          .eq("id", row.id)
-          .eq("account_id", row.account_id);
         skippedOptedOut++;
       } else {
+        await admin
+          .from("appointments")
+          .update({ reminder_1h_sent_at: null })
+          .eq("id", row.id)
+          .eq("account_id", row.account_id)
+          .eq("reminder_1h_sent_at", claimStamp);
         skippedOther++;
       }
     }

@@ -104,6 +104,15 @@ export async function notifyWaitlistForFreedSlot(
   }>(admin, input.accountId, { columns: 'phone_number_id, access_token' });
 
   const accessToken = cfg?.access_token ? decrypt(cfg.access_token) : null;
+  if (!cfg?.phone_number_id || !accessToken) {
+    // Do not transition patients to `offered` when WhatsApp isn't configured,
+    // otherwise they stay stranded and can never receive a later offer.
+    const skippedOptedOut = candidates.filter(
+      (row) => row.contact_id && optedOutSet.has(row.contact_id),
+    ).length;
+    return { matched: candidates.length, notified: 0, skippedOptedOut };
+  }
+
   const offerText = buildWaitlistOfferMessage({
     clinicName,
     providerName,
@@ -121,7 +130,8 @@ export async function notifyWaitlistForFreedSlot(
       continue;
     }
 
-    await admin
+    // Atomically claim `waiting` -> `offered` before sending to prevent duplicate offers.
+    const { data: claimed } = await admin
       .from('appointment_waitlist')
       .update({
         status: 'offered',
@@ -133,20 +143,37 @@ export async function notifyWaitlistForFreedSlot(
       })
       .eq('id', row.id)
       .eq('account_id', input.accountId)
-      .eq('status', 'waiting');
+      .eq('status', 'waiting')
+      .select('id')
+      .maybeSingle();
 
-    if (cfg?.phone_number_id && accessToken) {
-      try {
-        await sendTextMessage({
-          phoneNumberId: cfg.phone_number_id,
-          accessToken,
-          to: row.patient_phone,
-          text: offerText,
-        });
-        notified += 1;
-      } catch (err) {
-        console.warn('[waitlist] WhatsApp offer send failed:', err);
-      }
+    if (!claimed) continue;
+
+    try {
+      await sendTextMessage({
+        phoneNumberId: cfg.phone_number_id,
+        accessToken,
+        to: row.patient_phone.replace(/\D+/g, ''),
+        text: offerText,
+      });
+      notified += 1;
+    } catch (err) {
+      // Revert back to `waiting` so patients outside Meta's 24h window or hit by
+      // transient errors are not permanently stranded in `offered`.
+      console.warn('[waitlist] WhatsApp offer send failed (reverted to waiting):', err);
+      await admin
+        .from('appointment_waitlist')
+        .update({
+          status: 'waiting',
+          offered_provider_id: null,
+          offered_slot_start: null,
+          offered_slot_end: null,
+          offered_at: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', row.id)
+        .eq('account_id', input.accountId)
+        .eq('status', 'offered');
     }
   }
 

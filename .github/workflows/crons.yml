@@ -1,7 +1,11 @@
 name: Scheduled Jobs (Free Cron)
 
-# Hourly runner (~720 min/mo) — stays well inside GitHub's 2,000 free
-# minutes/month on private repos and replaces paid Vercel Pro crons ($20/mo).
+# Hourly runner at :30 UTC (~720 min/mo) — stays well inside GitHub's 2,000 free
+# minutes/month on private repos, hits 02:30 UTC (8:00 AM IST sharp) for daily
+# clinic owner reports, and replaces paid Vercel Pro crons ($20/mo).
+#
+# NOTE: Do NOT set ASYNC_WEBHOOK_QUEUE=true unless you add a separate 1-minute
+# external scheduler calling /api/workers/process-webhooks (hourly is too slow).
 #
 # Required GitHub Repository Secrets (Settings -> Secrets and variables -> Actions):
 #   APP_BASE_URL   e.g. https://app.yourdomain.com (no trailing slash)
@@ -10,7 +14,7 @@ name: Scheduled Jobs (Free Cron)
 # Until both secrets are configured, the job skips cleanly instead of failing.
 on:
   schedule:
-    - cron: '0 * * * *'
+    - cron: '30 * * * *'
   workflow_dispatch:
 
 concurrency:

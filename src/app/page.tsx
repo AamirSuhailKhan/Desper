@@ -11,7 +11,7 @@ import { BRAND } from "@/lib/brand";
 import { resolveSiteUrl } from "@/lib/site-url";
 
 const description =
-  "Manage customer WhatsApp conversations, CRM records, sales pipelines and follow-ups from one connected workspace.";
+  "Zero-markup WhatsApp workspace for shared team inbox, in-chat appointment booking, number safety checks, sales boards, and cost control.";
 
 export const metadata: Metadata = {
   title: { absolute: `${BRAND.name} — WhatsApp CRM & Shared Team Inbox` },

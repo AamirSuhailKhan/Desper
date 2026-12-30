@@ -46,7 +46,10 @@ export async function GET(request: Request) {
       .lte('run_at', new Date().toISOString())
       .order('run_at', { ascending: true })
       .limit(PAGE_SIZE)
-    if (error) return NextResponse.json({ error: error.message, processed }, { status: 500 })
+    if (error) {
+      console.error('[automations/cron] due query failed:', error.message)
+      return NextResponse.json({ error: 'Automation scan failed', processed }, { status: 500 })
+    }
 
     let claimed = 0
     for (const row of due ?? []) {

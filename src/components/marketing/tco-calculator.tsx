@@ -223,7 +223,7 @@ export function TcoCalculator({ compact = false }: { compact?: boolean }) {
                   value={refCode}
                   onChange={(e) => setRefCode(e.target.value)}
                   maxLength={32}
-                  placeholder="ZEST-..."
+                  placeholder="DESPER-..."
                   className="h-8 w-full rounded-md border border-border bg-background px-2 font-mono text-xs uppercase text-foreground"
                 />
               </label>
@@ -314,7 +314,7 @@ export function TcoCalculator({ compact = false }: { compact?: boolean }) {
                 className={cn(
                   "font-semibold tabular-nums",
                   selectedVendor.annualSavingsVsVendorInr >= 0
-                    ? "text-[#15803D]"
+                    ? "text-[#17181A]"
                     : "text-danger",
                 )}
               >
@@ -361,7 +361,7 @@ export function TcoCalculator({ compact = false }: { compact?: boolean }) {
                     <td
                       className={cn(
                         "px-3 py-3 text-right font-semibold whitespace-nowrap",
-                        comp.annualSavingsVsVendorInr >= 0 ? "text-[#15803D]" : "text-danger",
+                        comp.annualSavingsVsVendorInr >= 0 ? "text-[#17181A]" : "text-danger",
                       )}
                     >
                       {comp.annualSavingsVsVendorInr >= 0 ? "+" : ""}
