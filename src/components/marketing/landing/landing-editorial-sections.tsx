@@ -127,11 +127,11 @@ export function LandingCapabilitiesBento() {
                 </div>
               </div>
               <h3 className="mt-4 font-display text-2xl font-bold tracking-[-0.03em] text-[#17181A]">
-                One shared inbox instead of passing one phone around.
+                One inbox for your whole team.
               </h3>
               <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#62666D]">
-                Every teammate signs in from their own laptop or phone, assigns chats cleanly, and
-                keeps private internal notes right beside the customer conversation.
+                Everyone replies from their own phone or laptop. Assign chats clearly and keep
+                private team notes customers never see.
               </p>
             </div>
 
@@ -174,13 +174,17 @@ export function LandingCapabilitiesBento() {
                 <CalendarDays className="size-4" aria-hidden="true" />
               </span>
               <h3 className="mt-4 font-display text-2xl font-bold tracking-[-0.03em] text-[#17181A]">
-                Book patient and client appointments right in chat.
+                Easy appointment booking.
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#62666D]">
-                Let customers pick doctor slots inside WhatsApp or via a booking link—with 24h and
-                1h reminders, self-service reschedule, smart waitlist auto-fill, no-show recovery,
-                and an 8 AM daily owner report.
+                Customers pick a slot right in WhatsApp or via a simple link—no double-booking,
+                fewer missed visits.
               </p>
+              <ul className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-medium text-[#17181A]">
+                <li className="rounded-md bg-[#F4F5F7] px-2 py-1">24h &amp; 1h reminders</li>
+                <li className="rounded-md bg-[#F4F5F7] px-2 py-1">Waitlist auto-fill</li>
+                <li className="rounded-md bg-[#F4F5F7] px-2 py-1">8 AM daily report</li>
+              </ul>
             </div>
 
             <div className="mt-7 rounded-xl border border-[#DDE0E4] bg-[#FCFCFD] p-4">
@@ -226,11 +230,11 @@ export function LandingCapabilitiesBento() {
                 <Bell className="size-4" aria-hidden="true" />
               </span>
               <h3 className="mt-4 font-display text-2xl font-bold tracking-[-0.03em] text-[#17181A]">
-                Broadcast safely and follow up for free.
+                Send updates safely.
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#62666D]">
-                Check every campaign with a pre-send number safety score, group delivered-unread or
-                replied chats without paying extra, and honor STOP opt-outs automatically.
+                See a safety score before every blast. Sort who read or replied for free, and STOP
+                opt-outs are handled automatically.
               </p>
             </div>
 
@@ -274,11 +278,11 @@ export function LandingCapabilitiesBento() {
                 <MessageSquare className="size-4" aria-hidden="true" />
               </span>
               <h3 className="mt-4 font-display text-2xl font-bold tracking-[-0.03em] text-[#17181A]">
-                Track every deal from WhatsApp ad to closed sale.
+                Track every customer and sale.
               </h3>
               <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#62666D]">
-                Move customers from first chat to booked visit or won order—and see which WhatsApp
-                ads turn into confirmed revenue with INR and USD totals kept separate.
+                See new enquiries, booked visits, and paid orders in clear columns—and know which
+                WhatsApp ads bring real customers.
               </p>
             </div>
 
@@ -322,12 +326,11 @@ export function LandingCapabilitiesBento() {
                   <span>Optional on Growth plans and above</span>
                 </div>
                 <h3 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-[#17181A]">
-                  Draft faster replies, keep people in control.
+                  Faster replies, always your call.
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#62666D]">
-                  Turn on our optional smart assistant to suggest polite answers for common
-                  questions about prices, timings, or addresses—your team reviews before sending,
-                  and takes over instantly whenever needed.
+                  Turn on optional suggested answers for common questions like prices, timings, or
+                  address. Your team reviews every reply before it sends.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2.5">
@@ -1001,22 +1004,21 @@ export function LandingMessagingCosts() {
               Keep more of what you earn
             </p>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] text-balance text-[#17181A] sm:text-5xl">
-              Clear separation between software fees and WhatsApp charges.
+              Simple costs. No hidden markup.
             </h2>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-[#62666D]">
-              We do not bundle hidden message markups into a prepaid wallet. Every part of your
-              monthly cost stays separate and easy to verify before you subscribe.
+              Pay Desper one flat fee. WhatsApp message charges go straight to Meta at official
+              rates—no prepaid wallet lock-in.
             </p>
 
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-[#DDE0E4] bg-white p-5">
                 <p className="text-xs font-semibold text-[#62666D]">1. Paid to Desper</p>
                 <p className="mt-1.5 font-display text-lg font-bold text-[#17181A]">
-                  Flat workspace fee
+                  Flat monthly fee
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#62666D]">
-                  Covers your shared inbox, booking with waitlist, number safety checks, free
-                  follow-up groups, and sales boards by plan tier.
+                  Inbox, booking, waitlist, safety checks, follow-up groups, and sales board.
                 </p>
               </div>
               <div className="rounded-xl border border-[#FFD426] bg-[#FFF4C2]/65 p-5">
@@ -1025,28 +1027,25 @@ export function LandingMessagingCosts() {
                   Official message rates
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#17181A]/80">
-                  Desper adds 0% markup. Utility starter templates help avoid surprise promo rates,
-                  and Meta publishes 1,000 free monthly replies per number.
+                  0% markup. Meta gives 1,000 free monthly replies per number before billing extras.
                 </p>
               </div>
               <div className="rounded-xl border border-[#DDE0E4] bg-white p-5">
                 <p className="text-xs font-semibold text-[#62666D]">3. Taxes</p>
                 <p className="mt-1.5 font-display text-lg font-bold text-[#17181A]">
-                  GST or local taxes
+                  GST or local tax
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#62666D]">
-                  Indian subscriptions and local messaging exclude 18% GST. International USD
-                  billing may carry applicable local taxes.
+                  India plans exclude 18% GST. International USD plans may add local taxes.
                 </p>
               </div>
               <div className="rounded-xl border border-[#DDE0E4] bg-white p-5">
-                <p className="text-xs font-semibold text-[#62666D]">4. Optional services</p>
+                <p className="text-xs font-semibold text-[#62666D]">4. Optional extras</p>
                 <p className="mt-1.5 font-display text-lg font-bold text-[#17181A]">
-                  Only if you choose them
+                  Only if you want them
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#62666D]">
-                  One-time guided setup (₹2,499 + GST / $29, free on annual Growth+) and optional
-                  smart assistant usage billed by your own provider account.
+                  1:1 guided setup (₹2,499 + GST / $29, free on annual Growth+) and optional AI.
                 </p>
               </div>
             </div>
@@ -1112,7 +1111,7 @@ export function LandingMessagingCosts() {
               href="/calculator"
               className="mt-6 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#FFD426] px-4 text-xs font-semibold text-[#17181A] transition-[background-color,transform] hover:bg-[#F2C313] active:scale-[0.98]"
             >
-              <span>Run free Bill Leak Audit</span>
+              <span>Check my savings</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
             <p className="mt-3 text-[11px] leading-relaxed text-[#62666D]">

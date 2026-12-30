@@ -253,9 +253,8 @@ export function LandingHeroWorkspace() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#62666D] sm:text-lg">
-            Manage customer chats, automate bookings, protect your WhatsApp number, and track sales
-            from ads to orders in one{" "}
-            <span className="whitespace-nowrap">zero-markup</span> workspace.
+            Reply faster on WhatsApp, book appointments, send safe follow-ups, and track every
+            customer in one simple place.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -275,8 +274,7 @@ export function LandingHeroWorkspace() {
           </div>
 
           <p className="mt-4 text-xs text-[#62666D]">
-            14-day free trial · No credit card required · 0% message markup · Built-in number safety
-            checks
+            14-day free trial · No credit card · 0% extra message fee · Easy setup
           </p>
         </motion.div>
 

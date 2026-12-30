@@ -98,6 +98,26 @@ const RESOURCE_ITEMS = [
   },
 ] as const;
 
+const SOLUTION_SHORT_DESCS: Record<string, string> = {
+  "real-estate": "Brokers, visits & 2BHK/3BHK leads",
+  coaching: "Admissions, fees & demo follow-ups",
+  agencies: "Ad leads & up to 10 client numbers",
+  ecommerce: "Sizing, orders & buyer updates",
+  "local-businesses": "Doctor slots, reminders & waitlist",
+  "service-businesses": "Quotes, calls & repeat reminders",
+};
+
+const MORE_TEMPLATE_LINKS = [
+  { slug: "spas-salons", label: "Salons & Spas" },
+  { slug: "restaurants-food", label: "Restaurants" },
+  { slug: "travel-tourism", label: "Travel & Tours" },
+  { slug: "health-wellness", label: "Health & Wellness" },
+  { slug: "beauty-cosmetics", label: "Beauty & Skincare" },
+  { slug: "automotive-dealers", label: "Car & Bike Dealers" },
+  { slug: "home-decor", label: "Home Decor" },
+  { slug: "interior-b2b-closer", label: "Interior & B2B" },
+] as const;
+
 const SOLUTION_ICONS: Record<string, typeof Building2> = {
   "real-estate": Building2,
   coaching: GraduationCap,
@@ -267,7 +287,7 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
                     animate={{ opacity: 1, y: 0 }}
                     exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
                     transition={{ duration: DURATION.fast, ease: EASING.emphasizedOut }}
-                    className="absolute top-full left-0 mt-2 w-[500px] rounded-2xl border border-[#DADCE0] bg-white p-2 shadow-[0_20px_44px_-16px_rgba(23,24,26,0.14)]"
+                    className="absolute top-full left-0 mt-2 w-[560px] rounded-2xl border border-[#DDE0E4] bg-white p-2.5 shadow-[0_20px_44px_-16px_rgba(23,24,26,0.14)]"
                   >
                     <div className="grid grid-cols-2 gap-1">
                       {SOLUTIONS_CATALOG.map((vertical) => {
@@ -277,29 +297,56 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
                             key={vertical.slug}
                             href={`/solutions/${vertical.slug}`}
                             onClick={() => setOpenMenu(null)}
-                            className="flex items-start gap-2.5 rounded-xl p-3 transition-colors hover:bg-[#F4F5F6]"
+                            className="flex items-start gap-2.5 rounded-xl p-2.5 transition-colors hover:bg-[#F4F5F7]"
                           >
-                            <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#E4E7EB] text-[#17181A]">
+                            <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#E5E7EB] text-[#17181A]">
                               <Icon className="size-4" aria-hidden="true" />
                             </span>
                             <span>
                               <span className="block text-sm font-semibold text-[#17181A]">
-                                {vertical.shortLabel}
+                                {vertical.slug === "local-businesses"
+                                  ? "Clinics & Local"
+                                  : vertical.slug === "agencies"
+                                    ? "Marketing Agencies"
+                                    : vertical.slug === "ecommerce"
+                                      ? "Online Stores"
+                                      : vertical.slug === "service-businesses"
+                                        ? "Home & Services"
+                                        : vertical.shortLabel}
                               </span>
-                              <span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-[#62666D]">
-                                {vertical.audience}
+                              <span className="mt-0.5 block text-[11px] leading-snug text-[#62666D]">
+                                {SOLUTION_SHORT_DESCS[vertical.slug] ?? vertical.audience}
                               </span>
                             </span>
                           </Link>
                         );
                       })}
                     </div>
+
+                    <div className="mt-2 border-t border-[#E5E7EB] px-2 pt-2.5 pb-1">
+                      <p className="mb-2 text-[10.5px] font-semibold tracking-wider text-[#62666D] uppercase">
+                        More ready-made templates
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {MORE_TEMPLATE_LINKS.map((tpl) => (
+                          <Link
+                            key={tpl.slug}
+                            href={`/solutions?template=${tpl.slug}`}
+                            onClick={() => setOpenMenu(null)}
+                            className="rounded-lg border border-[#DDE0E4] bg-[#FCFCFD] px-2.5 py-1 text-[11.5px] font-medium text-[#17181A] transition-colors hover:border-[#FFD426] hover:bg-[#FFF4C2]"
+                          >
+                            {tpl.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+
                     <Link
                       href="/solutions"
                       onClick={() => setOpenMenu(null)}
-                      className="mt-1 flex items-center justify-between rounded-xl border-t border-[#E4E7EB] px-3 py-2.5 text-xs font-semibold text-[#17181A] transition-colors hover:bg-[#F4F5F6]"
+                      className="mt-2 flex items-center justify-between rounded-xl border-t border-[#E5E7EB] px-3 py-2.5 text-xs font-semibold text-[#17181A] transition-colors hover:bg-[#F4F5F7]"
                     >
-                      <span>View all industry solutions</span>
+                      <span>View all 12 industry solutions</span>
                       <ArrowRight className="size-3.5" aria-hidden="true" />
                     </Link>
                   </motion.div>
@@ -457,6 +504,18 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
                   {vertical.shortLabel}
                 </Link>
               ))}
+              <div className="flex flex-wrap gap-1.5 px-2 pt-2">
+                {MORE_TEMPLATE_LINKS.map((tpl) => (
+                  <Link
+                    key={tpl.slug}
+                    href={`/solutions?template=${tpl.slug}`}
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-lg border border-[#DDE0E4] bg-[#FCFCFD] px-2.5 py-1 text-xs font-medium text-[#17181A]"
+                  >
+                    {tpl.label}
+                  </Link>
+                ))}
+              </div>
             </div>
 
             <div className="space-y-1.5 border-t border-[#E4E7EB] pt-4">

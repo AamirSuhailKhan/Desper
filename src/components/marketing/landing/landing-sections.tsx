@@ -78,43 +78,43 @@ const PLAN_COPY_BY_ID: Record<
   }
 > = {
   starter: {
-    tagline: "For lean two-person teams getting organized on WhatsApp.",
+    tagline: "For small 2-person teams getting started on WhatsApp.",
     highlights: [
-      "1 WhatsApp number (0% markup)",
+      "1 WhatsApp number (0% extra fee)",
       "Up to 2 team members",
-      "Number safety check & follow-up groups",
-      "Utility starters & free-reply meter",
-      "1-click cancel & data export",
+      "Number safety check before sends",
+      "Free follow-up groups",
+      "Cancel anytime & export data",
     ],
   },
   growth: {
-    tagline: "Best fit for growing sales desks, clinics, and coaching teams.",
+    tagline: "Best for clinics, brokers, and coaching teams.",
     highlights: [
-      "1 WhatsApp number (0% markup)",
+      "1 WhatsApp number (0% extra fee)",
       "Up to 5 team members",
-      "In-chat booking, waitlist & 24h + 1h alerts",
-      "8 AM clinic report & no-show recovery",
-      "Ad-to-sale tracking & 15 tasks",
+      "Chat booking & waitlist auto-fill",
+      "24h + 1h alerts & 8 AM report",
+      "See which ads bring sales",
     ],
   },
   business: {
-    tagline: "For busier teams running multiple WhatsApp numbers together.",
+    tagline: "For busy teams using up to 3 WhatsApp numbers.",
     highlights: [
-      "Up to 3 WhatsApp numbers (0% markup)",
+      "Up to 3 WhatsApp numbers",
       "Up to 15 team members",
-      "Everything in Growth + unlimited boards",
-      "Team roles & follow-up groups",
-      "Priority email support",
+      "Everything in Growth included",
+      "Unlimited sales boards & tasks",
+      "Priority email help",
     ],
   },
   agency: {
-    tagline: "For marketing agencies managing up to 10 client numbers.",
+    tagline: "For agencies managing up to 10 client numbers.",
     highlights: [
-      "Up to 10 WhatsApp numbers (0% markup)",
+      "Up to 10 WhatsApp numbers",
       "Up to 25 team members",
-      "Shareable client bill audit & referral links",
-      "20% recurring partner commission",
-      "Dedicated onboarding guidance",
+      "Shareable client savings links",
+      "20% recurring commission",
+      "Dedicated setup help",
     ],
   },
 };
@@ -181,7 +181,7 @@ export function LandingComparePreview({
               href="/calculator"
               className="inline-flex h-10 w-fit items-center gap-1.5 rounded-lg bg-[#FFD426] px-4 text-xs font-semibold whitespace-nowrap text-[#17181A] transition-[background-color,transform] hover:bg-[#F2C313] active:scale-[0.98]"
             >
-              <span>Bill leak audit</span>
+              <span>Savings calculator</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
             <Link

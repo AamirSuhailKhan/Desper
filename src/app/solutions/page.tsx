@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { MarketingShell } from "@/components/marketing/marketing-shell";
+import { SolutionsPlaybooksGrid } from "@/components/marketing/solutions-playbooks-grid";
 import { SOLUTIONS_CATALOG } from "@/lib/commercial/catalogs";
 import { PLAYBOOK_DEFINITIONS } from "@/lib/playbooks/definitions";
 
@@ -69,27 +71,20 @@ export default function SolutionsIndexPage() {
             </p>
           </div>
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {PLAYBOOK_DEFINITIONS.map((pb) => (
-              <div
-                key={pb.slug}
-                className="flex flex-col justify-between rounded-2xl border border-[#DADCE0] bg-white p-5"
-              >
-                <div>
-                  <p className="text-[11px] font-semibold tracking-wide text-[#62666D] uppercase">
-                    {pb.vertical}
-                  </p>
-                  <h3 className="mt-1.5 font-display text-lg font-bold text-[#17181A]">
-                    {pb.name}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#62666D]">{pb.summary}</p>
-                </div>
-                <p className="mt-4 border-t border-[#E4E7EB] pt-3 text-[11px] text-[#62666D]">
-                  {pb.stages.length} stages · {pb.quickReplies.length} quick replies · Draft flow
-                </p>
+          <Suspense
+            fallback={
+              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {PLAYBOOK_DEFINITIONS.map((pb) => (
+                  <div
+                    key={pb.slug}
+                    className="h-44 rounded-2xl border border-[#DDE0E4] bg-white p-5"
+                  />
+                ))}
               </div>
-            ))}
-          </div>
+            }
+          >
+            <SolutionsPlaybooksGrid playbooks={PLAYBOOK_DEFINITIONS} />
+          </Suspense>
 
           <p className="mt-6 rounded-xl border border-[#DADCE0] bg-[#F4F5F6] p-4 text-xs leading-relaxed text-[#62666D]">
             <strong className="font-semibold text-[#17181A]">Honest note on scope:</strong> Desper
