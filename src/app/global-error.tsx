@@ -21,28 +21,28 @@ export default function GlobalError({
           padding: "24px",
           textAlign: "center",
           fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-          backgroundColor: "#F4F5F6",
-          color: "#17181A",
+          backgroundColor: "#F5F6F8",
+          color: "#141518",
         }}
       >
         <div
           style={{
             maxWidth: "460px",
             width: "100%",
-            borderRadius: "16px",
-            border: "1px solid #DADCE0",
+            borderRadius: "24px",
+            border: "1px solid #DCE0E8",
             backgroundColor: "#FFFFFF",
             padding: "40px 32px",
-            boxShadow: "0 1px 3px rgba(23,24,26,0.06)",
+            boxShadow: "0 20px 50px -24px rgba(20,21,24,0.14)",
           }}
         >
           <p
             style={{
               margin: "0 0 12px",
               fontSize: "20px",
-              fontWeight: 700,
+              fontWeight: 600,
               letterSpacing: "-0.03em",
-              color: "#17181A",
+              color: "#141518",
             }}
           >
             Desper
@@ -51,8 +51,8 @@ export default function GlobalError({
             style={{
               margin: "0 0 10px",
               fontSize: "26px",
-              lineHeight: 1.2,
-              fontWeight: 700,
+              lineHeight: 1.15,
+              fontWeight: 500,
               letterSpacing: "-0.03em",
             }}
           >
@@ -63,7 +63,7 @@ export default function GlobalError({
               margin: "0 0 28px",
               fontSize: "14px",
               lineHeight: 1.6,
-              color: "#62666D",
+              color: "#52555E",
             }}
           >
             Please try again in a moment. Your customer messages and saved workspace records remain safe.
@@ -77,8 +77,8 @@ export default function GlobalError({
                 padding: "0 22px",
                 borderRadius: "9999px",
                 border: "none",
-                backgroundColor: "#FFD426",
-                color: "#17181A",
+                backgroundColor: "#FACC15",
+                color: "#141518",
                 fontSize: "14px",
                 fontWeight: 600,
                 cursor: "pointer",
@@ -94,11 +94,11 @@ export default function GlobalError({
                 height: "42px",
                 padding: "0 22px",
                 borderRadius: "9999px",
-                border: "1px solid #DADCE0",
-                backgroundColor: "#E4E7EB",
-                color: "#17181A",
+                border: "1px solid #D4DAE4",
+                backgroundColor: "#E8ECF2",
+                color: "#141518",
                 fontSize: "14px",
-                fontWeight: 600,
+                fontWeight: 500,
                 textDecoration: "none",
               }}
             >

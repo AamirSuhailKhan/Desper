@@ -7,9 +7,9 @@ export function ZestFooter() {
   const year = new Date().getUTCFullYear();
 
   return (
-    <footer className="relative overflow-hidden border-t border-[#DDE0E4] bg-[#F4F5F7] text-[#17181A]">
-      <div className="mx-auto max-w-6xl px-5 pt-16 pb-10 sm:px-8">
-        <div className="grid gap-12 border-b border-[#DDE0E4] pb-12 lg:grid-cols-[1.3fr_2fr]">
+    <footer className="relative overflow-hidden border-t border-[#E2E5EC] bg-[#F4F5F7] text-[#18181B]">
+      <div className="mx-auto max-w-[1280px] px-5 pt-16 pb-10 sm:px-8">
+        <div className="grid gap-12 border-b border-[#E2E5EC] pb-12 lg:grid-cols-[1.3fr_2fr]">
           <div className="max-w-xs space-y-4">
             <Link
               href="/"
@@ -46,14 +46,14 @@ export function ZestFooter() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#how-it-works" className="transition-colors hover:text-[#17181A]">
+                  <Link href="/#platform" className="transition-colors hover:text-[#18181B]">
                     How it works
                   </Link>
                 </li>
                 <li>
                   <Link
                     href="/demo"
-                    className="font-semibold text-[#17181A] underline decoration-[#FFD426] decoration-2 underline-offset-4 transition-colors hover:decoration-[#17181A]"
+                    className="font-medium text-[#18181B] underline decoration-[#FACC15] decoration-2 underline-offset-4 transition-colors hover:decoration-[#18181B]"
                   >
                     Product tour
                   </Link>
@@ -173,7 +173,7 @@ export function ZestFooter() {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none overflow-hidden text-center font-display text-[clamp(4.5rem,18vw,13rem)] leading-[0.78] font-extrabold tracking-[-0.06em] text-[#17181A]/[0.04] -mb-2"
+        className="pointer-events-none select-none overflow-hidden text-center font-display text-[clamp(4.5rem,18vw,13rem)] leading-[0.78] font-medium tracking-[-0.06em] text-[#18181B]/[0.045] -mb-2"
       >
         Desper
       </div>

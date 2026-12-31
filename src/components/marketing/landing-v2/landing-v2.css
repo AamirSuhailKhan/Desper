@@ -1,0 +1,217 @@
+/* Desper Landing v2 — Isolated bright Yellow + Light Grey + Light Silver system */
+.lv2 {
+  overflow-x: clip;
+  --lv2-white: #FFFFFF;
+  --lv2-grey: #F4F5F7;
+  --lv2-silver: #E6E9EF;
+  --lv2-silver-deep: #DCE0E8;
+  --lv2-border: #D4D9E2;
+  --lv2-silver-top: #F9FAFC;
+  --lv2-silver-bot: #EBEEF4;
+  --lv2-bubble-out: #F8F7F2;
+  --lv2-bubble-out-border: #E6E2D3;
+  --lv2-yellow: #FACC15;
+  --lv2-yellow-hover: #EAB308;
+  --lv2-ink: #18181B;
+  --lv2-body: #52525B;
+  /* Darkened slightly from #71717A (4.43:1 on #F4F5F7) to pass WCAG AA cleanly (5.6:1+ on #F4F5F7) */
+  --lv2-caption: #5E626A;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.lv2 main [id] {
+  scroll-margin-top: 96px;
+}
+
+.lv2-band {
+  padding-block: clamp(56px, 7.5vw, 120px);
+}
+
+.lv2-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural light-silver grid behind split hero */
+.lv2-hero-grid {
+  background-image:
+    radial-gradient(ellipse 70% 62% at 68% 36%, rgba(230, 233, 239, 0.72) 0%, rgba(244, 245, 247, 0.25) 52%, transparent 78%),
+    linear-gradient(to right, rgba(220, 224, 232, 0.52) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(220, 224, 232, 0.52) 1px, transparent 1px);
+  background-size: 100% 100%, 44px 44px, 44px 44px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
+}
+
+/* Subtle dot-grid + metallic radial backdrop behind Dual Simulator phone frame */
+.lv2-sim-backdrop {
+  background-color: #F4F5F7;
+  background-image:
+    radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.92) 0%, rgba(230, 233, 239, 0.55) 48%, rgba(244, 245, 247, 0.95) 85%),
+    radial-gradient(circle, rgba(212, 217, 226, 0.9) 1px, transparent 1px);
+  background-size: 100% 100%, 20px 20px;
+}
+
+/* Metallic light-silver outer mockup bezel */
+.lv2-bezel {
+  background: linear-gradient(180deg, #F9FAFC 0%, #EBEEF4 100%);
+  border: 1px solid #DCE0E8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 28px 64px -32px rgba(24, 24, 27, 0.14),
+    0 8px 20px -12px rgba(24, 24, 27, 0.08);
+}
+
+.lv2-silver-band {
+  background: linear-gradient(180deg, #F9FAFC 0%, #EBEEF4 100%);
+}
+
+/* Subtle 1px silver link underline that smoothly shifts to Brand Yellow on hover */
+.lv2-link {
+  text-decoration: underline;
+  text-decoration-color: #D4D9E2;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.lv2-link:hover {
+  text-decoration-color: #EAB308;
+}
+
+/* Custom silver-and-yellow slider with 44px transparent touch hit area */
+.lv2-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lv2-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.lv2-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.lv2-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 2.5px solid #EAB308;
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.14);
+  transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), box-shadow 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.lv2-slider::-webkit-slider-thumb:hover,
+.lv2-slider:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.1);
+}
+
+.lv2-slider:active::-webkit-slider-thumb {
+  transform: scale(1.22);
+  box-shadow: 0 3px 10px rgba(24, 24, 27, 0.18), 0 0 0 4px rgba(250, 204, 21, 0.25);
+}
+
+.lv2-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 2.5px solid #EAB308;
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.14);
+  transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), box-shadow 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.lv2-slider:active::-moz-range-thumb {
+  transform: scale(1.22);
+  box-shadow: 0 3px 10px rgba(24, 24, 27, 0.18), 0 0 0 4px rgba(250, 204, 21, 0.25);
+}
+
+.lv2-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 5px #18181B;
+}
+
+.lv2-slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 5px #18181B;
+}
+
+/* Monochrome stack marquee — 90s linear infinite, pauses smoothly on hover */
+@keyframes lv2-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.lv2-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: lv2-marquee 42s linear infinite;
+}
+
+.lv2-marquee-wrap:hover .lv2-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes lv2-live-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.88);
+  }
+}
+
+.lv2-dot-pulse {
+  animation: lv2-live-pulse 2s ease-in-out infinite;
+}
+
+@keyframes lv2-typing-dot {
+  0%, 80%, 100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.lv2-typing-dot {
+  animation: lv2-typing-dot 0.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv2-dot-pulse,
+  .lv2-typing-dot {
+    animation: none !important;
+  }
+  .lv2-marquee-track {
+    animation: none !important;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .lv2 * {
+    scroll-behavior: auto !important;
+  }
+}

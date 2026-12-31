@@ -1,0 +1,103 @@
+{
+ "schema": 1,
+ "tool": "figure-studio",
+ "version": "0.1.0",
+ "name": "desper-billing",
+ "status": "pass",
+ "medium": "doc.inline",
+ "style": "editorial-hairline",
+ "gates": {
+  "struct": "pass",
+  "geom": "pass",
+  "type": "pass",
+  "color": "pass",
+  "medium": "pass",
+  "style": "pass"
+ },
+ "figure": {
+  "width": 622.42,
+  "height": 366.22,
+  "unit": "px",
+  "widthMm": 164.7,
+  "heightMm": 96.9,
+  "labelSize": 15,
+  "smallestText": 12,
+  "density": "normal",
+  "pattern": "compare",
+  "flow": "right",
+  "bands": 1,
+  "nodes": 8,
+  "edges": 1,
+  "groups": 2,
+  "notes": 0,
+  "labelUnits": 94,
+  "longestLabel": 14
+ },
+ "layout": {
+  "chosen": "right/w1",
+  "reason": "the only arrangement that fits this medium",
+  "candidates": [
+   {
+    "variant": "right/w1",
+    "labelSize": 15,
+    "density": "normal",
+    "fits": true,
+    "width": 622.4,
+    "height": 366.2,
+    "score": 0.55,
+    "crossings": 0,
+    "bends": 0,
+    "parts": {
+     "length": 0.55
+    }
+   }
+  ],
+  "auto": {
+   "tried": [
+    "label sizes down to 13"
+   ],
+   "stillOff": [],
+   "summary": "Tried automatically: label sizes down to 13. Nothing left to fix in the layout."
+  }
+ },
+ "fonts": {
+  "used": [
+   "Arial"
+  ],
+  "outlinedGlyphs": 0,
+  "liveFallbackRuns": 0
+ },
+ "pen": {
+  "tool": "clean",
+  "maxDisplacement": 0,
+  "limit": 0
+ },
+ "mediumNote": {
+  "status": "house",
+  "caveat": null
+ },
+ "checks": {
+  "automated": [
+   "struct",
+   "geom",
+   "type",
+   "color",
+   "medium",
+   "style"
+  ],
+  "visual": "not-reviewed"
+ },
+ "diagnostics": [],
+ "outputs": {
+  "html": "C:\\Users\\aamir\\OneDrive\\Desktop\\BriefDock\\wacrm-main\\public\\diagrams\\out\\desper-billing.html",
+  "svg": "C:\\Users\\aamir\\OneDrive\\Desktop\\BriefDock\\wacrm-main\\public\\diagrams\\out\\desper-billing.svg",
+  "scene": "C:\\Users\\aamir\\OneDrive\\Desktop\\BriefDock\\wacrm-main\\public\\diagrams\\out\\desper-billing.scene.json"
+ },
+ "exports": [
+  {
+   "format": "html",
+   "bytes": 591821,
+   "engine": true
+  }
+ ]
+}

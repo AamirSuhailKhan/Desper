@@ -1,34 +1,27 @@
 import type { ReactNode } from "react";
-import { LenisProvider } from "@/components/marketing/lenis-provider";
-import { ZestFooter } from "@/components/marketing/zest-footer";
-import { ZestGlobalBackground } from "@/components/marketing/zest-global-background";
-import { ZestNavbar } from "@/components/marketing/zest-navbar";
+import { StudioFooter } from "@/components/marketing/studio/studio-footer";
+import { StudioNavbar } from "@/components/marketing/studio/studio-navbar";
+import "@/components/marketing/studio/studio.css";
 
 export function MarketingShell({
   children,
-  heroOverlay = false,
 }: {
   children: ReactNode;
   heroOverlay?: boolean;
 }) {
   return (
-    <LenisProvider>
-      <div className="zest-marketing relative isolate min-h-screen bg-[#F4F5F6] text-[#17181A] selection:bg-[#FFF5CC] selection:text-[#17181A]">
-        <ZestGlobalBackground />
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#FFD426] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#17181A] focus:ring-2 focus:ring-[#17181A]"
-        >
-          Skip to main content
-        </a>
-        <ZestNavbar heroOverlay={heroOverlay} />
-        <main id="main-content" className="relative z-10">
-          {children}
-        </main>
-        <div className="relative z-10">
-          <ZestFooter />
-        </div>
-      </div>
-    </LenisProvider>
+    <div className="desper-studio relative isolate flex min-h-screen flex-col bg-white text-[#141518] selection:bg-[#FACC15]/40 selection:text-[#141518]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-[#FACC15] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#141518]"
+      >
+        Skip to main content
+      </a>
+      <StudioNavbar />
+      <main id="main-content" className="relative z-10 flex-1">
+        {children}
+      </main>
+      <StudioFooter />
+    </div>
   );
 }

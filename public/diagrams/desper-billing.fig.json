@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "title": "WhatsApp BSP vs Desper Billing Flow",
+  "pattern": "compare",
+  "rows": [
+    "Software fee",
+    "Message wallet",
+    "Meta rate markup",
+    "Free monthly replies"
+  ],
+  "nodes": [
+    { "id": "b1", "kind": "data", "label": "₹1,500–₹2,699+ /mo" },
+    { "id": "b2", "label": "Prepaid lock-in wallet" },
+    { "id": "b3", "label": "Tiered markup on templates" },
+    { "id": "b4", "label": "Often bundled in credit pool" },
+    { "id": "d1", "kind": "data", "label": "Flat ₹499 /mo (Starter)" },
+    { "id": "d2", "label": "No wallet · direct to Meta" },
+    { "id": "d3", "label": "0% Desper markup", "focal": true },
+    { "id": "d4", "label": "1,000 free replies / number" }
+  ],
+  "groups": [
+    { "id": "bsp", "label": "Traditional BSP", "members": ["b1", "b2", "b3", "b4"] },
+    { "id": "desper", "label": "Desper", "members": ["d1", "d2", "d3", "d4"] }
+  ],
+  "edges": [
+    { "from": "b3", "to": "d3", "label": "Direct" }
+  ]
+}

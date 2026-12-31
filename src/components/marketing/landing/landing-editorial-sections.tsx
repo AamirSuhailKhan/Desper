@@ -22,8 +22,9 @@ import { EASING, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /* ============================================================================
- * SECTION 3 — Everything in one place
- * Asymmetric bento (7/5, 5/7, 12-col strip) with real product UI micro-interactions.
+ * SECTION 2 — Everything in one place
+ * Asymmetric 12-column Bento grid (7/5 row 1, 5/7 row 2, 12-col quiet band).
+ * Mini-UI previews sit flush against each card's bottom edge with zero dead space.
  * ========================================================================== */
 
 const INBOX_ROWS = [
@@ -81,9 +82,9 @@ export function LandingCapabilitiesBento() {
     <section
       id="capabilities"
       aria-label="Everything in one place"
-      className="scroll-mt-24 border-y border-[#DDE0E4] bg-[#F4F5F7] py-20 sm:py-24"
+      className="zl-section scroll-mt-24 border-y border-[#E2E5EC] bg-[#F4F5F7]"
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -91,23 +92,27 @@ export function LandingCapabilitiesBento() {
           transition={{ duration: 0.4, ease: EASING.emphasizedOut }}
           className="max-w-2xl"
         >
-          <p className="text-xs font-semibold tracking-wider text-[#62666D] uppercase">
+          <p className="text-xs font-semibold tracking-wider text-[#52525B] uppercase">
             Everything in one place
           </p>
-          <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] text-balance text-[#17181A] sm:text-5xl">
+          <h2 className="mt-3 font-display text-3xl leading-[1.12] font-medium tracking-[-0.04em] text-balance text-[#18181B] sm:text-5xl">
             Built for how small teams actually sell on WhatsApp.
           </h2>
         </motion.div>
 
         <div className="mt-12 grid gap-5 lg:grid-cols-12">
-          {/* 7 cols: Shared team inbox with working filter pills */}
-          <article className="flex flex-col justify-between rounded-2xl border border-[#DDE0E4] bg-white p-6 transition-colors hover:border-[#CFD4DC] sm:p-8 lg:col-span-7">
+          {/* Row 1 · 7 cols: Shared team inbox — mini-UI flush to bottom */}
+          <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#E2E5EC] bg-[#FFFFFF] px-6 pt-6 pb-0 transition-colors hover:border-[#DCE0E8] sm:px-8 sm:pt-8 lg:col-span-7">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="inline-flex size-9 items-center justify-center rounded-lg bg-[#FFF4C2] text-[#17181A]">
+                <span className="inline-flex size-9 items-center justify-center rounded-lg border border-[#DCE0E8] bg-[#E6E9EF] text-[#18181B]">
                   <Users className="size-4" aria-hidden="true" />
                 </span>
-                <div role="group" aria-label="Filter example inbox" className="inline-flex gap-1 rounded-lg bg-[#F4F5F7] p-1">
+                <div
+                  role="group"
+                  aria-label="Filter example inbox"
+                  className="inline-flex gap-1 rounded-lg border border-[#E2E5EC] bg-[#F4F5F7] p-1"
+                >
                   {(["All", "Active", "Follow-up"] as const).map((label) => (
                     <button
                       key={label}
@@ -117,8 +122,8 @@ export function LandingCapabilitiesBento() {
                       className={cn(
                         "rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors",
                         inboxFilter === label
-                          ? "bg-white text-[#17181A] shadow-xs"
-                          : "text-[#62666D] hover:text-[#17181A]",
+                          ? "bg-[#FFFFFF] text-[#18181B] shadow-xs"
+                          : "text-[#52525B] hover:text-[#18181B]",
                       )}
                     >
                       {label}
@@ -126,209 +131,219 @@ export function LandingCapabilitiesBento() {
                   ))}
                 </div>
               </div>
-              <h3 className="mt-4 font-display text-2xl font-bold tracking-[-0.03em] text-[#17181A]">
+              <h3 className="mt-4 font-display text-2xl leading-[1.15] font-medium tracking-[-0.03em] text-[#18181B]">
                 One inbox for your whole team.
               </h3>
-              <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#62666D]">
+              <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#52525B]">
                 Everyone replies from their own phone or laptop. Assign chats clearly and keep
                 private team notes customers never see.
               </p>
             </div>
 
-            <div className="mt-7 space-y-2 rounded-xl border border-[#DDE0E4] bg-[#F4F5F7] p-4">
-              <AnimatePresence mode="popLayout">
-                {visibleRows.map((row) => (
-                  <motion.div
-                    key={row.name}
-                    layout={!reducedMotion}
-                    initial={reducedMotion ? false : { opacity: 0, y: 4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                    transition={{ duration: 0.18 }}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-[#DDE0E4] bg-white px-3.5 py-2.5 text-xs"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-[#17181A]">{row.name}</p>
-                      <p className="truncate text-[11px] text-[#62666D]">{row.note}</p>
-                    </div>
-                    <span
-                      className={cn(
-                        "shrink-0 rounded-md px-2 py-0.5 text-[10.5px] font-semibold",
-                        row.status === "Follow-up"
-                          ? "bg-[#FFF4C2] text-[#17181A]"
-                          : "bg-[#F4F5F7] text-[#17181A]",
-                      )}
+            <div className="mt-auto pt-7">
+              <div className="zl-bezel-sm space-y-2 rounded-t-xl border-b-0 p-3.5 pb-4 sm:p-4 sm:pb-5">
+                <AnimatePresence mode="popLayout">
+                  {visibleRows.map((row) => (
+                    <motion.div
+                      key={row.name}
+                      layout={!reducedMotion}
+                      initial={reducedMotion ? false : { opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                      transition={{ duration: 0.18 }}
+                      className="flex items-center justify-between gap-3 rounded-lg border border-[#E2E5EC] bg-[#FFFFFF] px-3.5 py-2.5 text-xs"
                     >
-                      {row.status}
-                    </span>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-[#18181B]">{row.name}</p>
+                        <p className="truncate text-[11px] text-[#52525B]">{row.note}</p>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#E2E5EC] bg-[#F4F5F7] px-2 py-0.5 text-[10.5px] font-medium text-[#18181B]">
+                        {row.status === "Follow-up" ? (
+                          <span className="size-1.5 rounded-full bg-[#FACC15]" aria-hidden="true" />
+                        ) : null}
+                        <span>{row.status}</span>
+                      </span>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
             </div>
           </article>
 
-          {/* 5 cols: Hospital & Clinic Appointments with clickable slots */}
-          <article className="flex flex-col justify-between rounded-2xl border border-[#DDE0E4] bg-white p-6 transition-colors hover:border-[#CFD4DC] sm:p-8 lg:col-span-5">
+          {/* Row 1 · 5 cols: Appointment booking — mini-UI flush to bottom */}
+          <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#E2E5EC] bg-[#FFFFFF] px-6 pt-6 pb-0 transition-colors hover:border-[#DCE0E8] sm:px-8 sm:pt-8 lg:col-span-5">
             <div>
-              <span className="inline-flex size-9 items-center justify-center rounded-lg bg-[#E5E7EB] text-[#17181A]">
+              <span className="inline-flex size-9 items-center justify-center rounded-lg border border-[#DCE0E8] bg-[#E6E9EF] text-[#18181B]">
                 <CalendarDays className="size-4" aria-hidden="true" />
               </span>
-              <h3 className="mt-4 font-display text-2xl font-bold tracking-[-0.03em] text-[#17181A]">
+              <h3 className="mt-4 font-display text-2xl leading-[1.15] font-medium tracking-[-0.03em] text-[#18181B]">
                 Easy appointment booking.
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#62666D]">
+              <p className="mt-2 text-sm leading-relaxed text-[#52525B]">
                 Customers pick a slot right in WhatsApp or via a simple link—no double-booking,
                 fewer missed visits.
               </p>
-              <ul className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-medium text-[#17181A]">
-                <li className="rounded-md bg-[#F4F5F7] px-2 py-1">24h &amp; 1h reminders</li>
-                <li className="rounded-md bg-[#F4F5F7] px-2 py-1">Waitlist auto-fill</li>
-                <li className="rounded-md bg-[#F4F5F7] px-2 py-1">8 AM daily report</li>
+              <ul className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-medium text-[#18181B]">
+                <li className="rounded-md border border-[#E2E5EC] bg-[#F4F5F7] px-2 py-1">
+                  24h &amp; 1h reminders
+                </li>
+                <li className="rounded-md border border-[#E2E5EC] bg-[#F4F5F7] px-2 py-1">
+                  Waitlist auto-fill
+                </li>
+                <li className="rounded-md border border-[#E2E5EC] bg-[#F4F5F7] px-2 py-1">
+                  8 AM daily report
+                </li>
               </ul>
             </div>
 
-            <div className="mt-7 rounded-xl border border-[#DDE0E4] bg-[#FCFCFD] p-4">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#17181A]">Dr. Asha Verma · Dental</span>
-                <span className="font-mono text-[10.5px] text-[#62666D]">APT-4K9M</span>
+            <div className="mt-auto pt-7">
+              <div className="zl-bezel-sm rounded-t-xl border-b-0 p-4 pb-5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-[#18181B]">Dr. Asha Verma · Dental</span>
+                  <span className="font-mono text-[10.5px] text-[#52525B]">APT-4K9M</span>
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[11px] font-medium">
+                  {APPOINTMENT_SLOTS.map((slot) => {
+                    const isBooked = slot.status === "booked";
+                    const isPicked = selectedSlot === slot.time;
+                    return (
+                      <button
+                        key={slot.time}
+                        type="button"
+                        disabled={isBooked}
+                        aria-pressed={!isBooked && isPicked}
+                        onClick={() => setSelectedSlot(slot.time)}
+                        className={cn(
+                          "rounded-lg border py-2 transition-[background-color,border-color,transform]",
+                          isBooked
+                            ? "cursor-not-allowed border-[#E2E5EC] bg-[#EAECEF] text-[#52525B] line-through opacity-75"
+                            : isPicked
+                              ? "border-[#DCE0E8] border-b-[2px] border-b-[#FACC15] bg-[#FFFFFF] font-semibold text-[#18181B] shadow-xs"
+                              : "border-[#E2E5EC] bg-[#FFFFFF] text-[#18181B] hover:bg-[#F4F5F7] active:scale-[0.98]",
+                        )}
+                      >
+                        {slot.time}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-3 text-[11px] text-[#52525B]">
+                  {activeSlot.time}: {activeSlot.note}
+                </p>
               </div>
-              <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[11px] font-medium">
-                {APPOINTMENT_SLOTS.map((slot) => {
-                  const isBooked = slot.status === "booked";
-                  const isPicked = selectedSlot === slot.time;
-                  return (
-                    <button
-                      key={slot.time}
-                      type="button"
-                      disabled={isBooked}
-                      aria-pressed={!isBooked && isPicked}
-                      onClick={() => setSelectedSlot(slot.time)}
-                      className={cn(
-                        "rounded-lg border py-2 transition-[background-color,border-color,transform]",
-                        isBooked
-                          ? "cursor-not-allowed border-[#DDE0E4] bg-[#F4F5F7] text-[#62666D] line-through opacity-75"
-                          : isPicked
-                            ? "border-[#FFD426] bg-[#FFF4C2] font-semibold text-[#17181A]"
-                            : "border-[#DDE0E4] bg-white text-[#17181A] hover:bg-[#F4F5F7] active:scale-[0.98]",
-                      )}
-                    >
-                      {slot.time}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="mt-3 text-[11px] text-[#62666D]">
-                {activeSlot.time}: {activeSlot.note}
-              </p>
             </div>
           </article>
 
-          {/* 5 cols: Automatic follow-ups with interactive step detail */}
-          <article className="flex flex-col justify-between rounded-2xl border border-[#DDE0E4] bg-white p-6 transition-colors hover:border-[#CFD4DC] sm:p-8 lg:col-span-5">
+          {/* Row 2 · 5 cols: Send updates safely — mini-UI flush to bottom */}
+          <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#E2E5EC] bg-[#FFFFFF] px-6 pt-6 pb-0 transition-colors hover:border-[#DCE0E8] sm:px-8 sm:pt-8 lg:col-span-5">
             <div>
-              <span className="inline-flex size-9 items-center justify-center rounded-lg bg-[#E5E7EB] text-[#17181A]">
+              <span className="inline-flex size-9 items-center justify-center rounded-lg border border-[#DCE0E8] bg-[#E6E9EF] text-[#18181B]">
                 <Bell className="size-4" aria-hidden="true" />
               </span>
-              <h3 className="mt-4 font-display text-2xl font-bold tracking-[-0.03em] text-[#17181A]">
+              <h3 className="mt-4 font-display text-2xl leading-[1.15] font-medium tracking-[-0.03em] text-[#18181B]">
                 Send updates safely.
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#62666D]">
+              <p className="mt-2 text-sm leading-relaxed text-[#52525B]">
                 See a safety score before every blast. Sort who read or replied for free, and STOP
                 opt-outs are handled automatically.
               </p>
             </div>
 
-            <div className="mt-7 space-y-2 text-xs">
-              {FOLLOWUP_STEPS.map((step, idx) => {
-                const isSelected = selectedFollowup === idx;
-                return (
-                  <button
-                    key={step.time}
-                    type="button"
-                    aria-expanded={isSelected}
-                    onClick={() => setSelectedFollowup(idx)}
-                    className={cn(
-                      "w-full rounded-lg border px-3.5 py-2.5 text-left transition-colors",
-                      isSelected
-                        ? "border-[#FFD426] bg-[#FFF4C2]/65"
-                        : "border-[#DDE0E4] bg-[#F4F5F7] hover:bg-[#FCFCFD]",
-                    )}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="w-20 shrink-0 text-[10.5px] font-semibold text-[#17181A]">
-                        {step.time}
-                      </span>
-                      <span className="font-medium text-[#17181A]">{step.label}</span>
-                    </div>
-                    {isSelected ? (
-                      <p className="mt-1.5 pl-23 text-[11px] leading-snug text-[#62666D]">
-                        {step.detail}
-                      </p>
-                    ) : null}
-                  </button>
-                );
-              })}
+            <div className="mt-auto pt-7">
+              <div className="zl-bezel-sm space-y-2 rounded-t-xl border-b-0 p-3.5 pb-4 text-xs">
+                {FOLLOWUP_STEPS.map((step, idx) => {
+                  const isSelected = selectedFollowup === idx;
+                  return (
+                    <button
+                      key={step.time}
+                      type="button"
+                      aria-expanded={isSelected}
+                      onClick={() => setSelectedFollowup(idx)}
+                      className={cn(
+                        "w-full rounded-lg border px-3.5 py-2.5 text-left transition-colors",
+                        isSelected
+                          ? "border-[#DCE0E8] border-l-[3px] border-l-[#FACC15] bg-[#FFFFFF] shadow-xs"
+                          : "border-[#E2E5EC] bg-[#FFFFFF]/75 hover:bg-[#FFFFFF]",
+                      )}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="w-20 shrink-0 text-[10.5px] font-semibold text-[#52525B]">
+                          {step.time}
+                        </span>
+                        <span className="font-medium text-[#18181B]">{step.label}</span>
+                      </div>
+                      {isSelected ? (
+                        <p className="mt-1.5 pl-23 text-[11px] leading-snug text-[#52525B]">
+                          {step.detail}
+                        </p>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </article>
 
-          {/* 7 cols: Sales board with selectable deal columns */}
-          <article className="flex flex-col justify-between rounded-2xl border border-[#DDE0E4] bg-white p-6 transition-colors hover:border-[#CFD4DC] sm:p-8 lg:col-span-7">
+          {/* Row 2 · 7 cols: Sales board — mini-UI flush to bottom */}
+          <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#E2E5EC] bg-[#FFFFFF] px-6 pt-6 pb-0 transition-colors hover:border-[#DCE0E8] sm:px-8 sm:pt-8 lg:col-span-7">
             <div>
-              <span className="inline-flex size-9 items-center justify-center rounded-lg bg-[#FFF4C2] text-[#17181A]">
+              <span className="inline-flex size-9 items-center justify-center rounded-lg border border-[#DCE0E8] bg-[#E6E9EF] text-[#18181B]">
                 <MessageSquare className="size-4" aria-hidden="true" />
               </span>
-              <h3 className="mt-4 font-display text-2xl font-bold tracking-[-0.03em] text-[#17181A]">
+              <h3 className="mt-4 font-display text-2xl leading-[1.15] font-medium tracking-[-0.03em] text-[#18181B]">
                 Track every customer and sale.
               </h3>
-              <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#62666D]">
+              <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#52525B]">
                 See new enquiries, booked visits, and paid orders in clear columns—and know which
                 WhatsApp ads bring real customers.
               </p>
             </div>
 
-            <div className="mt-7 grid gap-3 sm:grid-cols-3">
-              {SALES_COLUMNS.map((col, idx) => {
-                const active = selectedStage === idx;
-                return (
-                  <button
-                    key={col.stage}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setSelectedStage(idx)}
-                    className={cn(
-                      "rounded-xl border p-3.5 text-left text-xs transition-[background-color,border-color,transform] active:scale-[0.99]",
-                      active
-                        ? "border-[#FFD426] bg-[#FFF4C2]/60"
-                        : "border-[#DDE0E4] bg-[#F4F5F7] hover:bg-white",
-                    )}
-                  >
-                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#62666D]">
-                      <span>{col.stage}</span>
-                      <span>{col.count}</span>
-                    </div>
-                    <div className="mt-2.5 rounded-lg border border-[#DDE0E4] bg-white p-2.5">
-                      <p className="font-semibold text-[#17181A]">{col.item}</p>
-                      <p className="mt-0.5 text-[11px] text-[#62666D] tabular-nums">{col.value}</p>
-                      <p className="mt-1 text-[10.5px] text-[#62666D]">{col.note}</p>
-                    </div>
-                  </button>
-                );
-              })}
+            <div className="mt-auto pt-7">
+              <div className="zl-bezel-sm grid gap-3 rounded-t-xl border-b-0 p-3.5 pb-4 sm:grid-cols-3 sm:p-4 sm:pb-5">
+                {SALES_COLUMNS.map((col, idx) => {
+                  const active = selectedStage === idx;
+                  return (
+                    <button
+                      key={col.stage}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setSelectedStage(idx)}
+                      className={cn(
+                        "rounded-xl border p-3 text-left text-xs transition-[background-color,border-color,transform] active:scale-[0.99]",
+                        active
+                          ? "border-[#DCE0E8] border-t-[2px] border-t-[#FACC15] bg-[#FFFFFF] shadow-xs"
+                          : "border-[#E2E5EC] bg-[#FFFFFF]/70 hover:bg-[#FFFFFF]",
+                      )}
+                    >
+                      <div className="flex items-center justify-between text-[11px] font-semibold text-[#52525B]">
+                        <span>{col.stage}</span>
+                        <span className="tabular-nums">{col.count}</span>
+                      </div>
+                      <div className="mt-2.5 rounded-lg border border-[#E2E5EC] bg-[#F8F9FB] p-2.5">
+                        <p className="font-semibold text-[#18181B]">{col.item}</p>
+                        <p className="mt-0.5 text-[11px] text-[#52525B] tabular-nums">{col.value}</p>
+                        <p className="mt-1 text-[10.5px] text-[#52525B]">{col.note}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </article>
 
           {/* Full-width quiet horizontal band: Optional smart replies with preview toggle */}
-          <article className="rounded-2xl border border-[#DDE0E4] bg-[#FCFCFD] p-6 sm:p-8 lg:col-span-12">
+          <article className="rounded-2xl border border-[#E2E5EC] bg-[#FFFFFF] p-6 sm:p-8 lg:col-span-12">
             <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
               <div className="max-w-xl">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#62666D]">
-                  <Sparkles className="size-3.5 text-[#17181A]" aria-hidden="true" />
+                <div className="flex items-center gap-2 text-xs font-medium text-[#52525B]">
+                  <Sparkles className="size-3.5 text-[#18181B]" aria-hidden="true" />
                   <span>Optional on Growth plans and above</span>
                 </div>
-                <h3 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-[#17181A]">
+                <h3 className="mt-2 font-display text-2xl leading-[1.15] font-medium tracking-[-0.03em] text-[#18181B]">
                   Faster replies, always your call.
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#62666D]">
+                <p className="mt-2 text-sm leading-relaxed text-[#52525B]">
                   Turn on optional suggested answers for common questions like prices, timings, or
                   address. Your team reviews every reply before it sends.
                 </p>
@@ -337,13 +352,13 @@ export function LandingCapabilitiesBento() {
                 <button
                   type="button"
                   onClick={() => setShowDraft((prev) => !prev)}
-                  className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[#FFD426] px-4 text-xs font-semibold whitespace-nowrap text-[#17181A] transition-[background-color,transform] hover:bg-[#F2C313] active:scale-[0.98]"
+                  className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[#FACC15] px-4 text-xs font-semibold whitespace-nowrap text-[#18181B] transition-[background-color,transform] hover:bg-[#EAB308] active:scale-[0.98]"
                 >
                   <span>{showDraft ? "Hide example draft" : "Preview draft reply"}</span>
                 </button>
                 <Link
                   href="/demo"
-                  className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border border-[#DDE0E4] bg-white px-5 text-xs font-semibold whitespace-nowrap text-[#17181A] transition-[background-color,transform] hover:bg-[#F4F5F7] active:scale-[0.98]"
+                  className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border border-[#DCE0E8] bg-[#FFFFFF] px-5 text-xs font-medium whitespace-nowrap text-[#18181B] transition-[background-color,transform] hover:bg-[#F4F5F7] active:scale-[0.98]"
                 >
                   <span>See it in action</span>
                   <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -360,20 +375,20 @@ export function LandingCapabilitiesBento() {
                   transition={{ duration: 0.2 }}
                   className="overflow-hidden"
                 >
-                  <div className="mt-5 grid gap-3 rounded-xl border border-[#FFD426] bg-[#FFF4C2]/50 p-4 text-xs sm:grid-cols-2">
-                    <div className="rounded-lg border border-[#DDE0E4] bg-white p-3">
-                      <p className="text-[10.5px] font-semibold text-[#62666D] uppercase">
+                  <div className="zl-bezel-sm mt-5 grid gap-3 rounded-xl p-4 text-xs sm:grid-cols-2">
+                    <div className="rounded-lg border border-[#E2E5EC] bg-[#FFFFFF] p-3">
+                      <p className="text-[10.5px] font-semibold text-[#52525B] uppercase">
                         Customer asks (Example)
                       </p>
-                      <p className="mt-1 text-[#17181A]">
+                      <p className="mt-1 text-[#18181B]">
                         &ldquo;What are your clinic timings on Saturday?&rdquo;
                       </p>
                     </div>
-                    <div className="rounded-lg border border-[#DDE0E4] bg-white p-3">
-                      <p className="text-[10.5px] font-semibold text-[#62666D] uppercase">
+                    <div className="rounded-lg border border-[#DCE0E8] border-l-[3px] border-l-[#FACC15] bg-[#FFFFFF] p-3">
+                      <p className="text-[10.5px] font-semibold text-[#52525B] uppercase">
                         Suggested draft · Waiting for review
                       </p>
-                      <p className="mt-1 text-[#17181A]">
+                      <p className="mt-1 text-[#18181B]">
                         &ldquo;We are open Saturday 9:30 AM to 6:30 PM. Would you like me to share
                         the open booking slots?&rdquo;
                       </p>
@@ -390,8 +405,8 @@ export function LandingCapabilitiesBento() {
 }
 
 /* ============================================================================
- * SECTION 4 — See Desper in action
- * Auto-progressing demo with pause/replay, typing dots & Sent->Delivered->Read states.
+ * SECTION 3 — See Desper in action
+ * Auto-progressing demo inside elevated Light Silver phone bezel.
  * ========================================================================== */
 
 interface CommScenario {
@@ -516,19 +531,19 @@ export function LandingCommunicationDemo() {
       id="live-demo"
       ref={sectionRef}
       aria-label="See Desper in action"
-      className="scroll-mt-24 bg-[#FCFCFD] py-20 sm:py-24"
+      className="zl-section scroll-mt-24 bg-[#FFFFFF]"
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
           {/* Left: Heading, playback controls, step buttons, scenario picker */}
           <div>
-            <p className="text-xs font-semibold tracking-wider text-[#62666D] uppercase">
+            <p className="text-xs font-semibold tracking-wider text-[#52525B] uppercase">
               See Desper in action
             </p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] text-balance text-[#17181A] sm:text-5xl">
+            <h2 className="mt-3 font-display text-3xl leading-[1.12] font-medium tracking-[-0.04em] text-balance text-[#18181B] sm:text-5xl">
               Clear replies that keep customers coming back.
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-[#62666D]">
+            <p className="mt-4 text-base leading-relaxed text-[#52525B]">
               Watch how a message flows from arrival to typing, delivery, and read status—or pause,
               switch scenarios, and send your own test reply.
             </p>
@@ -539,7 +554,7 @@ export function LandingCommunicationDemo() {
                 type="button"
                 onClick={() => setPlaying((p) => !p)}
                 aria-label={playing ? "Pause reply demonstration" : "Play reply demonstration"}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DDE0E4] bg-white px-3.5 text-xs font-semibold text-[#17181A] transition-[background-color,transform] hover:bg-[#F4F5F7] active:scale-[0.98]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DCE0E8] bg-[#FFFFFF] px-3.5 text-xs font-medium text-[#18181B] transition-[background-color,transform] hover:bg-[#F4F5F7] active:scale-[0.98]"
               >
                 {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
                 <span>{playing ? "Pause" : "Play"}</span>
@@ -551,7 +566,7 @@ export function LandingCommunicationDemo() {
                   setPlaying(true);
                 }}
                 aria-label="Replay reply demonstration"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DDE0E4] bg-white px-3 text-xs font-semibold text-[#17181A] transition-[background-color,transform] hover:bg-[#F4F5F7] active:scale-[0.98]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DCE0E8] bg-[#FFFFFF] px-3 text-xs font-medium text-[#18181B] transition-[background-color,transform] hover:bg-[#F4F5F7] active:scale-[0.98]"
               >
                 <RotateCcw className="size-3.5" />
                 <span>Replay</span>
@@ -569,12 +584,18 @@ export function LandingCommunicationDemo() {
                     setPlaying(false);
                   }}
                   className={cn(
-                    "rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors",
+                    "rounded-full border px-3 py-1 text-[11px] font-medium transition-colors",
                     demoStep === st.id
-                      ? "border-[#FFD426] bg-[#FFF4C2] text-[#17181A]"
-                      : "border-[#DDE0E4] bg-white text-[#62666D] hover:text-[#17181A]",
+                      ? "border-[#DCE0E8] bg-[#E6E9EF] font-semibold text-[#18181B]"
+                      : "border-[#E2E5EC] bg-[#FFFFFF] text-[#52525B] hover:text-[#18181B]",
                   )}
                 >
+                  {demoStep === st.id ? (
+                    <span
+                      aria-hidden="true"
+                      className="mr-1.5 inline-block size-1.5 rounded-full bg-[#FACC15] align-middle"
+                    />
+                  ) : null}
                   {st.id + 1}. {st.label}
                 </button>
               ))}
@@ -595,45 +616,47 @@ export function LandingCommunicationDemo() {
                     className={cn(
                       "w-full rounded-xl border p-4 text-left transition-colors",
                       isSelected
-                        ? "border-[#FFD426] bg-[#FFF4C2]/60"
-                        : "border-[#DDE0E4] bg-white hover:bg-[#F4F5F7]",
+                        ? "border-[#DCE0E8] border-l-[3px] border-l-[#FACC15] bg-[#F8F9FB] shadow-[0_1px_2px_rgba(24,24,27,0.03)]"
+                        : "border-[#E2E5EC] bg-[#FFFFFF] hover:bg-[#F4F5F7]/70",
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-[#17181A]">{sc.label}</span>
+                      <span className="text-sm font-semibold text-[#18181B]">{sc.label}</span>
                       {isSelected ? (
-                        <span className="rounded bg-[#FFD426] px-2 py-0.5 text-[10px] font-bold text-[#17181A]">
-                          Viewing
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6E9EF] px-2.5 py-0.5 text-[10px] font-semibold text-[#18181B]">
+                          <span className="size-1.5 rounded-full bg-[#FACC15]" aria-hidden="true" />
+                          <span>Viewing</span>
                         </span>
                       ) : null}
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[#62666D]">{sc.summary}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#52525B]">{sc.summary}</p>
                   </button>
                 );
               })}
             </div>
-            <p className="mt-4 text-xs text-[#62666D]">
+            <p className="mt-4 text-xs text-[#52525B]">
               Fictional example conversations. No real WhatsApp messages are sent from this preview.
             </p>
           </div>
 
-          {/* Right: Clean silver phone preview with typing & delivery states */}
-          <div className="mx-auto w-full max-w-[360px] rounded-[36px] border-[6px] border-[#E5E7EB] bg-white p-2 shadow-[0_28px_60px_-32px_rgba(23,24,26,0.25)]">
-            <div className="overflow-hidden rounded-[26px] border border-[#DDE0E4] bg-[#F4F5F7]">
-              <div className="flex items-center justify-between border-b border-[#DDE0E4] bg-white px-4 py-3">
+          {/* Right: Elevated Light Silver phone bezel with clean white screen */}
+          <div className="zl-bezel mx-auto w-full max-w-[368px] rounded-[38px] p-2.5 sm:p-3">
+            <div className="overflow-hidden rounded-[28px] border border-[#E2E5EC] bg-[#F4F5F7]">
+              <div className="flex items-center justify-between border-b border-[#E2E5EC] bg-[#FFFFFF] px-4 py-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="flex size-8 items-center justify-center rounded-full bg-[#E5E7EB] text-xs font-bold text-[#17181A]">
+                  <span className="flex size-8 items-center justify-center rounded-full border border-[#DCE0E8] bg-gradient-to-b from-[#F8F9FB] to-[#E6E9EF] text-xs font-semibold text-[#18181B]">
                     {active.initials}
                   </span>
                   <div>
-                    <p className="text-xs font-bold text-[#17181A]">{active.customer}</p>
-                    <p className="text-[10.5px] text-[#62666D]">
+                    <p className="text-xs font-semibold text-[#18181B]">{active.customer}</p>
+                    <p className="text-[10.5px] text-[#52525B]">
                       {demoStep === 1 ? "Team is typing..." : "WhatsApp chat preview"}
                     </p>
                   </div>
                 </div>
-                <span className="rounded-full bg-[#FFF4C2] px-2 py-0.5 text-[9.5px] font-semibold text-[#17181A]">
-                  Demo
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E5EC] bg-[#F4F5F7] px-2 py-0.5 text-[9.5px] font-medium text-[#18181B]">
+                  <span className="size-1.5 rounded-full bg-[#FACC15]" aria-hidden="true" />
+                  <span>Demo</span>
                 </span>
               </div>
 
@@ -647,7 +670,7 @@ export function LandingCommunicationDemo() {
                     transition={{ duration: 0.2 }}
                     className="space-y-2.5"
                   >
-                    <div className="max-w-[88%] rounded-2xl rounded-tl-sm border border-[#DDE0E4] bg-white px-3.5 py-2.5 text-[#17181A]">
+                    <div className="max-w-[88%] rounded-2xl rounded-tl-sm border border-[#E2E5EC] bg-[#FFFFFF] px-3.5 py-2.5 text-[#18181B]">
                       {active.incoming}
                     </div>
 
@@ -656,7 +679,7 @@ export function LandingCommunicationDemo() {
                         key="typing-indicator"
                         initial={reducedMotion ? false : { opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="ml-auto inline-flex items-center gap-1 rounded-2xl rounded-tr-sm border border-[#FFD426] bg-[#FFF4C2] px-3.5 py-2.5"
+                        className="ml-auto inline-flex items-center gap-1 rounded-2xl rounded-tr-sm border border-[#DCE0E8] bg-[#FFFFFF] px-3.5 py-2.5"
                         aria-label="Teammate is typing"
                       >
                         {[0, 1, 2].map((dot) => (
@@ -668,7 +691,7 @@ export function LandingCommunicationDemo() {
                                 ? undefined
                                 : { duration: 1, repeat: Infinity, delay: dot * 0.18 }
                             }
-                            className="size-1.5 rounded-full bg-[#17181A]"
+                            className="size-1.5 rounded-full bg-[#52525B]"
                           />
                         ))}
                       </motion.div>
@@ -680,17 +703,15 @@ export function LandingCommunicationDemo() {
                         initial={reducedMotion ? false : { opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.24 }}
-                        className="ml-auto max-w-[88%] rounded-2xl rounded-tr-sm border border-[#FFD426] bg-[#FFF4C2] px-3.5 py-2.5 text-[#17181A]"
+                        className="ml-auto max-w-[88%] rounded-2xl rounded-tr-sm border border-[#DCE0E8] border-r-[3px] border-r-[#FACC15] bg-[#FFFFFF] px-3.5 py-2.5 text-[#18181B]"
                       >
                         <p>{active.autoReply}</p>
-                        <p className="mt-1 flex items-center justify-end gap-1 text-[9.5px] font-medium text-[#62666D]">
+                        <p className="mt-1 flex items-center justify-end gap-1 text-[9.5px] font-medium text-[#52525B]">
                           <span>{demoStep >= 3 ? "Read" : "Delivered"}</span>
                           {demoStep >= 3 ? (
-                            <span className="inline-flex items-center rounded bg-[#17181A] px-1 py-0.5 text-[#FFD426]">
-                              <CheckCheck className="size-2.5" aria-hidden="true" />
-                            </span>
+                            <CheckCheck className="size-3.5 text-[#EAB308]" aria-hidden="true" />
                           ) : (
-                            <CheckCheck className="size-3 text-[#62666D]" aria-hidden="true" />
+                            <CheckCheck className="size-3 text-[#52525B]" aria-hidden="true" />
                           )}
                         </p>
                       </motion.div>
@@ -699,22 +720,22 @@ export function LandingCommunicationDemo() {
                     {sentList.map((item, idx) => (
                       <div
                         key={`${active.id}-${idx}`}
-                        className="ml-auto max-w-[88%] rounded-2xl rounded-tr-sm bg-[#17181A] px-3.5 py-2.5 text-white"
+                        className="ml-auto max-w-[88%] rounded-2xl rounded-tr-sm border border-[#DCE0E8] bg-gradient-to-b from-[#F8F9FB] to-[#E6E9EF] px-3.5 py-2.5 text-[#18181B]"
                       >
                         <p>{item.text}</p>
-                        <p className="mt-1 flex items-center justify-end gap-1 text-[9.5px] text-white/70">
+                        <p className="mt-1 flex items-center justify-end gap-1 text-[9.5px] text-[#52525B]">
                           <span>{item.read ? "Read" : "Sent"}</span>
                           {item.read ? (
-                            <CheckCheck className="size-3 text-[#FFD426]" aria-hidden="true" />
+                            <CheckCheck className="size-3 text-[#EAB308]" aria-hidden="true" />
                           ) : (
-                            <Check className="size-3 text-white/70" aria-hidden="true" />
+                            <Check className="size-3 text-[#52525B]" aria-hidden="true" />
                           )}
                         </p>
                       </div>
                     ))}
 
                     {demoStep >= 3 ? (
-                      <p className="pt-1 text-center text-[10.5px] font-medium text-[#62666D]">
+                      <p className="pt-1 text-center text-[10.5px] font-medium text-[#52525B]">
                         {active.outcome}
                       </p>
                     ) : null}
@@ -723,13 +744,13 @@ export function LandingCommunicationDemo() {
               </div>
 
               {/* Quick reply suggestions */}
-              <div className="flex flex-wrap gap-1.5 border-t border-[#DDE0E4] bg-white/75 px-3 py-2">
+              <div className="flex flex-wrap gap-1.5 border-t border-[#E2E5EC] bg-[#FFFFFF]/80 px-3 py-2">
                 {active.quickOptions.map((opt) => (
                   <button
                     key={opt}
                     type="button"
                     onClick={() => sendText(opt)}
-                    className="rounded-full border border-[#DDE0E4] bg-white px-2.5 py-1 text-[10.5px] font-medium text-[#17181A] transition-colors hover:bg-[#FFF4C2]"
+                    className="rounded-full border border-[#E2E5EC] bg-[#FFFFFF] px-2.5 py-1 text-[10.5px] font-medium text-[#18181B] transition-colors hover:bg-[#F4F5F7]"
                   >
                     + {opt}
                   </button>
@@ -742,7 +763,7 @@ export function LandingCommunicationDemo() {
                   e.preventDefault();
                   sendText(draft);
                 }}
-                className="flex items-center gap-1.5 border-t border-[#DDE0E4] bg-white px-3 py-2.5"
+                className="flex items-center gap-1.5 border-t border-[#E2E5EC] bg-[#FFFFFF] px-3 py-2.5"
               >
                 <input
                   type="text"
@@ -751,12 +772,12 @@ export function LandingCommunicationDemo() {
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder="Write a reply..."
                   aria-label={`Write a reply to ${active.customer}`}
-                  className="h-9 flex-1 rounded-full border border-[#DDE0E4] bg-[#FCFCFD] px-3 text-xs text-[#17181A] focus:border-[#17181A] focus:outline-none"
+                  className="h-9 flex-1 rounded-full border border-[#E2E5EC] bg-[#F8F9FB] px-3 text-xs text-[#18181B] focus:border-[#18181B] focus:outline-none"
                 />
                 <button
                   type="submit"
                   aria-label="Send example reply"
-                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[#FFD426] text-[#17181A] transition-[background-color,transform] hover:bg-[#F2C313] active:scale-[0.96]"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[#FACC15] text-[#18181B] transition-[background-color,transform] hover:bg-[#EAB308] active:scale-[0.96]"
                 >
                   <Send className="size-3.5" aria-hidden="true" />
                 </button>
@@ -770,218 +791,7 @@ export function LandingCommunicationDemo() {
 }
 
 /* ============================================================================
- * SECTION 5 — From hello to sale
- * Horizontal connected stages with animated connector line & pulse.
- * ========================================================================== */
-
-const JOURNEY_STEPS = [
-  {
-    n: 1,
-    short: "Message received",
-    title: "A customer sends a WhatsApp message.",
-    detail: "Whether they click an ad, scan a clinic booking link, or message your number directly, it lands cleanly in one shared inbox.",
-    example: '"Hi, is Saturday morning open for a visit?"',
-    note: "Zero missed personal phones",
-  },
-  {
-    n: 2,
-    short: "Conversation handled",
-    title: "The right teammate picks it up quickly.",
-    detail: "Chats are assigned clearly so teammates never answer the same customer twice or leave an enquiry waiting.",
-    example: "Assigned to Ananya · Private note added",
-    note: "Clear team ownership",
-  },
-  {
-    n: 3,
-    short: "Details saved",
-    title: "Customer details stay beside the chat.",
-    detail: "Save preferences, tags, visit dates, and earlier conversations together so nobody has to repeat themselves.",
-    example: "Saved: 3BHK · Whitefield · Saturday AM",
-    note: "Organized customer history",
-  },
-  {
-    n: 4,
-    short: "Follow-up scheduled",
-    title: "Reminders and waitlists keep things moving.",
-    detail: "Queue 24h and 1h visit reminders, refill cancelled slots via first-YES waitlist offers, or re-message opted-in follow-up groups.",
-    example: "Reminder queued: 24h & 1h before visit",
-    note: "Smart reminders & waitlist",
-  },
-  {
-    n: 5,
-    short: "Sale progressed",
-    title: "Move the enquiry clearly across your board.",
-    detail: "Update the deal stage right beside the chat and see which WhatsApp ads actually turned into booked visits or won orders.",
-    example: "Stage updated: Visit booked → Confirmed",
-    note: "Ad-to-sale visibility",
-  },
-] as const;
-
-export function LandingJourneyTimeline() {
-  const reducedMotion = useReducedMotion();
-  const [stepIdx, setStepIdx] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [inView, setInView] = useState(false);
-  const ref = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.25 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!playing || !inView || reducedMotion) return;
-    const id = window.setInterval(() => {
-      setStepIdx((prev) => (prev + 1) % JOURNEY_STEPS.length);
-    }, 3400);
-    return () => window.clearInterval(id);
-  }, [playing, inView, reducedMotion]);
-
-  const active = JOURNEY_STEPS[stepIdx];
-  const progress = (stepIdx / (JOURNEY_STEPS.length - 1)) * 100;
-
-  return (
-    <section
-      id="how-it-works"
-      ref={ref}
-      aria-label="From hello to sale"
-      className="scroll-mt-24 border-y border-[#DDE0E4] bg-[#F4F5F7] py-20 sm:py-24"
-    >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-wider text-[#62666D] uppercase">
-              From hello to sale
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] text-balance text-[#17181A] sm:text-5xl">
-              Every step connected in one clear path.
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setPlaying((p) => !p)}
-              aria-label={playing ? "Pause customer journey" : "Play customer journey"}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DDE0E4] bg-white px-3.5 text-xs font-semibold text-[#17181A] transition-[background-color,transform] hover:bg-[#E5E7EB]/60 active:scale-[0.98]"
-            >
-              {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
-              <span>{playing ? "Pause" : "Play"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setStepIdx(0);
-                setPlaying(true);
-              }}
-              aria-label="Replay customer journey"
-              className="inline-flex size-9 items-center justify-center rounded-lg border border-[#DDE0E4] bg-white text-[#17181A] transition-[background-color,transform] hover:bg-[#E5E7EB]/60 active:scale-[0.98]"
-            >
-              <RotateCcw className="size-3.5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Connected horizontal stage rail with animated connector */}
-        <div className="relative mt-10">
-          <div
-            aria-hidden="true"
-            className="absolute top-[26px] right-[10%] left-[10%] hidden h-[2px] bg-[#DDE0E4] sm:block"
-          >
-            <motion.div
-              animate={{ width: `${progress}%` }}
-              transition={{ duration: reducedMotion ? 0 : 0.4, ease: EASING.emphasizedOut }}
-              className="relative h-full bg-[#FFD426]"
-            >
-              {!reducedMotion && playing && inView ? (
-                <span className="absolute -top-[3px] right-0 size-2 rounded-full bg-[#17181A] ring-2 ring-[#FFD426]" />
-              ) : null}
-            </motion.div>
-          </div>
-
-          <div className="relative z-10 grid grid-cols-2 gap-2 sm:grid-cols-5">
-            {JOURNEY_STEPS.map((st, idx) => {
-              const isCurrent = idx === stepIdx;
-              const isDone = idx < stepIdx;
-              return (
-                <button
-                  key={st.n}
-                  type="button"
-                  onClick={() => {
-                    setStepIdx(idx);
-                    setPlaying(false);
-                  }}
-                  className={cn(
-                    "flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors",
-                    isCurrent
-                      ? "border-[#FFD426] bg-[#FFF4C2]"
-                      : "border-[#DDE0E4] bg-white hover:bg-[#FCFCFD]",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "inline-flex size-6 items-center justify-center rounded-full text-[11px] font-bold",
-                      isCurrent
-                        ? "bg-[#17181A] text-[#FFD426]"
-                        : isDone
-                          ? "bg-[#FFD426] text-[#17181A]"
-                          : "bg-[#E5E7EB] text-[#62666D]",
-                    )}
-                  >
-                    {isDone ? <Check className="size-3" /> : st.n}
-                  </span>
-                  <span className="mt-2.5 text-xs font-semibold text-[#17181A]">{st.short}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Focused Stage Card */}
-        <div className="mt-6 rounded-2xl border border-[#DDE0E4] bg-white p-7 sm:p-10">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={active.n}
-              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: EASING.emphasizedOut }}
-              className="grid items-center gap-6 md:grid-cols-[1.25fr_0.75fr]"
-            >
-              <div>
-                <p className="text-xs font-semibold text-[#62666D]">Step {active.n} of 5</p>
-                <h3 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-[#17181A] sm:text-3xl">
-                  {active.title}
-                </h3>
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#62666D] sm:text-base">
-                  {active.detail}
-                </p>
-              </div>
-              <div className="rounded-xl border border-[#DDE0E4] bg-[#F4F5F7] p-5">
-                <p className="text-[11px] font-semibold tracking-wide text-[#62666D] uppercase">
-                  Example moment
-                </p>
-                <p className="mt-2 text-sm font-semibold text-[#17181A]">{active.example}</p>
-                <p className="mt-3 inline-flex rounded-full bg-[#FFF4C2] px-2.5 py-0.5 text-[11px] font-semibold text-[#17181A]">
-                  {active.note}
-                </p>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ============================================================================
- * SECTION 7 — Keep more of what you earn
+ * SECTION 5 — Keep more of what you earn
  * Separates Desper subscription, Meta message charges, taxes, and optional extras.
  * ========================================================================== */
 
@@ -995,130 +805,132 @@ export function LandingMessagingCosts() {
     <section
       id="messaging-costs"
       aria-label="Keep more of what you earn"
-      className="scroll-mt-24 border-y border-[#DDE0E4] bg-[#E5E7EB]/60 py-20 sm:py-24"
+      className="zl-section scroll-mt-24 bg-[#FFFFFF]"
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
         <div className="grid items-start gap-10 lg:grid-cols-[1.08fr_0.92fr]">
           <div>
-            <p className="text-xs font-semibold tracking-wider text-[#62666D] uppercase">
+            <p className="text-xs font-semibold tracking-wider text-[#52525B] uppercase">
               Keep more of what you earn
             </p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] text-balance text-[#17181A] sm:text-5xl">
+            <h2 className="mt-3 font-display text-3xl leading-[1.12] font-medium tracking-[-0.04em] text-balance text-[#18181B] sm:text-5xl">
               Simple costs. No hidden markup.
             </h2>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#62666D]">
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#52525B]">
               Pay Desper one flat fee. WhatsApp message charges go straight to Meta at official
               rates—no prepaid wallet lock-in.
             </p>
 
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-[#DDE0E4] bg-white p-5">
-                <p className="text-xs font-semibold text-[#62666D]">1. Paid to Desper</p>
-                <p className="mt-1.5 font-display text-lg font-bold text-[#17181A]">
+              <div className="rounded-xl border border-[#E2E5EC] bg-[#F8F9FB] p-5">
+                <p className="text-xs font-medium text-[#52525B]">1. Paid to Desper</p>
+                <p className="mt-1.5 font-display text-lg font-medium text-[#18181B]">
                   Flat monthly fee
                 </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#62666D]">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#52525B]">
                   Inbox, booking, waitlist, safety checks, follow-up groups, and sales board.
                 </p>
               </div>
-              <div className="rounded-xl border border-[#FFD426] bg-[#FFF4C2]/65 p-5">
-                <p className="text-xs font-semibold text-[#17181A]">2. Paid directly to Meta</p>
-                <p className="mt-1.5 font-display text-lg font-bold text-[#17181A]">
+              <div className="rounded-xl border border-[#DCE0E8] border-l-[3px] border-l-[#FACC15] bg-[#FFFFFF] p-5 shadow-[0_1px_2px_rgba(24,24,27,0.03)]">
+                <p className="text-xs font-medium text-[#18181B]">2. Paid directly to Meta</p>
+                <p className="mt-1.5 font-display text-lg font-medium text-[#18181B]">
                   Official message rates
                 </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#17181A]/80">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#52525B]">
                   0% markup. Meta gives 1,000 free monthly replies per number before billing extras.
                 </p>
               </div>
-              <div className="rounded-xl border border-[#DDE0E4] bg-white p-5">
-                <p className="text-xs font-semibold text-[#62666D]">3. Taxes</p>
-                <p className="mt-1.5 font-display text-lg font-bold text-[#17181A]">
+              <div className="rounded-xl border border-[#E2E5EC] bg-[#F8F9FB] p-5">
+                <p className="text-xs font-medium text-[#52525B]">3. Taxes</p>
+                <p className="mt-1.5 font-display text-lg font-medium text-[#18181B]">
                   GST or local tax
                 </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#62666D]">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#52525B]">
                   India plans exclude 18% GST. International USD plans may add local taxes.
                 </p>
               </div>
-              <div className="rounded-xl border border-[#DDE0E4] bg-white p-5">
-                <p className="text-xs font-semibold text-[#62666D]">4. Optional extras</p>
-                <p className="mt-1.5 font-display text-lg font-bold text-[#17181A]">
+              <div className="rounded-xl border border-[#E2E5EC] bg-[#F8F9FB] p-5">
+                <p className="text-xs font-medium text-[#52525B]">4. Optional extras</p>
+                <p className="mt-1.5 font-display text-lg font-medium text-[#18181B]">
                   Only if you want them
                 </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#62666D]">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#52525B]">
                   1:1 guided setup (₹2,499 + GST / $29, free on annual Growth+) and optional AI.
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Illustrative India estimator */}
-          <div className="rounded-2xl border border-[#DDE0E4] bg-white p-6 sm:p-8">
-            <h3 className="font-display text-lg font-bold text-[#17181A]">
-              Illustrative India reply estimate
-            </h3>
-            <p className="mt-1 text-xs text-[#62666D]">
-              Slide monthly customer-care replies on one WhatsApp number to see how Meta&apos;s
-              published 1,000 free replies apply.
-            </p>
+          {/* Illustrative India estimator inside elevated Light Silver bezel */}
+          <div className="zl-bezel rounded-[20px] p-2.5 sm:p-3">
+            <div className="rounded-[14px] border border-[#E2E5EC] bg-[#FFFFFF] p-6 sm:p-7">
+              <h3 className="font-display text-lg font-medium tracking-[-0.02em] text-[#18181B]">
+                Illustrative India reply estimate
+              </h3>
+              <p className="mt-1 text-xs text-[#52525B]">
+                Slide monthly customer-care replies on one WhatsApp number to see how Meta&apos;s
+                published 1,000 free replies apply.
+              </p>
 
-            <div className="mt-6 space-y-2">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#17181A]">
-                <span>Monthly service replies</span>
-                <span className="tabular-nums">
-                  {monthlyReplies.toLocaleString("en-IN")} replies
-                </span>
+              <div className="mt-6 space-y-2">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#18181B]">
+                  <span>Monthly service replies</span>
+                  <span className="tabular-nums">
+                    {monthlyReplies.toLocaleString("en-IN")} replies
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={200}
+                  max={5000}
+                  step={200}
+                  value={monthlyReplies}
+                  aria-label="Estimated monthly service replies"
+                  onChange={(e) => setMonthlyReplies(Number(e.target.value))}
+                  className="w-full accent-[#EAB308]"
+                />
               </div>
-              <input
-                type="range"
-                min={200}
-                max={5000}
-                step={200}
-                value={monthlyReplies}
-                aria-label="Estimated monthly service replies"
-                onChange={(e) => setMonthlyReplies(Number(e.target.value))}
-                className="w-full accent-[#17181A]"
-              />
+
+              <div className="mt-6 space-y-2.5 text-xs tabular-nums">
+                <div className="flex items-center justify-between rounded-lg bg-[#F4F5F7] px-3.5 py-2.5">
+                  <span className="text-[#52525B]">Free replies per number/month</span>
+                  <span className="font-semibold text-[#18181B]">
+                    {freeIncluded.toLocaleString("en-IN")}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between rounded-lg bg-[#F4F5F7] px-3.5 py-2.5">
+                  <span className="text-[#52525B]">Replies billed by Meta</span>
+                  <span className="font-semibold text-[#18181B]">
+                    {billableReplies.toLocaleString("en-IN")}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between rounded-lg border border-[#DCE0E8] border-l-[3px] border-l-[#FACC15] bg-[#F8F9FB] px-3.5 py-2.5 font-semibold text-[#18181B]">
+                  <span>Est. India Meta charge (incl. 18% GST)</span>
+                  <span>₹{approxMetaInr.toLocaleString("en-IN")}</span>
+                </div>
+                <div className="flex items-center justify-between px-3.5 pt-1 text-[11px] text-[#52525B]">
+                  <span>Desper markup fee</span>
+                  <span className="font-semibold text-[#18181B]">₹0</span>
+                </div>
+                <div className="flex items-center justify-between px-3.5 text-[11px] text-[#52525B]">
+                  <span>Follow-up groups &amp; safety check</span>
+                  <span className="font-semibold text-[#18181B]">Included free</span>
+                </div>
+              </div>
+
+              <Link
+                href="/calculator"
+                className="mt-6 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#FACC15] px-4 text-xs font-semibold text-[#18181B] transition-[background-color,transform] hover:bg-[#EAB308] active:scale-[0.98]"
+              >
+                <span>Check my savings</span>
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+              <p className="mt-3 text-[11px] leading-relaxed text-[#52525B]">
+                Illustrative estimate using published India base rates checked December 27, 2026
+                (₹0.1150 service/utility/auth, ₹0.8631 marketing, +18% GST). Confirm current rates and
+                other countries on Meta&apos;s official pricing page before budgeting.
+              </p>
             </div>
-
-            <div className="mt-6 space-y-2.5 text-xs tabular-nums">
-              <div className="flex items-center justify-between rounded-lg bg-[#F4F5F7] px-3.5 py-2.5">
-                <span className="text-[#62666D]">Free replies per number/month</span>
-                <span className="font-semibold text-[#17181A]">
-                  {freeIncluded.toLocaleString("en-IN")}
-                </span>
-              </div>
-              <div className="flex items-center justify-between rounded-lg bg-[#F4F5F7] px-3.5 py-2.5">
-                <span className="text-[#62666D]">Replies billed by Meta</span>
-                <span className="font-semibold text-[#17181A]">
-                  {billableReplies.toLocaleString("en-IN")}
-                </span>
-              </div>
-              <div className="flex items-center justify-between rounded-lg border border-[#FFD426] bg-[#FFF4C2]/70 px-3.5 py-2.5 font-semibold text-[#17181A]">
-                <span>Est. India Meta charge (incl. 18% GST)</span>
-                <span>₹{approxMetaInr.toLocaleString("en-IN")}</span>
-              </div>
-              <div className="flex items-center justify-between px-3.5 pt-1 text-[11px] text-[#62666D]">
-                <span>Desper markup fee</span>
-                <span className="font-semibold text-[#17181A]">₹0</span>
-              </div>
-              <div className="flex items-center justify-between px-3.5 text-[11px] text-[#62666D]">
-                <span>Follow-up groups &amp; safety check</span>
-                <span className="font-semibold text-[#17181A]">Included free</span>
-              </div>
-            </div>
-
-            <Link
-              href="/calculator"
-              className="mt-6 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#FFD426] px-4 text-xs font-semibold text-[#17181A] transition-[background-color,transform] hover:bg-[#F2C313] active:scale-[0.98]"
-            >
-              <span>Check my savings</span>
-              <ArrowRight className="size-3.5" aria-hidden="true" />
-            </Link>
-            <p className="mt-3 text-[11px] leading-relaxed text-[#62666D]">
-              Illustrative estimate using published India base rates checked December 27, 2026
-              (₹0.1150 service/utility/auth, ₹0.8631 marketing, +18% GST). Confirm current rates and
-              other countries on Meta&apos;s official pricing page before budgeting.
-            </p>
           </div>
         </div>
       </div>

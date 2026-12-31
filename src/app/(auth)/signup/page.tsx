@@ -212,7 +212,7 @@ function SignupPageInner() {
           <Button
             type="submit"
             loading={loading}
-            className="mt-2 h-11 w-full gap-2 rounded-xl bg-[#FFD426] text-sm font-semibold text-[#17181A] shadow-[0_1px_2px_rgba(14,17,22,0.08)] hover:bg-[#F2C313]"
+            className="mt-2 h-11 w-full gap-2 rounded-full bg-[#FFD229] text-sm font-semibold text-[#181A1B] hover:bg-[#F5C616]"
           >
             <span>{t("submit")}</span>
             <ArrowRight className="size-4" aria-hidden="true" />

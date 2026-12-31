@@ -5,22 +5,22 @@ import { ZestLogo } from "@/components/brand/zest-logo";
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F4F5F6] px-4 text-center text-[#17181A]">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F5F6F8] px-5 text-center text-[#141518]">
       <Link href="/" className="mb-8 inline-flex">
         <ZestLogo size="md" />
       </Link>
-      <p className="rounded-full bg-[#FFF5CC] px-3 py-1 text-xs font-semibold text-[#17181A]">
-        Page not found
+      <p className="text-xs font-medium tracking-[0.08em] text-[#5C606B] uppercase">
+        404 · Page not found
       </p>
-      <h1 className="mt-4 font-display text-4xl font-bold tracking-[-0.04em]">
+      <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] sm:text-5xl">
         We couldn&apos;t find that page.
       </h1>
-      <p className="mt-3 max-w-md text-sm text-[#62666D]">
+      <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#52555E]">
         The link may have moved or no longer exists. Head back home to continue.
       </p>
       <Link
         href="/"
-        className="mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-[#FFD426] px-6 text-sm font-semibold text-[#17181A] hover:bg-[#F2C313]"
+        className="mt-8 inline-flex h-11 items-center gap-2 rounded-full bg-[#FACC15] px-6 text-sm font-semibold text-[#141518] transition-colors hover:bg-[#EAB308]"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         <span>Return to homepage</span>

@@ -11,7 +11,7 @@ import { PLAYBOOK_DEFINITIONS } from "@/lib/playbooks/definitions";
 export const metadata: Metadata = {
   title: "Industry Solutions",
   description:
-    "Simple WhatsApp workflows for real estate, coaching institutes, marketing agencies, e-commerce, local businesses, and service teams.",
+    "Simple WhatsApp workflows for real estate, coaching institutes, marketing agencies, online stores, clinics, and service teams.",
   alternates: { canonical: "/solutions" },
   robots: { index: true, follow: true },
 };
@@ -19,81 +19,89 @@ export const metadata: Metadata = {
 export default function SolutionsIndexPage() {
   return (
     <MarketingShell>
-      <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-        <div className="max-w-2xl">
-          <span className="inline-flex items-center rounded-full border border-[#F2C313] bg-[#FFF5CC] px-3 py-1 text-xs font-semibold text-[#17181A]">
-            Solutions by industry
-          </span>
-          <h1 className="mt-4 font-display text-4xl font-bold tracking-[-0.04em] text-[#17181A] sm:text-5xl">
-            Built for how real teams handle customer messages.
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-[#62666D]">
-            See how businesses in six everyday categories keep enquiries organized, follow up on
-            time, and track sales from one calm workspace.
-          </p>
-        </div>
-
-        <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {SOLUTIONS_CATALOG.map((vertical) => (
-            <Link
-              key={vertical.slug}
-              href={`/solutions/${vertical.slug}`}
-              className="group flex flex-col justify-between rounded-2xl border border-[#DADCE0] bg-white p-6 transition-colors hover:border-[#17181A]"
-            >
-              <div>
-                <p className="text-xs font-semibold text-[#62666D]">{vertical.shortLabel}</p>
-                <h2 className="mt-2 font-display text-xl font-bold text-[#17181A]">
-                  {vertical.headline}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#62666D]">{vertical.summary}</p>
-              </div>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-[#17181A]">
-                <span>Explore example</span>
-                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-              </span>
-            </Link>
-          ))}
-        </div>
-
-        {/* All 12 Ready-to-Install Industry Playbooks */}
-        <section className="mt-16 border-t border-[#DADCE0] pt-14">
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center rounded-full border border-[#F2C313] bg-[#FFF5CC] px-3 py-1 text-xs font-semibold text-[#17181A]">
-              12 ready-to-install workspace templates
-            </span>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.03em] text-[#17181A]">
-              More businesses ready out of the box.
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#62666D]">
-              Install ready-made pipelines, tags, quick replies, and draft WhatsApp button flows in
-              one click inside your workspace (supports live appointment/slot booking for clinics,
-              salons, test drives, and table enquiries).
+      <div className="border-b border-[#DCE0E8] bg-[#F5F6F8]">
+        <div className="mx-auto max-w-[1320px] px-5 pt-16 pb-14 sm:px-10 sm:pt-22">
+          <div className="max-w-3xl">
+            <p className="text-xs font-medium tracking-[0.08em] text-[#5C606B] uppercase">
+              Solutions by industry
+            </p>
+            <h1 className="mt-3 text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.03] font-medium tracking-[-0.04em] text-[#141518]">
+              Built for how real teams handle customer messages.
+            </h1>
+            <p className="mt-4 max-w-xl text-[17px] leading-[1.6] text-[#52555E]">
+              Explore six everyday industries and 12 ready-to-install workspace templates
+              built to keep enquiries organized and followed up on time.
             </p>
           </div>
+        </div>
+      </div>
 
-          <Suspense
-            fallback={
-              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {PLAYBOOK_DEFINITIONS.map((pb) => (
-                  <div
-                    key={pb.slug}
-                    className="h-44 rounded-2xl border border-[#DDE0E4] bg-white p-5"
-                  />
-                ))}
-              </div>
-            }
-          >
-            <SolutionsPlaybooksGrid playbooks={PLAYBOOK_DEFINITIONS} />
-          </Suspense>
+      <div className="bg-white">
+        <div className="mx-auto max-w-[1320px] px-5 py-16 sm:px-10 sm:py-20">
+          <div className="grid divide-y divide-[#DCE0E8] border-y border-[#DCE0E8] md:grid-cols-2 md:divide-y-0 lg:grid-cols-3">
+            {SOLUTIONS_CATALOG.map((vertical) => (
+              <Link
+                key={vertical.slug}
+                href={`/solutions/${vertical.slug}`}
+                className="group flex flex-col justify-between p-7 transition-colors hover:bg-[#F5F6F8] md:border-b md:border-[#DCE0E8]"
+              >
+                <div>
+                  <p className="text-xs font-medium text-[#5C606B]">{vertical.shortLabel}</p>
+                  <h2 className="mt-2.5 text-xl font-medium tracking-[-0.02em] text-[#141518]">
+                    {vertical.headline}
+                  </h2>
+                  <p className="mt-3 text-[14.5px] leading-[1.6] text-[#52555E]">
+                    {vertical.summary}
+                  </p>
+                </div>
+                <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-[#141518]">
+                  <span>Explore workflow</span>
+                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
 
-          <p className="mt-6 rounded-xl border border-[#DADCE0] bg-[#F4F5F6] p-4 text-xs leading-relaxed text-[#62666D]">
-            <strong className="font-semibold text-[#17181A]">Honest note on scope:</strong> Desper
-            covers WhatsApp conversations, pipelines, slot booking, reminders, follow-ups, and
-            broadcasts. Native Shopify/WooCommerce cart sync, restaurant POS/Swiggy/Zomato
-            ticketing, in-WhatsApp payment checkout, and live travel GDS/automotive DMS feeds are
-            not built in today.
-          </p>
-        </section>
+          {/* All 12 Ready-to-Install Industry Playbooks */}
+          <section className="mt-20">
+            <div className="max-w-2xl">
+              <p className="text-xs font-medium tracking-[0.08em] text-[#5C606B] uppercase">
+                12 ready-to-install workspace templates
+              </p>
+              <h2 className="mt-2 text-3xl font-medium tracking-[-0.03em] text-[#141518] sm:text-4xl">
+                More businesses ready out of the box.
+              </h2>
+              <p className="mt-3 text-[15px] leading-[1.6] text-[#52555E]">
+                Install ready-made sales stages, tags, quick replies, and draft button flows in
+                one click inside your workspace (includes live slot booking for clinics, salons,
+                test drives, and table enquiries).
+              </p>
+            </div>
+
+            <Suspense
+              fallback={
+                <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {PLAYBOOK_DEFINITIONS.map((pb) => (
+                    <div
+                      key={pb.slug}
+                      className="h-44 rounded-2xl border border-[#DCE0E8] bg-[#F5F6F8] p-5"
+                    />
+                  ))}
+                </div>
+              }
+            >
+              <SolutionsPlaybooksGrid playbooks={PLAYBOOK_DEFINITIONS} />
+            </Suspense>
+
+            <p className="mt-8 rounded-2xl border border-[#DCE0E8] bg-[#E8ECF2] p-5 text-xs leading-relaxed text-[#52555E]">
+              <strong className="font-semibold text-[#141518]">Honest note on scope:</strong> Desper
+              covers WhatsApp conversations, sales stages, slot booking, reminders, follow-ups, and
+              customer updates. Native Shopify/WooCommerce cart sync, restaurant POS/Swiggy/Zomato
+              ticketing, in-WhatsApp payment checkout, and live travel GDS/automotive DMS feeds are
+              not built in today.
+            </p>
+          </section>
+        </div>
       </div>
     </MarketingShell>
   );

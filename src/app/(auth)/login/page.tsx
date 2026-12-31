@@ -235,7 +235,7 @@ function LoginPageInner() {
             {/* Below the input so Tab goes email -> password -> link. */}
             <Link
               href="/forgot-password"
-              className="mt-0.5 self-end rounded-sm text-xs font-medium text-[#2563EB] hover:text-[#1D4ED8] hover:underline focus-visible:ring-2 focus-visible:ring-[#FFD426] focus-visible:outline-none"
+              className="mt-0.5 self-end rounded-sm text-xs font-medium text-[#181A1B] underline underline-offset-4 hover:opacity-70 focus-visible:ring-2 focus-visible:ring-[#FFD229] focus-visible:outline-none"
             >
               {t("forgotPassword")}
             </Link>
@@ -245,7 +245,7 @@ function LoginPageInner() {
             type="submit"
             loading={loading}
             disabled={googleLoading}
-            className="mt-1 h-11 w-full gap-2 rounded-xl bg-[#FFD426] text-sm font-semibold text-[#17181A] shadow-[0_1px_2px_rgba(14,17,22,0.08)] hover:bg-[#F2C313]"
+            className="mt-1 h-11 w-full gap-2 rounded-full bg-[#FFD229] text-sm font-semibold text-[#181A1B] hover:bg-[#F5C616]"
           >
             <span>{t("signIn")}</span>
             <ArrowRight className="size-4" aria-hidden="true" />

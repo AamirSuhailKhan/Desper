@@ -8,7 +8,6 @@ import { ZestGlobalBackground } from "@/components/marketing/zest-global-backgro
 import {
   LandingCapabilitiesBento,
   LandingCommunicationDemo,
-  LandingJourneyTimeline,
   LandingMessagingCosts,
 } from "@/components/marketing/landing/landing-editorial-sections";
 import { LandingHeroWorkspace } from "@/components/marketing/landing/landing-hero-workspace";
@@ -41,18 +40,18 @@ export function ZestLanding({
   return (
     <MotionConfig reducedMotion="user">
       <LenisProvider>
-        <div className="zl zest-marketing relative isolate min-h-screen bg-[#FCFCFD] text-[#17181A] selection:bg-[#FFF4C2] selection:text-[#17181A]">
+        <div className="zl zest-marketing relative isolate min-h-screen bg-[#FFFFFF] text-[#18181B] selection:bg-[#FACC15]/30 selection:text-[#18181B]">
           <ZestGlobalBackground />
 
           <motion.div
             aria-hidden="true"
             style={reducedMotion ? { scaleX: 0, opacity: 0 } : { scaleX }}
-            className="fixed top-0 right-0 left-0 z-50 h-[2px] origin-left bg-[#FFD426]"
+            className="fixed top-0 right-0 left-0 z-[60] h-[2px] origin-left bg-[#FACC15]"
           />
 
           <a
             href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#FFD426] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#17181A] focus:ring-2 focus:ring-[#17181A]"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-[#FACC15] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#18181B] focus:ring-2 focus:ring-[#18181B]"
           >
             Skip to main content
           </a>
@@ -63,7 +62,6 @@ export function ZestLanding({
             <LandingHeroWorkspace />
             <LandingCapabilitiesBento />
             <LandingCommunicationDemo />
-            <LandingJourneyTimeline />
             <LandingIndustriesTabs />
             <LandingMessagingCosts />
             {compareSlot ?? <LandingComparePreview />}

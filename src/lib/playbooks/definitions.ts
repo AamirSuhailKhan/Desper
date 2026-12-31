@@ -563,7 +563,7 @@ export const PLAYBOOK_DEFINITIONS: readonly PlaybookDefinition[] = [
     name: "Spas, Salons & Bridal Studios",
     vertical: "Spas and Salons",
     summary:
-      "Share your live slot-booking link (/appointments), prevent double-booked stylists, and send reminders & membership renewals cleanly.",
+      "Share your live slot-booking link, prevent double-booked stylists, and send reminders & membership renewals cleanly.",
     pipelineName: "Salon Bookings",
     stages: [
       { name: "Booking Request", color: "#38BDF8" },
@@ -782,7 +782,7 @@ export const PLAYBOOK_DEFINITIONS: readonly PlaybookDefinition[] = [
     name: "Car & Bike Dealership Sales",
     vertical: "Automotive Industry",
     summary:
-      "Capture model enquiries, book showroom or doorstep test drives (/appointments), track exchange quotes, and send service reminders.",
+      "Capture model enquiries, book showroom or doorstep test drives, track exchange quotes, and send service reminders.",
     pipelineName: "Showroom & Test Drives",
     stages: [
       { name: "Model Enquiry", color: "#38BDF8" },

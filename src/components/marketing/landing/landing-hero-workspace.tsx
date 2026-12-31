@@ -231,28 +231,34 @@ export function LandingHeroWorkspace() {
   return (
     <section
       aria-label="Desper overview and interactive workspace"
-      className="relative bg-[#FCFCFD] pt-14 pb-20 sm:pt-20 sm:pb-24"
+      className="relative overflow-x-clip bg-[#FFFFFF] pt-14 pb-16 sm:pt-20 sm:pb-24"
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        {/* Centered Cinematic Hero */}
+      {/* Subtle architectural dot grid & soft light-silver radial glow behind hero headline */}
+      <div
+        aria-hidden="true"
+        className="zl-hero-backdrop pointer-events-none absolute inset-x-0 top-0 h-[560px]"
+      />
+
+      <div className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8">
+        {/* Centered Editorial Hero */}
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: EASING.emphasizedOut }}
           className="mx-auto max-w-3xl text-center"
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#DDE0E4] bg-white px-3.5 py-1 text-xs font-medium text-[#62666D]">
-            <span className="size-1.5 rounded-full bg-[#FFD426]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#DCE0E8] bg-gradient-to-b from-[#F8F9FB] to-[#EAECEF] px-3.5 py-1 text-xs font-medium text-[#52525B] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
+            <span className="size-1.5 rounded-full bg-[#FACC15]" aria-hidden="true" />
             <span>Official WhatsApp Business workspace</span>
           </span>
 
-          <h1 className="mt-6 font-display text-4xl leading-[1.04] font-bold tracking-[-0.045em] text-balance text-[#17181A] sm:text-6xl lg:text-[68px]">
+          <h1 className="mt-6 font-display text-4xl leading-[1.08] font-medium tracking-[-0.03em] text-balance text-[#18181B] sm:text-6xl lg:text-[64px]">
             More conversations.
             <br />
             More customers.
           </h1>
 
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#62666D] sm:text-lg">
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#52525B] sm:text-lg">
             Reply faster on WhatsApp, book appointments, send safe follow-ups, and track every
             customer in one simple place.
           </p>
@@ -260,372 +266,375 @@ export function LandingHeroWorkspace() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
               href={authCta.primaryHref}
-              className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#FFD426] px-6 text-sm font-semibold text-[#17181A] transition-[background-color,transform] duration-150 hover:bg-[#F2C313] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#FACC15] px-6 text-sm font-semibold text-[#18181B] transition-[background-color,transform] duration-150 hover:bg-[#EAB308] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#18181B] focus-visible:outline-none"
             >
               <span>{isAuthenticated ? "Open dashboard" : "Start 14-day free trial"}</span>
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
             <Link
               href="/demo"
-              className="inline-flex h-11 items-center gap-2 rounded-lg border border-[#DDE0E4] bg-white px-6 text-sm font-semibold text-[#17181A] transition-[background-color,transform] duration-150 hover:bg-[#F4F5F7] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
+              className="inline-flex h-11 items-center gap-2 rounded-lg border border-[#DCE0E8] bg-[#FFFFFF] px-6 text-sm font-medium text-[#18181B] transition-[background-color,transform] duration-150 hover:bg-[#F4F5F7] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#18181B] focus-visible:outline-none"
             >
               <span>Explore live tour</span>
             </Link>
           </div>
 
-          <p className="mt-4 text-xs text-[#62666D]">
+          <p className="mt-4 text-xs text-[#52525B]">
             14-day free trial · No credit card · 0% extra message fee · Easy setup
           </p>
         </motion.div>
 
-        {/* Large Interactive Product Workspace */}
+        {/* Elevated Light Silver Outer Bezel wrapping the Shared Inbox */}
         <motion.div
           id="platform"
           ref={workspaceRef}
           initial={reducedMotion ? false : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.1, ease: EASING.emphasizedOut }}
-          className="mt-14 scroll-mt-24 overflow-hidden rounded-2xl border border-[#DDE0E4] bg-white shadow-[0_32px_80px_-42px_rgba(23,24,26,0.22)]"
+          className="zl-bezel mt-12 scroll-mt-24 rounded-[20px] p-2 sm:mt-14 sm:p-3"
         >
-          {/* App Chrome Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDE0E4] bg-[#F4F5F7] px-4 py-3 sm:px-5">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="size-2.5 rounded-full bg-[#DDE0E4]" />
-                <span className="size-2.5 rounded-full bg-[#DDE0E4]" />
-                <span className="size-2.5 rounded-full bg-[#DDE0E4]" />
-              </div>
-              <span className="text-xs font-semibold text-[#17181A]">Desper Shared Inbox</span>
-              <span className="hidden items-center gap-1.5 rounded-full border border-[#DDE0E4] bg-white px-2.5 py-0.5 text-[10.5px] font-medium text-[#62666D] sm:inline-flex">
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "size-1.5 rounded-full bg-[#FFD426]",
-                    playing && inView && !reducedMotion && "animate-pulse",
-                  )}
-                />
-                <span>Live demo · Fictional data</span>
-              </span>
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={`${active.id}-${step >= 4 ? "done" : step >= 2 ? "replied" : "new"}`}
-                  initial={reducedMotion ? false : { opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
-                  transition={{ duration: 0.18 }}
-                  className="hidden rounded-md bg-[#FFF4C2] px-2 py-0.5 text-[10.5px] font-semibold text-[#17181A] tabular-nums lg:inline-flex"
-                >
-                  {livePipelineSummary}
-                </motion.span>
-              </AnimatePresence>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setPlaying((p) => !p)}
-                aria-label={playing ? "Pause workspace demo" : "Play workspace demo"}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#DDE0E4] bg-white px-3 text-[11px] font-semibold text-[#17181A] transition-colors hover:bg-[#E5E7EB]/60"
-              >
-                {playing ? (
-                  <>
-                    <Pause className="size-3" aria-hidden="true" />
-                    <span>Pause</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="size-3" aria-hidden="true" />
-                    <span>Play</span>
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setStep(0);
-                  setPlaying(true);
-                }}
-                aria-label="Replay workspace demo from step 1"
-                className="inline-flex size-8 items-center justify-center rounded-md border border-[#DDE0E4] bg-white text-[#17181A] transition-colors hover:bg-[#E5E7EB]/60"
-              >
-                <RotateCcw className="size-3" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          {/* 5-Stage Interactive Progress Strip */}
-          <div className="relative border-b border-[#DDE0E4] bg-white">
-            <div className="flex gap-1 overflow-x-auto px-3 py-2.5 pr-8 sm:px-5 sm:pr-5">
-              {STAGE_STEPS.map((st) => {
-                const reached = step >= st.id;
-                const current = step === st.id;
-                return (
-                  <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => {
-                      setStep(st.id);
-                      setPlaying(false);
-                    }}
+          <div className="overflow-hidden rounded-[14px] border border-[#E2E5EC] bg-[#FFFFFF]">
+            {/* App Chrome Header */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E5EC] bg-gradient-to-b from-[#F8F9FB] to-[#EAECEF] px-4 py-3 sm:px-5">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="size-2.5 rounded-full bg-[#DCE0E8]" />
+                  <span className="size-2.5 rounded-full bg-[#DCE0E8]" />
+                  <span className="size-2.5 rounded-full bg-[#DCE0E8]" />
+                </div>
+                <span className="text-xs font-semibold text-[#18181B]">Desper Shared Inbox</span>
+                <span className="hidden items-center gap-1.5 rounded-full border border-[#DCE0E8] bg-[#FFFFFF] px-2.5 py-0.5 text-[10.5px] font-medium text-[#52525B] sm:inline-flex">
+                  <span
+                    aria-hidden="true"
                     className={cn(
-                      "inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors",
-                      current
-                        ? "bg-[#FFF4C2] font-semibold text-[#17181A]"
-                        : reached
-                          ? "text-[#17181A] hover:bg-[#F4F5F7]"
-                          : "text-[#62666D] hover:bg-[#F4F5F7]",
+                      "size-1.5 rounded-full bg-[#FACC15]",
+                      playing && inView && !reducedMotion && "animate-pulse",
                     )}
-                  >
-                    <span
-                      className={cn(
-                        "inline-flex size-4 items-center justify-center rounded-full text-[10px] font-bold",
-                        current
-                          ? "bg-[#FFD426] text-[#17181A]"
-                          : reached
-                            ? "bg-[#17181A] text-white"
-                            : "bg-[#E5E7EB] text-[#62666D]",
-                      )}
-                    >
-                      {reached && !current ? <Check className="size-2.5" /> : st.id + 1}
-                    </span>
-                    <span>{st.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-transparent sm:hidden"
-            />
-          </div>
-
-          {/* 3-Pane Realistic Workspace Body */}
-          <div className="grid divide-y divide-[#DDE0E4] lg:grid-cols-[260px_1fr_270px] lg:divide-x lg:divide-y-0">
-            {/* Pane 1: Conversation List */}
-            <div className="bg-[#FCFCFD] p-3.5">
-              <div className="mb-2.5 flex items-center justify-between px-1.5">
-                <span className="text-xs font-semibold text-[#17181A]">Conversations</span>
-                <span className="rounded-md bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-[#17181A]">
-                  {WORKSPACE_SCENARIOS.length} open
+                  />
+                  <span>Live demo · Fictional data</span>
                 </span>
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={`${active.id}-${step >= 4 ? "done" : step >= 2 ? "replied" : "new"}`}
+                    initial={reducedMotion ? false : { opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                    transition={{ duration: 0.18 }}
+                    className="hidden items-center gap-1.5 rounded-full border border-[#DCE0E8] bg-[#FFFFFF] px-2.5 py-0.5 text-[10.5px] font-medium text-[#18181B] tabular-nums lg:inline-flex"
+                  >
+                    <span className="size-1.5 rounded-full bg-[#FACC15]" aria-hidden="true" />
+                    <span>{livePipelineSummary}</span>
+                  </motion.span>
+                </AnimatePresence>
               </div>
-              <div className="space-y-1.5">
-                {WORKSPACE_SCENARIOS.map((item, idx) => {
-                  const selected = idx === scenarioIdx;
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setPlaying((p) => !p)}
+                  aria-label={playing ? "Pause workspace demo" : "Play workspace demo"}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#DCE0E8] bg-[#FFFFFF] px-3 text-[11px] font-medium text-[#18181B] transition-colors hover:bg-[#F4F5F7]"
+                >
+                  {playing ? (
+                    <>
+                      <Pause className="size-3" aria-hidden="true" />
+                      <span>Pause</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="size-3" aria-hidden="true" />
+                      <span>Play</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep(0);
+                    setPlaying(true);
+                  }}
+                  aria-label="Replay workspace demo from step 1"
+                  className="inline-flex size-8 items-center justify-center rounded-md border border-[#DCE0E8] bg-[#FFFFFF] text-[#18181B] transition-colors hover:bg-[#F4F5F7]"
+                >
+                  <RotateCcw className="size-3" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {/* 5-Stage Interactive Progress Strip */}
+            <div className="relative border-b border-[#E2E5EC] bg-[#FFFFFF]">
+              <div className="flex gap-1 overflow-x-auto px-3 py-2.5 pr-8 sm:px-5 sm:pr-5">
+                {STAGE_STEPS.map((st) => {
+                  const reached = step >= st.id;
+                  const current = step === st.id;
                   return (
                     <button
-                      key={item.id}
+                      key={st.id}
                       type="button"
-                      onClick={() => handleSelectScenario(idx)}
+                      onClick={() => {
+                        setStep(st.id);
+                        setPlaying(false);
+                      }}
                       className={cn(
-                        "flex w-full items-start gap-2.5 rounded-xl border p-2.5 text-left transition-colors",
-                        selected
-                          ? "border-[#FFD426] bg-[#FFF4C2]/65"
-                          : "border-transparent hover:bg-[#F4F5F7]",
+                        "inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors",
+                        current
+                          ? "border-[#DCE0E8] bg-[#E6E9EF] font-semibold text-[#18181B]"
+                          : reached
+                            ? "border-transparent text-[#18181B] hover:bg-[#F4F5F7]"
+                            : "border-transparent text-[#52525B] hover:bg-[#F4F5F7]",
                       )}
                     >
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#E5E7EB] text-[11px] font-bold text-[#17181A]">
-                        {item.initials}
+                      <span
+                        className={cn(
+                          "inline-flex size-4 items-center justify-center rounded-full text-[10px] font-semibold",
+                          current
+                            ? "bg-[#FACC15] text-[#18181B]"
+                            : reached
+                              ? "bg-[#E6E9EF] text-[#18181B]"
+                              : "bg-[#F4F5F7] text-[#52525B]",
+                        )}
+                      >
+                        {reached && !current ? <Check className="size-2.5" /> : st.id + 1}
                       </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="truncate text-xs font-semibold text-[#17181A]">
-                            {item.name}
-                          </span>
-                          <span className="shrink-0 text-[10px] text-[#62666D]">{item.time}</span>
-                        </div>
-                        <p className="mt-0.5 truncate text-[11px] text-[#62666D]">{item.preview}</p>
-                        <span className="mt-1 inline-block rounded bg-white px-1.5 py-0.5 text-[9.5px] font-medium text-[#62666D] border border-[#DDE0E4]">
-                          {item.businessType}
-                        </span>
-                      </div>
+                      <span>{st.label}</span>
                     </button>
                   );
                 })}
               </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#FFFFFF] to-transparent sm:hidden"
+              />
             </div>
 
-            {/* Pane 2: Active Conversation Thread */}
-            <div className="flex min-h-[360px] flex-col justify-between bg-[#F4F5F7]/65">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDE0E4] bg-white px-5 py-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex size-8 items-center justify-center rounded-full bg-[#17181A] text-[11px] font-bold text-white">
-                    {active.initials}
+            {/* 3-Pane Realistic Workspace Body */}
+            <div className="grid divide-y divide-[#E2E5EC] lg:grid-cols-[270px_1fr_280px] lg:divide-x lg:divide-y-0">
+              {/* Pane 1: Conversation List */}
+              <div className="bg-[#F8F9FB] p-3.5">
+                <div className="mb-2.5 flex items-center justify-between px-1.5">
+                  <span className="text-xs font-semibold text-[#18181B]">Conversations</span>
+                  <span className="rounded-md bg-[#E6E9EF] px-2 py-0.5 text-[10px] font-medium text-[#18181B]">
+                    {WORKSPACE_SCENARIOS.length} open
                   </span>
-                  <div>
-                    <p className="text-sm font-semibold text-[#17181A]">{active.name}</p>
-                    <p className="text-[11px] text-[#62666D]">WhatsApp conversation · Example</p>
-                  </div>
                 </div>
-                {step >= 1 ? (
-                  <span className="rounded-full border border-[#DDE0E4] bg-[#F4F5F7] px-2.5 py-0.5 text-[10.5px] font-medium text-[#17181A]">
-                    Assigned: {active.owner}
-                  </span>
-                ) : null}
-              </div>
-
-              <div className="flex-1 space-y-3 p-5">
-                <AnimatePresence mode="popLayout">
-                  <motion.div
-                    key={active.customerMessage.id}
-                    initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.28, ease: EASING.emphasizedOut }}
-                    className="max-w-[82%] rounded-2xl rounded-tl-sm border border-[#DDE0E4] bg-white px-4 py-3 text-sm leading-relaxed text-[#17181A]"
-                  >
-                    <p>{active.customerMessage.text}</p>
-                    <p className="mt-1 text-[10px] text-[#62666D] tabular-nums">
-                      {active.customerMessage.time}
-                    </p>
-                  </motion.div>
-
-                  {step >= 1 ? (
-                    <motion.p
-                      key={`${active.id}-notice`}
-                      initial={reducedMotion ? false : { opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: 0.25 }}
-                      className="text-center text-[11px] text-[#62666D]"
-                    >
-                      Appeared in Desper shared inbox · Assigned to {active.owner}
-                    </motion.p>
-                  ) : null}
-
-                  {step >= 2 ? (
-                    <motion.div
-                      key={active.teamReply.id}
-                      initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3, ease: EASING.emphasizedOut }}
-                      className="ml-auto max-w-[82%] rounded-2xl rounded-tr-sm border border-[#FFD426] bg-[#FFF4C2] px-4 py-3 text-sm leading-relaxed text-[#17181A]"
-                    >
-                      <p>{active.teamReply.text}</p>
-                      <p className="mt-1 flex items-center justify-end gap-1 text-[10px] text-[#62666D] tabular-nums">
-                        <span>
-                          {active.owner} · {active.teamReply.time}
+                <div className="space-y-1.5">
+                  {WORKSPACE_SCENARIOS.map((item, idx) => {
+                    const selected = idx === scenarioIdx;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleSelectScenario(idx)}
+                        className={cn(
+                          "flex w-full items-start gap-2.5 rounded-xl border p-2.5 text-left transition-colors",
+                          selected
+                            ? "border-[#DCE0E8] border-l-[3px] border-l-[#FACC15] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(24,24,27,0.04)]"
+                            : "border-transparent hover:bg-[#EAECEF]/70",
+                        )}
+                      >
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#DCE0E8] bg-gradient-to-b from-[#F8F9FB] to-[#E6E9EF] text-[11px] font-semibold text-[#18181B]">
+                          {item.initials}
                         </span>
-                        <CheckCheck className="size-3.5 text-[#17181A]" aria-hidden="true" />
-                      </p>
-                    </motion.div>
-                  ) : null}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="truncate text-xs font-semibold text-[#18181B]">
+                              {item.name}
+                            </span>
+                            <span className="shrink-0 text-[10px] text-[#52525B]">{item.time}</span>
+                          </div>
+                          <p className="mt-0.5 truncate text-[11px] text-[#52525B]">{item.preview}</p>
+                          <span className="mt-1 inline-block rounded border border-[#E2E5EC] bg-[#F4F5F7] px-1.5 py-0.5 text-[9.5px] font-medium text-[#52525B]">
+                            {item.businessType}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-                  {extras.map((msg) => (
+              {/* Pane 2: Active Conversation Thread */}
+              <div className="flex min-h-[360px] flex-col justify-between bg-[#F4F5F7]/70">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E5EC] bg-[#FFFFFF] px-5 py-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex size-8 items-center justify-center rounded-full border border-[#DCE0E8] bg-[#E6E9EF] text-[11px] font-semibold text-[#18181B]">
+                      {active.initials}
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-[#18181B]">{active.name}</p>
+                      <p className="text-[11px] text-[#52525B]">WhatsApp conversation · Example</p>
+                    </div>
+                  </div>
+                  {step >= 1 ? (
+                    <span className="rounded-full border border-[#DCE0E8] bg-[#F8F9FB] px-2.5 py-0.5 text-[10.5px] font-medium text-[#18181B]">
+                      Assigned: {active.owner}
+                    </span>
+                  ) : null}
+                </div>
+
+                <div className="flex-1 space-y-3 p-5">
+                  <AnimatePresence mode="popLayout">
                     <motion.div
-                      key={msg.id}
+                      key={active.customerMessage.id}
                       initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="ml-auto max-w-[82%] rounded-2xl rounded-tr-sm border border-[#17181A]/15 bg-[#17181A] px-4 py-3 text-sm leading-relaxed text-white"
+                      transition={{ duration: 0.28, ease: EASING.emphasizedOut }}
+                      className="max-w-[82%] rounded-2xl rounded-tl-sm border border-[#E2E5EC] bg-[#FFFFFF] px-4 py-3 text-sm leading-relaxed text-[#18181B] shadow-[0_1px_2px_rgba(24,24,27,0.03)]"
                     >
-                      <p>{msg.text}</p>
-                      <p className="mt-1 flex items-center justify-end gap-1 text-[10px] text-white/70 tabular-nums">
-                        <span>You · {msg.time}</span>
-                        <CheckCheck className="size-3.5 text-[#FFD426]" aria-hidden="true" />
+                      <p>{active.customerMessage.text}</p>
+                      <p className="mt-1 text-[10px] text-[#52525B] tabular-nums">
+                        {active.customerMessage.time}
                       </p>
                     </motion.div>
-                  ))}
-                </AnimatePresence>
-              </div>
 
-              <form
-                onSubmit={handleSendReply}
-                className="flex items-center gap-2 border-t border-[#DDE0E4] bg-white px-4 py-3"
-              >
-                <input
-                  type="text"
-                  value={draft}
-                  onFocus={() => setPlaying(false)}
-                  onChange={(e) => setDraft(e.target.value)}
-                  placeholder={`Try replying to ${active.name}...`}
-                  aria-label={`Try replying to ${active.name}`}
-                  className="h-9 flex-1 rounded-lg border border-[#DDE0E4] bg-[#FCFCFD] px-3 text-xs text-[#17181A] placeholder:text-[#62666D] focus:border-[#17181A] focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#FFD426] px-3.5 text-xs font-semibold text-[#17181A] transition-colors hover:bg-[#F2C313]"
+                    {step >= 1 ? (
+                      <motion.p
+                        key={`${active.id}-notice`}
+                        initial={reducedMotion ? false : { opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.25 }}
+                        className="text-center text-[11px] text-[#52525B]"
+                      >
+                        Appeared in Desper shared inbox · Assigned to {active.owner}
+                      </motion.p>
+                    ) : null}
+
+                    {step >= 2 ? (
+                      <motion.div
+                        key={active.teamReply.id}
+                        initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.3, ease: EASING.emphasizedOut }}
+                        className="ml-auto max-w-[82%] rounded-2xl rounded-tr-sm border border-[#DCE0E8] border-r-[3px] border-r-[#FACC15] bg-[#FFFFFF] px-4 py-3 text-sm leading-relaxed text-[#18181B] shadow-[0_1px_2px_rgba(24,24,27,0.04)]"
+                      >
+                        <p>{active.teamReply.text}</p>
+                        <p className="mt-1 flex items-center justify-end gap-1 text-[10px] text-[#52525B] tabular-nums">
+                          <span>
+                            {active.owner} · {active.teamReply.time}
+                          </span>
+                          <CheckCheck className="size-3.5 text-[#EAB308]" aria-hidden="true" />
+                        </p>
+                      </motion.div>
+                    ) : null}
+
+                    {extras.map((msg) => (
+                      <motion.div
+                        key={msg.id}
+                        initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="ml-auto max-w-[82%] rounded-2xl rounded-tr-sm border border-[#DCE0E8] bg-gradient-to-b from-[#F8F9FB] to-[#E6E9EF] px-4 py-3 text-sm leading-relaxed text-[#18181B]"
+                      >
+                        <p>{msg.text}</p>
+                        <p className="mt-1 flex items-center justify-end gap-1 text-[10px] text-[#52525B] tabular-nums">
+                          <span>You · {msg.time}</span>
+                          <CheckCheck className="size-3.5 text-[#EAB308]" aria-hidden="true" />
+                        </p>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                </div>
+
+                <form
+                  onSubmit={handleSendReply}
+                  className="flex items-center gap-2 border-t border-[#E2E5EC] bg-[#FFFFFF] px-4 py-3"
                 >
-                  <span>Send</span>
-                  <Send className="size-3" aria-hidden="true" />
-                </button>
-              </form>
-            </div>
-
-            {/* Pane 3: Customer Profile & Sales Progress */}
-            <div className="space-y-5 bg-white p-5">
-              <div>
-                <p className="text-[11px] font-semibold tracking-wide text-[#62666D] uppercase">
-                  Customer details
-                </p>
-                <div className="mt-3 space-y-2 text-xs">
-                  <div className="flex justify-between gap-2">
-                    <span className="text-[#62666D]">Phone</span>
-                    <span className="font-medium text-[#17181A] tabular-nums">
-                      {active.phoneDisplay}
-                    </span>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <span className="text-[#62666D]">Source</span>
-                    <span className="text-right font-medium text-[#17181A]">
-                      {step >= 3 ? active.source : "Saving..."}
-                    </span>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <span className="text-[#62666D]">Interest</span>
-                    <span className="text-right font-medium text-[#17181A]">
-                      {step >= 3 ? active.interest : "Pending"}
-                    </span>
-                  </div>
-                </div>
+                  <input
+                    type="text"
+                    value={draft}
+                    onFocus={() => setPlaying(false)}
+                    onChange={(e) => setDraft(e.target.value)}
+                    placeholder={`Try replying to ${active.name}...`}
+                    aria-label={`Try replying to ${active.name}`}
+                    className="h-9 flex-1 rounded-lg border border-[#E2E5EC] bg-[#F8F9FB] px-3 text-xs text-[#18181B] placeholder:text-[#52525B] focus:border-[#18181B] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#FACC15] px-3.5 text-xs font-semibold text-[#18181B] transition-colors hover:bg-[#EAB308]"
+                  >
+                    <span>Send</span>
+                    <Send className="size-3" aria-hidden="true" />
+                  </button>
+                </form>
               </div>
 
-              <div className="border-t border-[#DDE0E4] pt-4">
-                <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-[#62666D] uppercase">
-                  <Tag className="size-3" aria-hidden="true" />
-                  <span>Tags</span>
-                </p>
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {active.tags.map((tg) => (
-                    <span
-                      key={tg}
-                      className={cn(
-                        "rounded-md border px-2 py-0.5 text-[11px] font-medium transition-opacity",
-                        step >= 3
-                          ? "border-[#DDE0E4] bg-[#F4F5F7] text-[#17181A] opacity-100"
-                          : "border-[#E5E7EB] bg-[#FCFCFD] text-[#62666D] opacity-40",
-                      )}
-                    >
-                      {tg}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="border-t border-[#DDE0E4] pt-4">
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-[11px] font-semibold tracking-wide text-[#62666D] uppercase">
-                    Sale progress
+              {/* Pane 3: Customer Profile & Sales Progress */}
+              <div className="space-y-5 bg-[#FFFFFF] p-5">
+                <div>
+                  <p className="text-[11px] font-semibold tracking-wide text-[#52525B] uppercase">
+                    Customer details
                   </p>
-                  <span className="font-display text-base font-bold text-[#17181A] tabular-nums">
-                    {active.dealValue}
-                  </span>
+                  <div className="mt-3 space-y-2 text-xs">
+                    <div className="flex justify-between gap-2">
+                      <span className="text-[#52525B]">Phone</span>
+                      <span className="font-medium text-[#18181B] tabular-nums">
+                        {active.phoneDisplay}
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-[#52525B]">Source</span>
+                      <span className="text-right font-medium text-[#18181B]">
+                        {step >= 3 ? active.source : "Saving..."}
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-[#52525B]">Interest</span>
+                      <span className="text-right font-medium text-[#18181B]">
+                        {step >= 3 ? active.interest : "Pending"}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <p className="mt-1.5 text-xs font-semibold text-[#17181A]">
-                  {DEAL_STAGES[dealStageIdx]}
-                </p>
-                <div className="mt-2 grid grid-cols-5 gap-1">
-                  {DEAL_STAGES.map((st, idx) => (
-                    <span
-                      key={st}
-                      title={st}
-                      className={cn(
-                        "h-1.5 rounded-full transition-colors",
-                        idx <= dealStageIdx ? "bg-[#FFD426]" : "bg-[#E5E7EB]",
-                      )}
-                    />
-                  ))}
+
+                <div className="border-t border-[#E2E5EC] pt-4">
+                  <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-[#52525B] uppercase">
+                    <Tag className="size-3" aria-hidden="true" />
+                    <span>Tags</span>
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {active.tags.map((tg) => (
+                      <span
+                        key={tg}
+                        className={cn(
+                          "rounded-md border px-2 py-0.5 text-[11px] font-medium transition-opacity",
+                          step >= 3
+                            ? "border-[#DCE0E8] bg-[#F4F5F7] text-[#18181B] opacity-100"
+                            : "border-[#E2E5EC] bg-[#F8F9FB] text-[#52525B] opacity-45",
+                        )}
+                      >
+                        {tg}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-                <p className="mt-3 rounded-lg border border-[#DDE0E4] bg-[#F4F5F7] p-2.5 text-[11px] leading-snug text-[#62666D]">
-                  {step >= 4 ? active.followUpNote : "Follow-up task ready once reply is sent."}
-                </p>
+
+                <div className="border-t border-[#E2E5EC] pt-4">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-[11px] font-semibold tracking-wide text-[#52525B] uppercase">
+                      Sale progress
+                    </p>
+                    <span className="font-display text-base font-semibold text-[#18181B] tabular-nums">
+                      {active.dealValue}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs font-semibold text-[#18181B]">
+                    {DEAL_STAGES[dealStageIdx]}
+                  </p>
+                  <div className="mt-2 grid grid-cols-5 gap-1">
+                    {DEAL_STAGES.map((st, idx) => (
+                      <span
+                        key={st}
+                        title={st}
+                        className={cn(
+                          "h-1.5 rounded-full transition-colors",
+                          idx <= dealStageIdx ? "bg-[#FACC15]" : "bg-[#E6E9EF]",
+                        )}
+                      />
+                    ))}
+                  </div>
+                  <p className="mt-3 rounded-lg border border-[#E2E5EC] bg-[#F4F5F7] p-2.5 text-[11px] leading-snug text-[#52525B]">
+                    {step >= 4 ? active.followUpNote : "Follow-up task ready once reply is sent."}
+                  </p>
+                </div>
               </div>
             </div>
           </div>

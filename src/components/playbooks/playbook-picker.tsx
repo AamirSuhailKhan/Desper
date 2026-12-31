@@ -258,7 +258,7 @@ export function PlaybookPicker() {
         className={
           isFocusedView
             ? "grid max-w-xl gap-4"
-            : "grid gap-4 md:grid-cols-2 lg:grid-cols-3"
+            : "grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3"
         }
       >
         {visiblePlaybooks.map((pb) => {

@@ -42,7 +42,7 @@ const PRODUCT_ITEMS = [
   {
     href: "/#platform",
     title: "Shared team inbox",
-    desc: "Manage every WhatsApp chat and team assignment together.",
+    desc: "Walk through all 5 steps from incoming chat to saved deal.",
     icon: Inbox,
   },
   {
@@ -58,9 +58,9 @@ const PRODUCT_ITEMS = [
     icon: Zap,
   },
   {
-    href: "/#how-it-works",
-    title: "From hello to sale",
-    desc: "Follow one customer from first message to progressed deal.",
+    href: "/#solutions",
+    title: "Solutions by business",
+    desc: "See tailored examples for clinics, real estate, coaching, and more.",
     icon: Kanban,
   },
   {
@@ -166,14 +166,12 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
   };
 
   return (
-    <header className="pointer-events-none sticky top-0 z-50 w-full px-4 pt-3 sm:px-6 sm:pt-4">
+    <header className="sticky top-0 z-50 w-full border-b border-[#DCE0E8] bg-gradient-to-b from-[#F8F9FB]/92 to-[#E6E9EF]/88 backdrop-blur-xl supports-[backdrop-filter]:bg-[#F8F9FB]/82">
       <div
         ref={navRef}
         className={cn(
-          "pointer-events-auto mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-xl border px-4 backdrop-blur-md transition-[border-color,box-shadow,background-color] duration-200 sm:px-5",
-          scrolled || !heroOverlay
-            ? "border-[#CFD4DC] bg-[#E5E7EB]/94 shadow-[0_8px_24px_-14px_rgba(23,24,26,0.16)]"
-            : "border-[#D5D8DE] bg-[#E5E7EB]/82",
+          "mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-5 transition-colors duration-200 sm:px-8",
+          scrolled || !heroOverlay ? "text-[#18181B]" : "text-[#18181B]",
         )}
       >
         <div className="flex items-center gap-8">
@@ -229,7 +227,7 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
                           onClick={() => setOpenMenu(null)}
                           className="flex items-start gap-3 rounded-xl p-3 transition-colors hover:bg-[#F4F5F6]"
                         >
-                          <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#FFF5CC] text-[#17181A]">
+                          <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-[#DCE0E8] bg-[#E6E9EF] text-[#18181B]">
                             <Icon className="size-4" aria-hidden="true" />
                           </span>
                           <span>
@@ -333,7 +331,7 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
                             key={tpl.slug}
                             href={`/solutions?template=${tpl.slug}`}
                             onClick={() => setOpenMenu(null)}
-                            className="rounded-lg border border-[#DDE0E4] bg-[#FCFCFD] px-2.5 py-1 text-[11.5px] font-medium text-[#17181A] transition-colors hover:border-[#FFD426] hover:bg-[#FFF4C2]"
+                            className="rounded-lg border border-[#E2E5EC] bg-[#F8F9FB] px-2.5 py-1 text-[11.5px] font-medium text-[#18181B] transition-colors hover:border-[#DCE0E8] hover:bg-[#E6E9EF]"
                           >
                             {tpl.label}
                           </Link>
@@ -445,7 +443,7 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
           ) : null}
           <Link
             href={authCta.primaryHref}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#FFD426] px-5 text-sm font-semibold text-[#17181A] transition-[background-color,transform] duration-150 hover:bg-[#F2C313] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#FACC15] px-5 text-sm font-semibold text-[#18181B] transition-[background-color,transform] duration-150 hover:bg-[#EAB308] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#18181B] focus-visible:outline-none"
           >
             <span>{isAuthenticated ? "Open dashboard" : "Sign up free"}</span>
             <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -562,7 +560,7 @@ export function ZestNavbar({ heroOverlay = false }: { heroOverlay?: boolean }) {
               <Link
                 href={authCta.primaryHref}
                 onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#FFD426] font-semibold text-[#17181A] transition-[background-color,transform] hover:bg-[#F2C313] active:scale-[0.98]"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#FACC15] font-semibold text-[#18181B] transition-[background-color,transform] hover:bg-[#EAB308] active:scale-[0.98]"
               >
                 <span>{isAuthenticated ? "Open dashboard" : "Sign up free"}</span>
                 <ArrowRight className="size-4" aria-hidden="true" />

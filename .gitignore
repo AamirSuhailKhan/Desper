@@ -47,3 +47,6 @@ supabase/.temp/
 
 # local audit reports
 AUDIT_REPORT.md
+
+# taste-skill local browser previews & contact sheets
+.taste-skill/

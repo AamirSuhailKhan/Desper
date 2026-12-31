@@ -85,7 +85,7 @@ export default async function CompetitorComparePage({
         <div className="mx-auto max-w-5xl space-y-10 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <Link
             href="/compare"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#62666D] hover:text-[#17181A]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C606B] hover:text-[#141518]"
           >
             <ArrowLeft className="size-3.5" aria-hidden="true" />
             <span>All comparisons</span>
@@ -93,29 +93,29 @@ export default async function CompetitorComparePage({
 
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="rounded-full border border-[#DADCE0] bg-white px-3 py-1 font-semibold text-[#62666D]">
+              <span className="rounded-full border border-[#DCE0E8] bg-white px-3 py-1 font-semibold text-[#5C606B]">
                 Last verified: {dossier.lastVerified}
               </span>
-              <span className="rounded-full border border-[#DADCE0] bg-[#E4E7EB]/60 px-3 py-1 font-medium text-[#17181A]">
+              <span className="rounded-full border border-[#DCE0E8] bg-[#E8ECF2] px-3 py-1 font-medium text-[#141518]">
                 {dossier.regionContext}
               </span>
             </div>
-            <h1 className="font-display text-4xl font-bold tracking-[-0.04em] text-[#17181A] sm:text-5xl">
+            <h1 className="font-display text-4xl font-bold tracking-[-0.04em] text-[#141518] sm:text-5xl">
               Desper vs {dossier.name}
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-[#62666D]">
+            <p className="max-w-2xl text-base leading-relaxed text-[#52555E]">
               {dossier.summary}
             </p>
-            <div className="flex flex-wrap gap-3 text-xs text-[#62666D]">
+            <div className="flex flex-wrap gap-3 text-xs text-[#5C606B]">
               <span>
-                <strong className="text-[#17181A]">Plans compared:</strong> {dossier.zestPlanCompared} vs{" "}
+                <strong className="text-[#141518]">Plans compared:</strong> {dossier.zestPlanCompared} vs{" "}
                 {dossier.planCompared}
               </span>
               <a
                 href={dossier.sourceUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex items-center gap-1 font-semibold text-[#17181A] underline"
+                className="inline-flex items-center gap-1 font-semibold text-[#141518] underline"
               >
                 <span>Source: {dossier.sourceLabel}</span>
                 <ExternalLink className="size-3" aria-hidden="true" />
@@ -124,36 +124,36 @@ export default async function CompetitorComparePage({
           </div>
 
           {/* Side-by-side desktop table */}
-          <div className="hidden overflow-hidden rounded-2xl border border-[#DADCE0] bg-white shadow-[0_18px_40px_-28px_rgba(23,24,26,0.18)] md:block">
+          <div className="hidden overflow-hidden rounded-2xl border border-[#DCE0E8] bg-white shadow-[0_18px_40px_-28px_rgba(20,21,24,0.16)] md:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[#DADCE0] bg-[#F4F5F6] text-[11px] font-bold tracking-[0.06em] text-[#4E535B] uppercase">
+                <tr className="border-b border-[#DCE0E8] bg-[#E8ECF2] text-[11px] font-bold tracking-[0.06em] text-[#52555E] uppercase">
                   <th scope="col" className="w-[24%] px-5 py-3.5">
                     Category
                   </th>
-                  <th scope="col" className="w-[38%] bg-[#FFF8DC] px-5 py-3.5 text-[#17181A]">
+                  <th scope="col" className="w-[38%] bg-[#F5F6F8] px-5 py-3.5 text-[#141518] shadow-[inset_0_3px_0_#FACC15]">
                     Desper
                   </th>
-                  <th scope="col" className="w-[38%] px-5 py-3.5 text-[#17181A]">
+                  <th scope="col" className="w-[38%] px-5 py-3.5 text-[#141518]">
                     {dossier.name}
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E4E7EB]">
+              <tbody className="divide-y divide-[#E8ECF2]">
                 {dossier.dimensions.map((row) => (
                   <tr key={row.label} className="align-top">
-                    <th scope="row" className="px-5 py-4 font-semibold text-[#17181A]">
+                    <th scope="row" className="px-5 py-4 font-semibold text-[#141518]">
                       {row.label}
                     </th>
-                    <td className="bg-[#FFF8DC]/45 px-5 py-4">
+                    <td className="bg-[#F5F6F8] px-5 py-4">
                       <StatusPill status={row.zestStatus} />
-                      <p className="mt-2 text-xs leading-relaxed text-[#17181A]">
+                      <p className="mt-2 text-xs leading-relaxed text-[#141518]">
                         {row.zestDetail}
                       </p>
                     </td>
                     <td className="px-5 py-4">
                       <StatusPill status={row.competitorStatus} />
-                      <p className="mt-2 text-xs leading-relaxed text-[#4E535B]">
+                      <p className="mt-2 text-xs leading-relaxed text-[#52555E]">
                         {row.competitorDetail}
                       </p>
                     </td>
@@ -168,38 +168,38 @@ export default async function CompetitorComparePage({
             {dossier.dimensions.map((row) => (
               <div
                 key={row.label}
-                className="overflow-hidden rounded-2xl border border-[#DADCE0] bg-white"
+                className="overflow-hidden rounded-2xl border border-[#DCE0E8] bg-white"
               >
-                <div className="border-b border-[#E4E7EB] bg-[#F4F5F6] px-4 py-2.5 text-xs font-bold text-[#17181A]">
+                <div className="border-b border-[#DCE0E8] bg-[#E8ECF2] px-4 py-2.5 text-xs font-bold text-[#141518]">
                   {row.label}
                 </div>
-                <div className="divide-y divide-[#E4E7EB] text-xs">
-                  <div className="bg-[#FFF8DC]/45 p-3.5">
+                <div className="divide-y divide-[#E8ECF2] text-xs">
+                  <div className="bg-[#F5F6F8] p-3.5 shadow-[inset_3px_0_0_#FACC15]">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-[#17181A]">Desper</span>
+                      <span className="font-bold text-[#141518]">Desper</span>
                       <StatusPill status={row.zestStatus} />
                     </div>
-                    <p className="mt-1.5 leading-relaxed text-[#17181A]">{row.zestDetail}</p>
+                    <p className="mt-1.5 leading-relaxed text-[#141518]">{row.zestDetail}</p>
                   </div>
                   <div className="p-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-[#17181A]">{dossier.name}</span>
+                      <span className="font-bold text-[#141518]">{dossier.name}</span>
                       <StatusPill status={row.competitorStatus} />
                     </div>
-                    <p className="mt-1.5 leading-relaxed text-[#4E535B]">{row.competitorDetail}</p>
+                    <p className="mt-1.5 leading-relaxed text-[#52555E]">{row.competitorDetail}</p>
                   </div>
                 </div>
               </div>
             ))}
           </div>
 
-          <p className="text-xs leading-relaxed text-[#62666D]">{dossier.caveat}</p>
+          <p className="text-xs leading-relaxed text-[#5C606B]">{dossier.caveat}</p>
 
           <section className="space-y-4">
-            <h2 className="font-display text-2xl font-bold text-[#17181A]">
+            <h2 className="font-display text-2xl font-bold text-[#141518]">
               Estimate costs for your team size
             </h2>
-            <Suspense fallback={<div className="h-48 rounded-2xl border border-[#DADCE0] bg-white" />}>
+            <Suspense fallback={<div className="h-48 rounded-2xl border border-[#DCE0E8] bg-white" />}>
               <TcoCalculator compact />
             </Suspense>
           </section>
@@ -207,14 +207,14 @@ export default async function CompetitorComparePage({
           <div className="flex flex-wrap gap-3">
             <Link
               href="/signup"
-              className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#FFD426] px-6 text-sm font-semibold whitespace-nowrap text-[#17181A] transition-colors hover:bg-[#F2C313]"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#FACC15] px-6 text-sm font-semibold whitespace-nowrap text-[#141518] transition-colors hover:bg-[#EAB308]"
             >
               <span>Get started</span>
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
             <Link
               href="/pricing"
-              className="inline-flex h-11 items-center rounded-lg border border-[#CFD4DC] bg-white px-6 text-sm font-semibold whitespace-nowrap text-[#17181A] transition-colors hover:bg-[#F4F5F6]"
+              className="inline-flex h-11 items-center rounded-lg border border-[#D4DAE4] bg-white px-6 text-sm font-semibold whitespace-nowrap text-[#141518] transition-colors hover:bg-[#F5F6F8]"
             >
               See Desper pricing
             </Link>
@@ -243,30 +243,30 @@ export default async function CompetitorComparePage({
           </p>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-[#DADCE0] bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-[#DCE0E8] bg-white">
           <table className="w-full min-w-[560px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[#DADCE0] bg-[#E4E7EB]/60 text-xs font-semibold text-[#62666D]">
+              <tr className="border-b border-[#DCE0E8] bg-[#E8ECF2] text-xs font-semibold text-[#52555E]">
                 <th className="px-5 py-4">Capability</th>
-                <th className="bg-[#FFF5CC] px-5 py-4 text-[#17181A]">Desper</th>
-                <th className="px-5 py-4 text-[#17181A]">{comp.name}</th>
+                <th className="bg-[#F5F6F8] px-5 py-4 text-[#141518] shadow-[inset_0_3px_0_#FACC15]">Desper</th>
+                <th className="px-5 py-4 text-[#141518]">{comp.name}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E4E7EB]">
+            <tbody className="divide-y divide-[#E8ECF2]">
               {comp.highlights.map((row) => (
                 <tr key={row.capability}>
-                  <th className="px-5 py-4 font-semibold text-[#17181A]">{row.capability}</th>
-                  <td className="bg-[#FFF5CC]/40 px-5 py-4 text-[#17181A]">{row.zest}</td>
-                  <td className="px-5 py-4 text-[#62666D]">{row.competitor}</td>
+                  <th className="px-5 py-4 font-semibold text-[#141518]">{row.capability}</th>
+                  <td className="bg-[#F5F6F8] px-5 py-4 text-[#141518]">{row.zest}</td>
+                  <td className="px-5 py-4 text-[#52555E]">{row.competitor}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        <p className="text-xs leading-relaxed text-[#62666D]">{comp.caveat}</p>
+        <p className="text-xs leading-relaxed text-[#5C606B]">{comp.caveat}</p>
 
-        <Suspense fallback={<div className="h-48 rounded-2xl border border-[#DADCE0] bg-white" />}>
+        <Suspense fallback={<div className="h-48 rounded-2xl border border-[#DCE0E8] bg-white" />}>
           <TcoCalculator compact />
         </Suspense>
       </div>

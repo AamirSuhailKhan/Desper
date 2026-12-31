@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desper — 20s Product Showcase</title>
+  <style>
+    :root {
+      --white: #ffffff;
+      --grey: #f4f5f7;
+      --silver: #e6e9ef;
+      --silver-deep: #dce0e8;
+      --yellow: #facc15;
+      --yellow-hover: #eab308;
+      --ink: #18181b;
+      --body: #52525b;
+      --caption: #5e626a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--grey);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      padding: 24px;
+      gap: 16px;
+    }
+    .bezel {
+      width: min(100%, 1040px);
+      padding: 10px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #f9fafc 0%, #ebeef4 100%);
+      border: 1px solid var(--silver-deep);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 28px 64px -32px rgba(24,24,27,0.16);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      border: 1px solid #d4d9e2;
+      background: #ffffff;
+    }
+    .controls {
+      width: min(100%, 1040px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--white);
+      border: 1px solid var(--silver-deep);
+      font-size: 13px;
+    }
+    button {
+      border: 1px solid var(--silver-deep);
+      background: var(--grey);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--yellow);
+      border-color: var(--yellow);
+    }
+    button.primary:hover { background: var(--yellow-hover); }
+    button:hover { background: var(--silver); }
+    input[type="range"] {
+      flex: 1;
+      min-width: 140px;
+      accent-color: #eab308;
+      cursor: pointer;
+    }
+    .time { font-variant-numeric: tabular-nums; color: var(--caption); font-weight: 500; min-width: 78px; text-align: right; }
+  </style>
+</head>
+<body>
+  <div class="bezel">
+    <canvas id="stage" width="1280" height="720" aria-label="Desper 20-second product showcase animation"></canvas>
+  </div>
+  <div class="controls" id="controlsBar">
+    <button type="button" id="toggleBtn" class="primary">Pause</button>
+    <button type="button" id="restartBtn">Restart</button>
+    <input type="range" id="scrubber" min="0" max="20" step="0.02" value="0" aria-label="Playback timeline" />
+    <span class="time" id="timeLabel">0.0s / 20.0s</span>
+  </div>
+
+  <script>
+    const DURATION = 20.0;
+    const W = 1280, H = 720;
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+
+    const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+    const seg = (t, start, end) => clamp((t - start) / (end - start));
+    const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    function drawLogo(cx, cy, s, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(cx - 32 * s, cy - 32 * s);
+      ctx.scale(s, s);
+      const poly = (pts, fill) => {
+        ctx.beginPath();
+        pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+      };
+      // Desper folded-ribbon hexagonal D mark (exact geometry)
+      poly([[33,1],[61,16],[51.5,32],[42,16]], "#94A3B8");
+      poly([[2,16],[18,16],[27,32],[11,32]], "#94A3B8");
+      poly([[18.23,48],[41.94,48],[33,63],[10,63]], "#94A3B8");
+      poly([[10,1],[33,1],[42,16],[2,16]], "#1F2937");
+      poly([[11,32],[27,32],[10,63],[2,48]], "#1F2937");
+      poly([[51.5,32],[61,16],[61,48],[33,63]], "#1F2937");
+      ctx.restore();
+    }
+
+    function drawGrid(opacity = 1) {
+      ctx.save();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = `rgba(220,224,232,${0.55 * opacity})`;
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= W; x += 48) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 0; y <= H; y += 48) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+      const g = ctx.createRadialGradient(W * 0.5, H * 0.35, 60, W * 0.5, H * 0.5, 680);
+      g.addColorStop(0, `rgba(230,233,239,${0.55 * opacity})`);
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    function drawBezelCard(x, y, w, h, r = 20) {
+      ctx.save();
+      ctx.shadowColor = "rgba(24,24,27,0.12)";
+      ctx.shadowBlur = 40;
+      ctx.shadowOffsetY = 18;
+      const g = ctx.createLinearGradient(0, y, 0, y + h);
+      g.addColorStop(0, "#F9FAFC");
+      g.addColorStop(1, "#EBEEF4");
+      roundRect(x, y, w, h, r);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.shadowColor = "transparent";
+      ctx.strokeStyle = "#DCE0E8";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      roundRect(x + 10, y + 10, w - 20, h - 20, r - 6);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.strokeStyle = "#D4D9E2";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawProgressBar(t) {
+      ctx.fillStyle = "#E6E9EF";
+      ctx.fillRect(0, H - 4, W, 4);
+      ctx.fillStyle = "#FACC15";
+      ctx.fillRect(0, H - 4, W * (t / DURATION), 4);
+    }
+
+    function drawScene1(t) {
+      const p = easeOut(seg(t, 0.0, 0.7));
+      const fadeOut = 1 - easeOut(seg(t, 3.05, 3.5));
+      ctx.save();
+      ctx.globalAlpha = fadeOut;
+
+      // Badge
+      const by = 186 + (1 - p) * 14;
+      roundRect(W / 2 - 178, by, 356, 36, 18);
+      ctx.fillStyle = "#F4F5F7"; ctx.fill();
+      ctx.strokeStyle = "#DCE0E8"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = "#FACC15";
+      ctx.beginPath(); ctx.arc(W / 2 - 156, by + 18, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#52525B";
+      ctx.font = "500 14px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Official WhatsApp Business Workspace", W / 2 + 10, by + 23);
+
+      drawLogo(W / 2 - 108, 286 + (1 - p) * 14, 0.95, p);
+      ctx.fillStyle = "#18181B";
+      ctx.textAlign = "left";
+      ctx.font = "600 58px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.globalAlpha = p * fadeOut;
+      ctx.fillText("Desper", W / 2 - 64, 306 + (1 - p) * 14);
+
+      const h2p = easeOut(seg(t, 0.35, 1.0));
+      ctx.globalAlpha = h2p * fadeOut;
+      ctx.textAlign = "center";
+      ctx.font = "500 64px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("More conversations.", W / 2, 412 + (1 - h2p) * 16);
+      ctx.fillText("More customers.", W / 2, 482 + (1 - h2p) * 16);
+
+      const subp = easeOut(seg(t, 0.7, 1.3));
+      ctx.globalAlpha = subp * fadeOut;
+      ctx.fillStyle = "#52525B";
+      ctx.font = "400 22px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("Shared inbox · In-chat booking · 0% Meta message markup", W / 2, 540 + (1 - subp) * 10);
+      ctx.restore();
+    }
+
+    function drawScene2(t) {
+      const enter = easeOut(seg(t, 3.5, 4.1));
+      const exit = 1 - easeOut(seg(t, 8.0, 8.5));
+      ctx.save();
+      ctx.globalAlpha = enter * exit;
+
+      // Label left
+      ctx.fillStyle = "#5E626A";
+      ctx.font = "600 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("01 · INCOMING LEAD & INSTANT ASSIGNMENT", 86, 126);
+      ctx.fillStyle = "#18181B";
+      ctx.font = "500 42px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("Every enquiry lands", 86, 182);
+      ctx.fillText("in one shared inbox.", 86, 232);
+      ctx.fillStyle = "#52525B";
+      ctx.font = "400 20px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("Auto-assigned to Vikram in seconds—", 86, 286);
+      ctx.fillText("zero missed personal phones.", 86, 316);
+
+      // Right bezel
+      const bx = 560, by = 110 + (1 - enter) * 18;
+      drawBezelCard(bx, by, 636, 490, 22);
+
+      // Header inside card
+      ctx.fillStyle = "#F4F5F7";
+      roundRect(bx + 10, by + 10, 616, 54, 14);
+      ctx.fill();
+      ctx.fillStyle = "#18181B";
+      ctx.font = "600 16px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("Priya Nair · Dental checkup", bx + 36, by + 43);
+      roundRect(bx + 474, by + 23, 132, 28, 14);
+      ctx.fillStyle = "#FFFFFF"; ctx.fill();
+      ctx.strokeStyle = "#DCE0E8"; ctx.stroke();
+      ctx.fillStyle = "#FACC15";
+      ctx.beginPath(); ctx.arc(bx + 490, by + 37, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#18181B";
+      ctx.font = "500 12px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("Owner: Vikram", bx + 502, by + 41);
+
+      // Incoming bubble
+      const msg1 = easeOut(seg(t, 4.1, 4.55));
+      ctx.save(); ctx.globalAlpha *= msg1;
+      roundRect(bx + 36, by + 98 + (1 - msg1) * 10, 410, 82, 16);
+      ctx.fillStyle = "#FFFFFF"; ctx.fill();
+      ctx.strokeStyle = "#DCE0E8"; ctx.stroke();
+      ctx.fillStyle = "#18181B";
+      ctx.font = "400 17px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("Hi, can I book a dental checkup", bx + 56, by + 132 + (1 - msg1) * 10);
+      ctx.fillText("with Dr. Asha tomorrow morning?", bx + 56, by + 158 + (1 - msg1) * 10);
+      ctx.restore();
+
+      // Auto-assign notice
+      const asg = easeOut(seg(t, 4.8, 5.2));
+      ctx.save(); ctx.globalAlpha *= asg;
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#5E626A";
+      ctx.font = "500 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("Assigned automatically to Vikram · Replied in 12s", bx + 318, by + 220);
+      ctx.restore();
+
+      // Typing dots (5.2 -> 6.1s)
+      if (t >= 5.2 && t < 6.15) {
+        roundRect(bx + 494, by + 250, 102, 46, 16);
+        ctx.fillStyle = "#FFFFFF"; ctx.fill();
+        ctx.strokeStyle = "#DCE0E8"; ctx.stroke();
+        for (let i = 0; i < 3; i++) {
+          const bounce = Math.sin((t * 7) - i * 0.9) * 3;
+          ctx.fillStyle = "#5E626A";
+          ctx.beginPath();
+          ctx.arc(bx + 524 + i * 21, by + 273 + bounce, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Outgoing warm-silver bubble (6.15+)
+      const rep = easeOut(seg(t, 6.15, 6.55));
+      if (rep > 0) {
+        ctx.save(); ctx.globalAlpha *= rep;
+        roundRect(bx + 178, by + 248 + (1 - rep) * 10, 422, 86, 16);
+        ctx.fillStyle = "#F8F7F2"; ctx.fill();
+        ctx.strokeStyle = "#E6E2D3"; ctx.stroke();
+        ctx.fillStyle = "#18181B";
+        ctx.font = "400 17px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.fillText("Yes Priya! 10:30 AM is confirmed.", bx + 198, by + 282 + (1 - rep) * 10);
+        ctx.fillText("24h & 1h reminders are queued.", bx + 198, by + 308 + (1 - rep) * 10);
+        ctx.fillStyle = "#EAB308";
+        ctx.font = "600 12px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText("Read ✓✓", bx + 580, by + 324 + (1 - rep) * 10);
+        ctx.restore();
+      }
+
+      // Synced CRM pill
+      const crm = easeOut(seg(t, 6.65, 7.1));
+      if (crm > 0) {
+        ctx.save(); ctx.globalAlpha *= crm;
+        roundRect(bx + 36, by + 394 + (1 - crm) * 10, 564, 58, 12);
+        ctx.fillStyle = "#F4F5F7"; ctx.fill();
+        ctx.strokeStyle = "#DCE0E8"; ctx.stroke();
+        ctx.fillStyle = "#FACC15";
+        roundRect(bx + 36, by + 394 + (1 - crm) * 10, 5, 58, 3);
+        ctx.fill();
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#18181B";
+        ctx.font = "600 15px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.fillText("Synced to CRM · OPD · ₹1,500 · Tomorrow 10:30 AM", bx + 58, by + 429 + (1 - crm) * 10);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawScene3(t) {
+      const enter = easeOut(seg(t, 8.5, 9.1));
+      const exit = 1 - easeOut(seg(t, 13.0, 13.5));
+      ctx.save();
+      ctx.globalAlpha = enter * exit;
+      ctx.textAlign = "center";
+
+      ctx.fillStyle = "#5E626A";
+      ctx.font = "600 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("02 · IN-CHAT APPOINTMENT BOOKING", W / 2, 118);
+      ctx.fillStyle = "#18181B";
+      ctx.font = "500 48px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("Booked, reminded, and auto-refilled.", W / 2, 174);
+
+      const cards = [
+        { title: "Slot Confirmed", sub: "Dr. Asha · Tomorrow 10:30 AM", meta: "Zero double-booking", start: 9.0 },
+        { title: "24h & 1h Reminders", sub: "Automatic WhatsApp alerts", meta: "Confirm or reschedule in chat", start: 9.6 },
+        { title: "Smart Waitlist", sub: "Cancelled slot offered automatically", meta: "First YES reply wins", start: 10.2 },
+      ];
+      cards.forEach((c, i) => {
+        const cp = easeOut(seg(t, c.start, c.start + 0.55));
+        const cx = 104 + i * 366;
+        const cy = 248 + (1 - cp) * 20;
+        ctx.save();
+        ctx.globalAlpha *= cp;
+        drawBezelCard(cx, cy, 340, 290, 20);
+        roundRect(cx + 28, cy + 28, 48, 6, 3);
+        ctx.fillStyle = i === 0 ? "#FACC15" : "#DCE0E8";
+        ctx.fill();
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#18181B";
+        ctx.font = "600 24px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.fillText(c.title, cx + 28, cy + 92);
+        ctx.fillStyle = "#52525B";
+        ctx.font = "400 17px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.fillText(c.sub, cx + 28, cy + 132);
+        roundRect(cx + 28, cy + 206, 284, 44, 10);
+        ctx.fillStyle = "#F4F5F7"; ctx.fill();
+        ctx.strokeStyle = "#DCE0E8"; ctx.stroke();
+        ctx.fillStyle = "#18181B";
+        ctx.font = "500 14px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.fillText(c.meta, cx + 44, cy + 233);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    function drawScene4(t) {
+      const enter = easeOut(seg(t, 13.5, 14.05));
+      const exit = 1 - easeOut(seg(t, 17.0, 17.5));
+      ctx.save();
+      ctx.globalAlpha = enter * exit;
+      ctx.textAlign = "center";
+
+      ctx.fillStyle = "#5E626A";
+      ctx.font = "600 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("03 · ZERO MESSAGE MARKUP", W / 2, 118);
+      ctx.fillStyle = "#18181B";
+      ctx.font = "500 48px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("Flat ₹499/mo. Direct Meta billing.", W / 2, 174);
+
+      const bp = easeOut(seg(t, 14.1, 15.2));
+      drawBezelCard(180, 232, 920, 354, 22);
+
+      // BSP Bar
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#52525B";
+      ctx.font = "600 18px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("Traditional BSP (plan + wallet + markup*)", 230, 304);
+      roundRect(230, 324, 820, 46, 12);
+      ctx.fillStyle = "#F4F5F7"; ctx.fill();
+      roundRect(230, 324, 720 * bp, 46, 12);
+      ctx.fillStyle = "#CBD2DC"; ctx.fill();
+      ctx.fillStyle = "#18181B";
+      ctx.textAlign = "right";
+      ctx.font = "600 24px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("₹4,572/mo", 1044, 304);
+
+      // Desper Bar
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#18181B";
+      ctx.font = "600 18px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("Desper (₹499/mo + direct Meta, 0% markup)", 230, 434);
+      roundRect(230, 454, 820, 46, 12);
+      ctx.fillStyle = "#F4F5F7"; ctx.fill();
+      roundRect(230, 454, 324 * bp, 46, 12);
+      ctx.fillStyle = "#FACC15"; ctx.fill();
+      ctx.fillStyle = "#18181B";
+      ctx.textAlign = "right";
+      ctx.font = "600 24px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("₹2,060/mo", 1044, 434);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#5E626A";
+      ctx.font = "400 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("*Illustrative 5,000 service replies + 1,000 marketing templates at published India Meta rates (+18% GST). Markup varies by vendor.", W / 2, 544);
+      ctx.restore();
+    }
+
+    function drawScene5(t) {
+      const p = easeOut(seg(t, 17.5, 18.1));
+      ctx.save();
+      ctx.globalAlpha = p;
+      drawLogo(W / 2, 260 + (1 - p) * 14, 1.35, p);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#18181B";
+      ctx.font = "500 54px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("Switch in 5 minutes.", W / 2, 378 + (1 - p) * 14);
+      ctx.fillStyle = "#52525B";
+      ctx.font = "400 22px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("14-day free trial · No credit card · Cancel anytime", W / 2, 428 + (1 - p) * 10);
+
+      roundRect(W / 2 - 150, 468 + (1 - p) * 10, 300, 56, 12);
+      ctx.fillStyle = "#FACC15"; ctx.fill();
+      ctx.fillStyle = "#18181B";
+      ctx.font = "600 19px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("Start 14-day free trial →", W / 2, 503 + (1 - p) * 10);
+      ctx.restore();
+    }
+
+    // Deterministic render entry point for motion-showreel frame capture
+    window.render = function render(t) {
+      const time = clamp(Number(t) || 0, 0, DURATION);
+      drawGrid(1);
+      if (time < 3.55) drawScene1(time);
+      if (time >= 3.45 && time < 8.55) drawScene2(time);
+      if (time >= 8.45 && time < 13.55) drawScene3(time);
+      if (time >= 13.45 && time < 17.55) drawScene4(time);
+      if (time >= 17.45) drawScene5(time);
+      drawProgressBar(time);
+      return time;
+    };
+
+    const params = new URLSearchParams(location.search);
+    const scrubber = document.getElementById("scrubber");
+    const timeLabel = document.getElementById("timeLabel");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    if (params.has("capture")) {
+      document.getElementById("controlsBar").style.display = "none";
+      document.body.style.padding = "0";
+      window.render(0);
+      window.READY = true;
+    } else {
+      let playing = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let cur = 0;
+      let last = performance.now();
+
+      function syncUi() {
+        scrubber.value = cur.toFixed(2);
+        timeLabel.textContent = `${cur.toFixed(1)}s / 20.0s`;
+        toggleBtn.textContent = playing ? "Pause" : "Play";
+      }
+
+      function tick(now) {
+        const dt = (now - last) / 1000;
+        last = now;
+        if (playing) {
+          cur = (cur + dt) % DURATION;
+        }
+        window.render(cur);
+        syncUi();
+        requestAnimationFrame(tick);
+      }
+
+      toggleBtn.addEventListener("click", () => { playing = !playing; syncUi(); });
+      restartBtn.addEventListener("click", () => { cur = 0; playing = true; syncUi(); });
+      scrubber.addEventListener("input", () => { cur = Number(scrubber.value); playing = false; window.render(cur); syncUi(); });
+
+      window.render(0);
+      syncUi();
+      requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>
