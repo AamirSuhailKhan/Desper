@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { refuseUnlessCron } from '@/lib/auth/cron'
-import { supabaseAdmin } from '@/lib/automations/admin-client'
+import { loadDueExecutions } from '@/lib/automations/due-executions'
 import {
   claimPendingExecution,
   expireAwaitingReplies,
@@ -39,13 +39,7 @@ export async function GET(request: Request) {
   let processed = 0
   let more = true
   while (more && Date.now() < deadline) {
-    const { data: due, error } = await supabaseAdmin()
-      .from('automation_pending_executions')
-      .select('*')
-      .eq('status', 'pending')
-      .lte('run_at', new Date().toISOString())
-      .order('run_at', { ascending: true })
-      .limit(PAGE_SIZE)
+    const { data: due, error } = await loadDueExecutions(new Date().toISOString(), PAGE_SIZE)
     if (error) {
       console.error('[automations/cron] due query failed:', error.message)
       return NextResponse.json({ error: 'Automation scan failed', processed }, { status: 500 })

@@ -14,6 +14,18 @@ vi.mock('next/server', () => ({
   },
 }))
 
+vi.mock('@/lib/flows/admin-client', () => ({
+  supabaseAdmin: () => ({
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({ data: h.stored, error: null }),
+        }),
+      }),
+    }),
+  }),
+}))
+
 vi.mock('@/lib/auth/account', () => ({
   requireRole: async () => ({
     accountId: 'acc-1',

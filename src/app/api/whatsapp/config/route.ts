@@ -114,9 +114,10 @@ export async function GET(request?: Request) {
       phone_number_id: string
       waba_id: string | null
       access_token: string
+      verify_token: string | null
       status: string
-    }>(supabase, accountId, {
-      columns: 'phone_number_id, waba_id, access_token, status',
+    }>(supabaseAdmin(), accountId, {
+      columns: 'phone_number_id, waba_id, access_token, verify_token, status',
       phoneNumberId: requestedPhoneNumberId,
     })
 
@@ -139,6 +140,8 @@ export async function GET(request?: Request) {
       )
     }
 
+    const has_verify_token = Boolean(config.verify_token)
+
     // Try to decrypt the stored token with the current ENCRYPTION_KEY.
     // If this fails, the key changed (or was never consistent across envs).
     let accessToken: string
@@ -151,6 +154,7 @@ export async function GET(request?: Request) {
           connected: false,
           reason: 'token_corrupted',
           needs_reset: true,
+          has_verify_token,
           message:
             t('whatsappConfig.tokenCorrupted'),
         },
@@ -177,6 +181,7 @@ export async function GET(request?: Request) {
           reason: 'meta_api_error',
           message: explained.summary,
           meta: metaErrorPayload(explained),
+          has_verify_token,
         },
         { status: 200 }
       )
@@ -217,6 +222,7 @@ export async function GET(request?: Request) {
       connected: true,
       phone_info: phoneInfo,
       waba_subscription: wabaSubscription,
+      has_verify_token,
     })
   } catch (error) {
     console.error('Error in WhatsApp config GET:', error)
@@ -240,7 +246,7 @@ export async function GET(request?: Request) {
  */
 export async function POST(request: Request) {
   try {
-    const { supabase, accountId, userId } = await requireRole('admin')
+    const { accountId, userId } = await requireRole('admin')
 
     const limit = checkRateLimit(`whatsapp-admin:${userId}`, RATE_LIMITS.whatsappAdmin)
     if (!limit.success) return rateLimitResponse(limit)
@@ -374,7 +380,7 @@ export async function POST(request: Request) {
       registered_at: string | null
       phone_number_id: string
       verify_token: string | null
-    }>(supabase, accountId, {
+    }>(supabaseAdmin(), accountId, {
       columns: 'id, registered_at, phone_number_id, verify_token',
       phoneNumberId: phone_number_id,
     })
@@ -582,7 +588,8 @@ export async function POST(request: Request) {
  */
 export async function DELETE(request?: Request) {
   try {
-    const { supabase, accountId } = await requireRole('admin')
+    const { accountId } = await requireRole('admin')
+    const admin = supabaseAdmin()
 
     const requestedPhoneNumberId = request
       ? new URL(request.url).searchParams.get('phone_number_id')?.trim() || null
@@ -590,7 +597,7 @@ export async function DELETE(request?: Request) {
 
     const { data: target, error: lookupError } = await queryAccountWhatsAppConfig<{
       id: string
-    }>(supabase, accountId, {
+    }>(admin, accountId, {
       columns: 'id',
       phoneNumberId: requestedPhoneNumberId,
     })
@@ -613,7 +620,7 @@ export async function DELETE(request?: Request) {
       return NextResponse.json({ success: true })
     }
 
-    const { error: deleteError } = await supabase
+    const { error: deleteError } = await admin
       .from('whatsapp_config')
       .delete()
       .eq('id', target.id)

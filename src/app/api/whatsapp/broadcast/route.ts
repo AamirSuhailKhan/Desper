@@ -189,7 +189,7 @@ export async function POST(request: Request) {
       phone_number_id: string
       access_token: string
       quality_rating?: string | null
-    }>(supabase, accountId, {
+    }>(supabaseAdmin(), accountId, {
       columns: '*',
       phoneNumberId: explicitPhoneNumberId,
     })

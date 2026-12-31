@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { supabaseAdmin } from '@/lib/flows/admin-client'
 import {
   ForbiddenError,
   UnauthorizedError,
@@ -147,7 +148,7 @@ export async function PATCH(request: Request, context: TemplateIdContext) {
     if (!isDryRun()) {
       const { data: config, error: configError } = await queryAccountWhatsAppConfig<{
         access_token: string
-      }>(supabase, accountId, { columns: '*' })
+      }>(supabaseAdmin(), accountId, { columns: '*' })
       if (configError || !config) {
         return NextResponse.json(
           { error: t('common.whatsappNotConfiguredDot') },
@@ -259,7 +260,7 @@ export async function DELETE(_request: Request, context: TemplateIdContext) {
       const { data: config, error: configError } = await queryAccountWhatsAppConfig<{
         access_token: string
         waba_id: string | null
-      }>(supabase, accountId, { columns: '*' })
+      }>(supabaseAdmin(), accountId, { columns: '*' })
       if (configError || !config || !config.waba_id) {
         return NextResponse.json(
           { error: t('templates.notConfiguredDelete') },

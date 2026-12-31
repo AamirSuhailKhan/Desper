@@ -10,6 +10,10 @@ import {
   RESUME_MAX_SCAN_PAGES,
 } from './broadcast-resume';
 
+const adminRef = vi.hoisted(() => ({ current: null as SupabaseClient | null }));
+vi.mock('@/lib/flows/admin-client', () => ({
+  supabaseAdmin: () => adminRef.current,
+}));
 vi.mock('@/lib/whatsapp/encryption', () => ({
   decrypt: (v: string) => `decrypted:${v}`,
 }));
@@ -25,7 +29,7 @@ interface ClaimCall {
 }
 
 function claimDb(returnedRows: unknown[], calls: ClaimCall[]): SupabaseClient {
-  return {
+  const client = {
     from() {
       const call: ClaimCall = { update: {}, filters: {} };
       const b: Record<string, unknown> = {
@@ -49,6 +53,8 @@ function claimDb(returnedRows: unknown[], calls: ClaimCall[]): SupabaseClient {
       return b;
     },
   } as unknown as SupabaseClient;
+  adminRef.current = client;
+  return client;
 }
 
 describe('claimBroadcastDelivery', () => {
@@ -142,7 +148,7 @@ interface PlanWrites {
 }
 
 function planDb(fx: PlanFixture, writes: PlanWrites = {}): SupabaseClient {
-  return {
+  const client = {
     from(table: string) {
       let range: [number, number] | null = null;
       const b: Record<string, unknown> = {
@@ -198,6 +204,8 @@ function planDb(fx: PlanFixture, writes: PlanWrites = {}): SupabaseClient {
       return b;
     },
   } as unknown as SupabaseClient;
+  adminRef.current = client;
+  return client;
 }
 
 const BROADCAST = {
@@ -316,6 +324,7 @@ describe('planBroadcastResume', () => {
         return b;
       },
     } as unknown as SupabaseClient;
+    adminRef.current = db;
     const { plan } = await planBroadcastResume(db, 'acct-1', 'bc-1', 'pending');
     expect(eqs).toContainEqual(['phone_number_id', 'pn-2']);
     expect(plan.headerMediaUrl).toBe('https://cdn.test/a.png');

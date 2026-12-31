@@ -1,5 +1,19 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
+
+const mockMaybeSingle = vi.fn()
+
+vi.mock('@/lib/flows/admin-client', () => ({
+  supabaseAdmin: () => ({
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: mockMaybeSingle,
+        }),
+      }),
+    }),
+  }),
+}))
 
 // decrypt is identity in tests so we don't depend on real ciphertext.
 vi.mock('@/lib/whatsapp/encryption', () => ({
@@ -8,15 +22,7 @@ vi.mock('@/lib/whatsapp/encryption', () => ({
 
 import { loadAiConfig } from './config'
 
-function dbReturning(row: Record<string, unknown> | null): SupabaseClient {
-  const chain = {
-    from: () => chain,
-    select: () => chain,
-    eq: () => chain,
-    maybeSingle: () => Promise.resolve({ data: row, error: null }),
-  }
-  return chain as unknown as SupabaseClient
-}
+const DUMMY_DB = {} as unknown as SupabaseClient
 
 const ROW = {
   provider: 'openai',
@@ -30,13 +36,19 @@ const ROW = {
   embeddings_api_key: null,
 }
 
+beforeEach(() => {
+  mockMaybeSingle.mockReset()
+})
+
 describe('loadAiConfig requireActive', () => {
   it('returns null for an inactive config by default', async () => {
-    expect(await loadAiConfig(dbReturning(ROW), 'acct')).toBeNull()
+    mockMaybeSingle.mockResolvedValue({ data: ROW, error: null })
+    expect(await loadAiConfig(DUMMY_DB, 'acct')).toBeNull()
   })
 
   it('returns the config when requireActive is false (Playground path)', async () => {
-    const config = await loadAiConfig(dbReturning(ROW), 'acct', {
+    mockMaybeSingle.mockResolvedValue({ data: ROW, error: null })
+    const config = await loadAiConfig(DUMMY_DB, 'acct', {
       requireActive: false,
     })
     expect(config).not.toBeNull()
@@ -46,8 +58,9 @@ describe('loadAiConfig requireActive', () => {
   })
 
   it('returns null when there is no row', async () => {
+    mockMaybeSingle.mockResolvedValue({ data: null, error: null })
     expect(
-      await loadAiConfig(dbReturning(null), 'acct', { requireActive: false }),
+      await loadAiConfig(DUMMY_DB, 'acct', { requireActive: false }),
     ).toBeNull()
   })
 })

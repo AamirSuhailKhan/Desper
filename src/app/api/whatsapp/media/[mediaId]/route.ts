@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { getSessionUser, resolveProfileAccountId } from '@/lib/auth/session-user'
 import { getMediaUrl, openMediaStream } from '@/lib/whatsapp/meta-api'
 import { decrypt } from '@/lib/whatsapp/encryption'
@@ -43,7 +44,7 @@ export async function GET(
     // Fetch and decrypt WhatsApp config
     const { data: config, error: configError } = await queryAccountWhatsAppConfig<{
       access_token: string
-    }>(supabase, accountId, { columns: '*' })
+    }>(supabaseAdmin(), accountId, { columns: '*' })
 
     if (configError || !config) {
       return NextResponse.json(

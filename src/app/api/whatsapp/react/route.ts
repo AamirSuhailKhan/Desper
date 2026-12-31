@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { supabaseAdmin } from '@/lib/flows/admin-client';
 import { requireRole, toErrorResponse } from '@/lib/auth/account';
 import { sendReactionMessage } from '@/lib/whatsapp/meta-api';
 import { decrypt } from '@/lib/whatsapp/encryption';
@@ -103,7 +104,7 @@ export async function POST(request: Request) {
     const { data: config, error: configError } = await queryAccountWhatsAppConfig<{
       phone_number_id: string;
       access_token: string;
-    }>(supabase, accountId, { columns: 'phone_number_id, access_token' });
+    }>(supabaseAdmin(), accountId, { columns: 'phone_number_id, access_token' });
 
     if (configError || !config) {
       return NextResponse.json(

@@ -65,28 +65,28 @@ async function CompareDesperPrice() {
 export default function ComparePage() {
   return (
     <MarketingShell>
-      <div className="bg-[#F5F6F8]">
+      <div className="bg-[#F4F4F5]">
         <div className="mx-auto max-w-[1320px] space-y-12 px-5 py-16 sm:px-10 sm:py-20">
           <div className="max-w-3xl space-y-4">
-            <p className="text-xs font-medium tracking-[0.08em] text-[#5C606B] uppercase">
+            <p className="text-xs font-medium tracking-[0.08em] text-[#5A5D66] uppercase">
               Verified {RESEARCH_VERIFIED_DATE} · WATI re-verified Dec 27, 2026
             </p>
-            <h1 className="text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.03] font-medium tracking-[-0.04em] text-[#141518]">
+            <h1 className="text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.03] font-medium tracking-[-0.04em] text-[#131417]">
               Honest, source-backed comparisons.
             </h1>
-            <p className="text-[16px] leading-[1.6] text-[#52555E]">
+            <p className="text-[16px] leading-[1.6] text-[#46494F]">
               Every competitor entry below comes from official pricing pages (see per-row
               verification dates). Where we could not confirm a feature on a vendor&apos;s entry
-              plan, we mark it <strong className="text-[#141518]">Not verified</strong>—and where
+              plan, we mark it <strong className="text-[#131417]">Not verified</strong>—and where
               Desper lacks a feature, we say so plainly.
             </p>
           </div>
 
         {/* Desktop matrix */}
-        <div className="hidden overflow-x-auto rounded-2xl border border-[#DCE0E8] bg-white shadow-[0_18px_40px_-28px_rgba(20,21,24,0.16)] md:block">
+        <div className="hidden overflow-x-auto rounded-2xl border border-[#D7D8DC] bg-white shadow-[0_18px_40px_-28px_rgba(19,20,23,0.16)] md:block">
           <table className="w-full min-w-[820px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[#DCE0E8] bg-[#E8ECF2] text-[11px] font-bold tracking-[0.06em] text-[#52555E] uppercase">
+              <tr className="border-b border-[#D7D8DC] bg-[#E9EAEC] text-[11px] font-bold tracking-[0.06em] text-[#46494F] uppercase">
                 <th scope="col" className="px-5 py-3.5">
                   Platform
                 </th>
@@ -106,19 +106,19 @@ export default function ComparePage() {
             </thead>
             <tbody className="divide-y divide-[#E4E7EB]">
               {/* Highlighted Desper row */}
-              <tr className="bg-[#F5F6F8] shadow-[inset_3px_0_0_#FACC15]">
+              <tr className="bg-[#F4F4F5] shadow-[inset_3px_0_0_#F5B700]">
                 <th scope="row" className="px-5 py-4 align-middle">
                   <div className="flex items-center gap-2.5">
                     <ZestMark className="size-6 shrink-0" />
                     <div>
-                      <span className="block font-bold text-[#141518]">Desper</span>
-                      <span className="mt-0.5 inline-flex items-center rounded bg-[#FACC15] px-1.5 py-0.5 text-[9.5px] font-bold text-[#141518]">
+                      <span className="block font-bold text-[#131417]">Desper</span>
+                      <span className="mt-0.5 inline-flex items-center rounded bg-[#F5B700] px-1.5 py-0.5 text-[9.5px] font-bold text-[#131417]">
                         0% Markup
                       </span>
                     </div>
                   </div>
                 </th>
-                <td className="px-5 py-4 align-middle font-medium text-[#141518] tabular-nums">
+                <td className="px-5 py-4 align-middle font-medium text-[#131417] tabular-nums">
                   <Suspense fallback="₹499/mo (Starter, 2 seats) · ₹999/mo (Growth, 5 seats), excl. 18% GST">
                     <CompareDesperPrice />
                   </Suspense>
@@ -128,17 +128,17 @@ export default function ComparePage() {
                     <Check className="size-3" aria-hidden="true" />
                     Direct Meta billing
                   </span>
-                  <p className="mt-1 text-xs text-[#52555E]">0% Desper markup</p>
+                  <p className="mt-1 text-xs text-[#46494F]">0% Desper markup</p>
                 </td>
-                <td className="px-5 py-4 align-middle text-xs text-[#5C606B]">
-                  <Link href="/pricing" className="whitespace-nowrap underline hover:text-[#141518]">
+                <td className="px-5 py-4 align-middle text-xs text-[#5A5D66]">
+                  <Link href="/pricing" className="whitespace-nowrap underline hover:text-[#131417]">
                     Desper pricing
                   </Link>
                 </td>
                 <td className="px-5 py-4 text-right align-middle">
                   <Link
                     href="/pricing"
-                    className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg bg-[#FACC15] px-3.5 text-xs font-semibold whitespace-nowrap text-[#141518] transition-colors hover:bg-[#EAB308]"
+                    className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg bg-[#F5B700] px-3.5 text-xs font-semibold whitespace-nowrap text-[#131417] transition-colors hover:bg-[#DE9F00]"
                   >
                     <span>View plans</span>
                     <ArrowRight className="size-3" aria-hidden="true" />
@@ -191,25 +191,25 @@ export default function ComparePage() {
 
         {/* Mobile stacked comparison cards */}
         <div className="space-y-3 md:hidden">
-          <div className="rounded-2xl border border-[#DCE0E8] border-l-[3px] border-l-[#FACC15] bg-[#F5F6F8] p-4">
+          <div className="rounded-2xl border border-[#D7D8DC] border-l-[3px] border-l-[#F5B700] bg-[#F4F4F5] p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <ZestMark className="size-6 shrink-0" />
-                <span className="font-display text-base font-bold text-[#141518]">Desper</span>
+                <span className="font-display text-base font-bold text-[#131417]">Desper</span>
               </div>
-              <span className="rounded bg-[#FACC15] px-2 py-0.5 text-[10px] font-bold text-[#141518]">
+              <span className="rounded bg-[#F5B700] px-2 py-0.5 text-[10px] font-bold text-[#131417]">
                 0% Markup
               </span>
             </div>
-            <p className="mt-2 text-xs font-medium text-[#141518] tabular-nums">
+            <p className="mt-2 text-xs font-medium text-[#131417] tabular-nums">
               <Suspense fallback="₹499/mo (Starter, 2 seats) · ₹999/mo (Growth, 5 seats), excl. 18% GST">
                 <CompareDesperPrice />
               </Suspense>
             </p>
-            <p className="mt-1 text-xs text-[#52555E]">Direct Meta billing · 0% Desper markup</p>
+            <p className="mt-1 text-xs text-[#46494F]">Direct Meta billing · 0% Desper markup</p>
             <Link
               href="/pricing"
-              className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1 rounded-lg bg-[#FACC15] px-4 text-xs font-semibold text-[#141518] hover:bg-[#EAB308]"
+              className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1 rounded-lg bg-[#F5B700] px-4 text-xs font-semibold text-[#131417] hover:bg-[#DE9F00]"
             >
               <span>View plans</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -272,26 +272,26 @@ export default function ComparePage() {
         </div>
 
         {/* Silence unused SUMMARY_ROWS note: keep link to calculator */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#DCE0E8] bg-[#E8ECF2] p-8 text-[#141518]">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D7D8DC] bg-[#E9EAEC] p-8 text-[#131417]">
           <div className="max-w-xl">
             <h2 className="font-display text-2xl font-bold">
               Want to check numbers for your own team size?
             </h2>
-            <p className="mt-2 text-sm text-[#52555E]">
+            <p className="mt-2 text-sm text-[#46494F]">
               Use our simple monthly estimator to compare subscription fees and message volume
               under Meta&apos;s October 2026 rules.
             </p>
           </div>
           <Link
             href="/calculator"
-            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-[#FACC15] px-6 text-sm font-semibold whitespace-nowrap text-[#141518] transition-colors hover:bg-[#EAB308]"
+            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-[#F5B700] px-6 text-sm font-semibold whitespace-nowrap text-[#131417] transition-colors hover:bg-[#DE9F00]"
           >
             <span>Open savings calculator</span>
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
 
-        <p className="text-xs leading-relaxed text-[#5C606B]">
+        <p className="text-xs leading-relaxed text-[#5A5D66]">
           All third-party names belong to their respective owners. Verify final plans, taxes, and
           regional terms directly on each provider&apos;s website ({SUMMARY_ROWS.length} core checks
           summarized above; 13 full rows on each individual comparison page).

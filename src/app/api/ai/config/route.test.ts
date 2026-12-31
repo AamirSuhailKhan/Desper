@@ -15,6 +15,42 @@ vi.mock('next/server', () => ({
   },
 }))
 
+vi.mock('@/lib/commercial/admin-client', () => ({
+  supabaseAdmin: () => ({
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({ data: h.stored, error: null }),
+        }),
+      }),
+      update: (patch: Record<string, unknown>) => ({
+        eq: async () => {
+          h.updates.push(patch)
+          return { error: null }
+        },
+      }),
+    }),
+  }),
+}))
+
+vi.mock('@/lib/flows/admin-client', () => ({
+  supabaseAdmin: () => ({
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({ data: h.stored, error: null }),
+        }),
+      }),
+      update: (patch: Record<string, unknown>) => ({
+        eq: async () => {
+          h.updates.push(patch)
+          return { error: null }
+        },
+      }),
+    }),
+  }),
+}))
+
 vi.mock('@/lib/auth/account', () => ({
   getCurrentAccount: async () => {
     throw new Error('not used')

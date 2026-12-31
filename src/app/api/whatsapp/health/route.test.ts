@@ -3,6 +3,36 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 let storedConfig: Record<string, unknown> | null = null
 const getPhoneNumberHealth = vi.fn()
 
+vi.mock('@/lib/commercial/admin-client', () => ({
+  supabaseAdmin: () => ({
+    from: () => {
+      const b: Record<string, unknown> = {}
+      b.select = () => b
+      b.eq = () => b
+      b.order = () => b
+      b.limit = async () => ({ data: storedConfig ? [storedConfig] : [], error: null })
+      b.maybeSingle = async () => ({ data: storedConfig, error: null })
+      b.update = () => b
+      b.insert = async () => ({ error: null })
+      return b
+    },
+  }),
+}))
+
+vi.mock('@/lib/flows/admin-client', () => ({
+  supabaseAdmin: () => ({
+    from: () => {
+      const b: Record<string, unknown> = {}
+      b.select = () => b
+      b.eq = () => b
+      b.order = () => b
+      b.limit = async () => ({ data: storedConfig ? [storedConfig] : [], error: null })
+      b.maybeSingle = async () => ({ data: storedConfig, error: null })
+      return b
+    },
+  }),
+}))
+
 vi.mock('@/lib/auth/account', async () => {
   const actual = await vi.importActual<typeof import('@/lib/auth/account')>('@/lib/auth/account')
   return {

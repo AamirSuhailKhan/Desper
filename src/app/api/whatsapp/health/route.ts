@@ -26,7 +26,7 @@ const EMPTY: Omit<PhoneHealth, 'state'> = {
 
 export async function GET() {
   try {
-    const { supabase, accountId, userId } = await getCurrentAccount()
+    const { accountId, userId } = await getCurrentAccount()
 
     const limit = checkRateLimit(`whatsapp-health:${userId}`, RATE_LIMITS.whatsappHealth)
     if (!limit.success) return rateLimitResponse(limit)
@@ -36,7 +36,7 @@ export async function GET() {
       access_token: string
       status: string
       quality_rating?: string | null
-    }>(supabase, accountId, {
+    }>(supabaseAdmin(), accountId, {
       columns: 'phone_number_id, access_token, status, quality_rating',
     })
 

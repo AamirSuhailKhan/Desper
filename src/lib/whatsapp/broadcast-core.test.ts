@@ -10,6 +10,10 @@ import {
 
 // Contact resolution and token decryption are exercised elsewhere — stub
 // them so these tests focus on the persistence boundary.
+const adminRef = vi.hoisted(() => ({ current: null as SupabaseClient | null }));
+vi.mock('@/lib/flows/admin-client', () => ({
+  supabaseAdmin: () => adminRef.current,
+}));
 vi.mock('@/lib/whatsapp/encryption', () => ({
   decrypt: () => 'plain-access-token',
 }));
@@ -119,6 +123,7 @@ function makeDb(rpcResult: { data: unknown; error: unknown }) {
       return Promise.resolve(rpcResult);
     },
   } as unknown as SupabaseClient;
+  adminRef.current = database;
   return { db: database, calls };
 }
 
@@ -481,6 +486,7 @@ describe('createBroadcast — multi-WABA phoneNumberId routing', () => {
         error: null,
       }),
     } as unknown as SupabaseClient;
+    adminRef.current = multiDb;
 
     const plan = await createBroadcast(multiDb, 'acc', 'user', {
       templateName: 'promo',
@@ -530,6 +536,7 @@ describe('createBroadcast — multi-WABA phoneNumberId routing', () => {
       },
       rpc: async () => ({ data: [], error: null }),
     } as unknown as SupabaseClient;
+    adminRef.current = optOutDb;
 
     await expect(
       createBroadcast(optOutDb, 'acc', 'user', {

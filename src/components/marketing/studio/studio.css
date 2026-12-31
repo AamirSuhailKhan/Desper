@@ -1,20 +1,22 @@
-/* Desper Cool Bright System — White, Light Grey, Light Silver & Brand Yellow */
+/* Desper Platinum & Gold System — Pure White, Neutral Pearl, Brushed Silver, Cavendish Gold & Graphite Ink */
 
 .desper-studio {
   --ds-white: #ffffff;
-  --ds-grey: #f5f6f8;
-  --ds-silver: #e8ecf2;
-  --ds-silver-pricing: #eceff4;
-  --ds-silver-rate: #eaedf2;
-  --ds-track: #dfe4ec;
-  --ds-border: #dce0e8;
-  --ds-border-strong: #d4dae4;
-  --ds-nav-border: #e2e6ee;
-  --ds-yellow: #facc15;
-  --ds-yellow-hover: #eab308;
-  --ds-ink: #141518;
-  --ds-body: #52555e;
-  --ds-caption: #5c606b;
+  --ds-pearl: #f4f4f5;
+  --ds-silver: #e9eaec;
+  --ds-silver-pricing: #e6e7ea;
+  --ds-track: #d9dbdf;
+  --ds-border: #d7d8dc;
+  --ds-border-strong: #c8cad0;
+  --ds-nav-border: #e4e5e9;
+  --ds-gold: #f5b700;
+  --ds-gold-hover: #de9f00;
+  --ds-gold-soft: #fef3c7;
+  --ds-amber-ink: #7a4600;
+  --ds-graphite: #1e2024;
+  --ds-ink: #131417;
+  --ds-body: #46494f;
+  --ds-caption: #5a5d66;
 
   font-family: var(--font-marketing-sans), var(--font-sans), system-ui, sans-serif;
   color: var(--ds-ink);
@@ -27,6 +29,22 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Subtle architectural neutral dot canvas for interactive workflow builder */
+.desper-workflow-canvas {
+  background-color: var(--ds-pearl);
+  background-image: radial-gradient(#d1d2d6 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Subtle inset highlight for metallic brushed-silver frames */
+.desper-stage-frame {
+  background: linear-gradient(180deg, #f9f9fa 0%, #ededf0 100%);
+  border: 1px solid var(--ds-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 24px 52px -28px rgba(19, 20, 23, 0.14);
+}
+
 /* Inset edge outlines using pure black 10% (zero tinted fringes) */
 .desper-photo-edge {
   outline: 1px solid oklch(0 0 0 / 0.1);
@@ -35,13 +53,14 @@
 
 .desper-text-link {
   text-decoration: none;
-  border-bottom: 1.5px solid currentColor;
+  border-bottom: 1.5px solid var(--ds-border-strong);
   padding-bottom: 2px;
-  transition: opacity 150ms ease-out;
+  transition: border-color 150ms ease-out, color 150ms ease-out;
 }
 
 .desper-text-link:hover {
-  opacity: 0.7;
+  border-bottom-color: var(--ds-gold-hover);
+  color: var(--ds-ink);
 }
 
 @keyframes desper-pulse-dot {
@@ -67,8 +86,34 @@
   animation-delay: 0.32s;
 }
 
+@keyframes desper-flow-packet {
+  0% {
+    transform: translateX(-6px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(30px);
+    opacity: 0;
+  }
+}
+
+.desper-flow-packet {
+  animation: desper-flow-packet 1.9s linear infinite;
+}
+
+.desper-flow-paused .desper-flow-packet {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .desper-typing-dot {
+  .desper-typing-dot,
+  .desper-flow-packet {
     animation: none !important;
   }
 }

@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock('@/lib/automations/admin-client', () => ({
   supabaseAdmin: () => ({
+    rpc: async () => ({ data: null, error: { code: 'PGRST202', message: 'not found' } }),
     from: () => {
       const chain = {
         select: () => chain,

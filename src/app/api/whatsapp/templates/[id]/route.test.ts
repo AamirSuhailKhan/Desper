@@ -97,6 +97,10 @@ function makeSupabaseMock() {
 
 let supabaseMock = makeSupabaseMock()
 
+vi.mock('@/lib/flows/admin-client', () => ({
+  supabaseAdmin: () => supabaseMock,
+}))
+
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => supabaseMock),
 }))

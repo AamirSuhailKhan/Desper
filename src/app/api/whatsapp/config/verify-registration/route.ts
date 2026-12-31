@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { getSessionUser, resolveProfileAccountId } from '@/lib/auth/session-user'
 import { queryAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector'
 import { decrypt } from '@/lib/whatsapp/encryption'
@@ -58,7 +59,7 @@ export async function GET() {
     registered_at: string | null
     subscribed_apps_at: string | null
     last_registration_error: string | null
-  }>(supabase, accountId, { columns: '*' })
+  }>(supabaseAdmin(), accountId, { columns: '*' })
 
   if (!config) {
     return NextResponse.json({

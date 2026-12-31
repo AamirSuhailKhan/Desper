@@ -17,6 +17,7 @@
 // ============================================================
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { supabaseAdmin } from '@/lib/flows/admin-client';
 
 import {
   BroadcastError,
@@ -266,7 +267,7 @@ export async function planBroadcastResume(
   const { data: config, error: configError } = await queryAccountWhatsAppConfig<{
     phone_number_id: string;
     access_token: string;
-  }>(db, accountId, {
+  }>(supabaseAdmin(), accountId, {
     columns: '*',
     // The number the first pass used, so replies land in the same chat.
     phoneNumberId: broadcast.phone_number_id,

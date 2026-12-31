@@ -9,6 +9,12 @@ const h = vi.hoisted(() => ({
   failSaves: false,
 }));
 
+vi.mock("@/lib/commercial/admin-client", () => ({
+  supabaseAdmin: () => ({ from }),
+}));
+vi.mock("@/lib/flows/admin-client", () => ({
+  supabaseAdmin: () => ({ from }),
+}));
 vi.mock("@/lib/auth/account", async (original) => ({
   ...(await original<typeof import("@/lib/auth/account")>()),
   requireRole: async () => ({ supabase: { from }, accountId: "acct-1", userId: "u-1" }),

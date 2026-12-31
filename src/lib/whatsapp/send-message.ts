@@ -267,7 +267,7 @@ export async function sendMessageToConversation(
     id: string;
     phone_number_id: string;
     access_token: string;
-  }>(db, accountId, { columns: '*', phoneNumberId });
+  }>(supabaseAdmin(), accountId, { columns: '*', phoneNumberId });
 
   if (configError || !config) {
     if (phoneNumberId?.trim()) {

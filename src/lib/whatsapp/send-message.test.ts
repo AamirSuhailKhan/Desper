@@ -182,15 +182,17 @@ vi.mock('@/lib/whatsapp/encryption', () => ({
   isLegacyFormat: () => false,
 }));
 
+const adminRef = vi.hoisted(() => ({ current: null as SupabaseClient | null }));
 vi.mock('@/lib/flows/admin-client', () => ({
-  // Only used for the best-effort "pause active flow run" write.
-  supabaseAdmin: () => ({
-    from: () => ({
-      update: () => ({
-        eq: () => ({ eq: () => ({ eq: async () => ({ error: null }) }) }),
+  // Used for both whatsapp_config reads and the best-effort "pause active flow run" write.
+  supabaseAdmin: () =>
+    adminRef.current ?? {
+      from: () => ({
+        update: () => ({
+          eq: () => ({ eq: () => ({ eq: async () => ({ error: null }) }) }),
+        }),
       }),
-    }),
-  }),
+    },
 }));
 
 const applyPendingMessageStatuses = vi.hoisted(() => vi.fn(async () => []));
@@ -224,7 +226,7 @@ function sendPathDb(
     access_token: 'token',
   };
 
-  return {
+  const client = {
     from(table: string) {
       const builder: Record<string, unknown> = {
         select: () => builder,
@@ -263,6 +265,8 @@ function sendPathDb(
       return builder;
     },
   } as unknown as SupabaseClient;
+  adminRef.current = client;
+  return client;
 }
 
 const TEMPLATE_ROW = {
@@ -582,6 +586,7 @@ describe('sendMessageToConversation — multi-WABA phoneNumberId routing', () =>
         return builder;
       },
     } as unknown as SupabaseClient;
+    adminRef.current = multiDb;
 
     await sendMessageToConversation(multiDb, 'acct-1', {
       conversationId: 'cv-1',

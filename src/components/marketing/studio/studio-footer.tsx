@@ -42,14 +42,14 @@ const FOOTER_COLS = [
 
 export function StudioFooter() {
   return (
-    <footer className="w-full border-y border-[#D4DAE4] bg-[#E8ECF2] text-[#141518]">
+    <footer className="w-full border-y border-[#C8CAD0] bg-[#E9EAEC] text-[#131417]">
       <div className="mx-auto max-w-[1320px] px-5 pt-16 pb-12 sm:px-10">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
           <div className="min-w-0 max-w-sm space-y-4">
             <Link href="/" aria-label="Desper home" className="inline-flex">
               <ZestLogo size="sm" />
             </Link>
-            <p className="text-sm leading-[1.6] text-[#52555E]">
+            <p className="text-sm leading-[1.6] text-[#46494F]">
               A calm WhatsApp customer workspace built on Meta&apos;s Cloud API. Flat workspace
               pricing, 0% message markup, and full data export anytime.
             </p>
@@ -58,15 +58,15 @@ export function StudioFooter() {
           <div className="grid min-w-0 grid-cols-2 gap-8 sm:grid-cols-4">
             {FOOTER_COLS.map((col) => (
               <div key={col.heading} className="min-w-0">
-                <h2 className="text-xs font-semibold tracking-[0.06em] text-[#141518] uppercase">
+                <h2 className="text-xs font-semibold tracking-[0.06em] text-[#131417] uppercase">
                   {col.heading}
                 </h2>
-                <ul className="mt-4 space-y-2.5 text-sm text-[#52555E]">
+                <ul className="mt-4 space-y-2.5 text-sm text-[#46494F]">
                   {col.links.map((lk) => (
                     <li key={lk.href}>
                       <Link
                         href={lk.href}
-                        className="transition-colors hover:text-[#141518]"
+                        className="transition-colors hover:text-[#131417]"
                       >
                         {lk.label}
                       </Link>
@@ -78,12 +78,12 @@ export function StudioFooter() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[#D4DAE4] pt-8 text-xs text-[#5C606B]">
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[#C8CAD0] pt-8 text-xs text-[#5A5D66]">
           <p>© 2026 Desper. Built on Meta&apos;s WhatsApp Cloud API (independent workspace).</p>
           <div className="flex flex-wrap gap-5">
-            <Link href="/privacy" className="transition-colors hover:text-[#141518]">Privacy</Link>
-            <Link href="/terms" className="transition-colors hover:text-[#141518]">Terms</Link>
-            <Link href="/contact" className="transition-colors hover:text-[#141518]">Support</Link>
+            <Link href="/privacy" className="transition-colors hover:text-[#131417]">Privacy</Link>
+            <Link href="/terms" className="transition-colors hover:text-[#131417]">Terms</Link>
+            <Link href="/contact" className="transition-colors hover:text-[#131417]">Support</Link>
           </div>
         </div>
       </div>

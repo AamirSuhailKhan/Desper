@@ -21,8 +21,8 @@ export default function GlobalError({
           padding: "24px",
           textAlign: "center",
           fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-          backgroundColor: "#F5F6F8",
-          color: "#141518",
+          backgroundColor: "#F4F4F5",
+          color: "#131417",
         }}
       >
         <div
@@ -30,10 +30,10 @@ export default function GlobalError({
             maxWidth: "460px",
             width: "100%",
             borderRadius: "24px",
-            border: "1px solid #DCE0E8",
+            border: "1px solid #D7D8DC",
             backgroundColor: "#FFFFFF",
             padding: "40px 32px",
-            boxShadow: "0 20px 50px -24px rgba(20,21,24,0.14)",
+            boxShadow: "0 20px 50px -24px rgba(19,20,23,0.14)",
           }}
         >
           <p
@@ -42,7 +42,7 @@ export default function GlobalError({
               fontSize: "20px",
               fontWeight: 600,
               letterSpacing: "-0.03em",
-              color: "#141518",
+              color: "#131417",
             }}
           >
             Desper
@@ -63,7 +63,7 @@ export default function GlobalError({
               margin: "0 0 28px",
               fontSize: "14px",
               lineHeight: 1.6,
-              color: "#52555E",
+              color: "#46494F",
             }}
           >
             Please try again in a moment. Your customer messages and saved workspace records remain safe.
@@ -77,8 +77,8 @@ export default function GlobalError({
                 padding: "0 22px",
                 borderRadius: "9999px",
                 border: "none",
-                backgroundColor: "#FACC15",
-                color: "#141518",
+                backgroundColor: "#F5B700",
+                color: "#131417",
                 fontSize: "14px",
                 fontWeight: 600,
                 cursor: "pointer",
@@ -94,9 +94,9 @@ export default function GlobalError({
                 height: "42px",
                 padding: "0 22px",
                 borderRadius: "9999px",
-                border: "1px solid #D4DAE4",
-                backgroundColor: "#E8ECF2",
-                color: "#141518",
+                border: "1px solid #C8CAD0",
+                backgroundColor: "#E9EAEC",
+                color: "#131417",
                 fontSize: "14px",
                 fontWeight: 500,
                 textDecoration: "none",

@@ -20,6 +20,30 @@ vi.mock('next/server', () => ({
   },
 }))
 
+vi.mock('@/lib/flows/admin-client', () => ({
+  supabaseAdmin: () => ({
+    from(table: string) {
+      const chain = {
+        select: () => chain,
+        eq: () => chain,
+        order: () => chain,
+        limit: async () => ({
+          data: table === 'whatsapp_config' ? [{ access_token: 'enc-token' }] : [],
+          error: null,
+        }),
+        maybeSingle: async () => ({
+          data: table === 'profiles' && h.accountId ? { account_id: h.accountId } : null,
+        }),
+        single: async () => ({
+          data: table === 'whatsapp_config' ? { access_token: 'enc-token' } : null,
+          error: null,
+        }),
+      }
+      return chain
+    },
+  }),
+}))
+
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: {

@@ -488,6 +488,7 @@ interface ExecuteArgs {
   startPosition: number
   logId: string | null
   triggerEvent: string
+  scopeChain?: readonly string[]
 }
 
 /**
@@ -557,6 +558,9 @@ async function executeStepsFrom(args: ExecuteArgs): Promise<ScopeOutcome> {
 
     try {
       if (step.step_type === 'condition') {
+        if ((args.scopeChain ?? []).includes(step.id)) {
+          throw new Error('Automation step cycle detected')
+        }
         const cfg = step.step_config as ConditionStepConfig
         const taken = await evaluateCondition(cfg, args)
         results.push({
@@ -573,6 +577,7 @@ async function executeStepsFrom(args: ExecuteArgs): Promise<ScopeOutcome> {
           branch: taken ? 'yes' : 'no',
           startPosition: 0,
           logId: args.logId,
+          scopeChain: [...(args.scopeChain ?? []), step.id],
         })
         // The branch parked: stop here too. The steps after this
         // condition run when the branch resumes and climbs back out
@@ -653,8 +658,14 @@ async function runResumed(args: ExecuteArgs): Promise<void> {
   const db = supabaseAdmin()
   let outcome = await executeStepsFrom(args)
   let owner = args.parentStepId
+  const climbed = new Set<string>()
 
   while (outcome === 'completed' && owner !== null) {
+    if (climbed.has(owner)) {
+      await setLogStatus(args.logId, 'failed')
+      return
+    }
+    climbed.add(owner)
     const { data: cond } = await db
       .from('automation_steps')
       .select('id, parent_step_id, branch, position')

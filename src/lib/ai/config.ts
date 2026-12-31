@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import type { AiConfig } from './types'
 
@@ -30,12 +31,12 @@ const CONFIG_COLUMNS =
  * dashboard route, or the service-role admin client from the webhook.
  */
 export async function loadAiConfig(
-  db: SupabaseClient,
+  _db: SupabaseClient,
   accountId: string,
   opts: { requireActive?: boolean } = {},
 ): Promise<AiConfig | null> {
   const { requireActive = true } = opts
-  const { data, error } = await db
+  const { data, error } = await supabaseAdmin()
     .from('ai_configs')
     .select(CONFIG_COLUMNS)
     .eq('account_id', accountId)
@@ -96,10 +97,10 @@ export async function loadAiConfig(
  * lexical-only and reporting success.
  */
 export async function loadEmbeddingsKey(
-  db: SupabaseClient,
+  _db: SupabaseClient,
   accountId: string,
 ): Promise<{ key: string | null; corrupt: boolean }> {
-  const { data, error } = await db
+  const { data, error } = await supabaseAdmin()
     .from('ai_configs')
     .select('embeddings_api_key')
     .eq('account_id', accountId)

@@ -106,11 +106,26 @@ vi.mock('@supabase/supabase-js', () => ({
   createClient: vi.fn(() => ({
     from: vi.fn((table: string) => {
       serviceRole.lookups += 1
+      const eqFilters: [string, unknown][] = []
+      const matchesStoredConfig = () => {
+        if (!storedConfig) return false
+        return eqFilters.every(([col, val]) => {
+          if (col === 'account_id') return val === 'acct-1'
+          return (storedConfig as Record<string, unknown>)[col] === val
+        })
+      }
       const b: Record<string, unknown> = {}
-      for (const m of ['select', 'neq']) b[m] = vi.fn(() => b)
+      for (const m of ['select', 'neq', 'order']) b[m] = vi.fn(() => b)
       b.eq = vi.fn((column: string, value: unknown) => {
+        eqFilters.push([column, value])
         if (table === 'whatsapp_config') serviceRoleConfigScopes.push([column, value])
         return b
+      })
+      b.limit = vi.fn(async () => {
+        if (table === 'whatsapp_config') {
+          return { data: matchesStoredConfig() ? [storedConfig] : [], error: null }
+        }
+        return { data: [], error: null }
       })
       b.insert = vi.fn((row: Record<string, unknown>) => {
         if (table === 'whatsapp_config') configInserts.push(row)
@@ -118,6 +133,10 @@ vi.mock('@supabase/supabase-js', () => ({
       })
       b.update = vi.fn((patch: Record<string, unknown>) => {
         if (table === 'whatsapp_config') configUpdates.push(patch)
+        return b
+      })
+      b.delete = vi.fn(() => {
+        if (table === 'whatsapp_config') configDeletes += 1
         return b
       })
       b.maybeSingle = vi.fn(async () => ({ data: null, error: null }))

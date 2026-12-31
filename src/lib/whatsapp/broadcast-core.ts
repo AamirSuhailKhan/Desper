@@ -17,6 +17,7 @@
 // ============================================================
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { supabaseAdmin } from '@/lib/flows/admin-client';
 
 import { decrypt } from '@/lib/whatsapp/encryption';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
@@ -123,7 +124,7 @@ export async function createBroadcast(
   const { data: config, error: configError } = await queryAccountWhatsAppConfig<{
     phone_number_id: string;
     access_token: string;
-  }>(db, accountId, { columns: '*', phoneNumberId: params.phoneNumberId });
+  }>(supabaseAdmin(), accountId, { columns: '*', phoneNumberId: params.phoneNumberId });
   if (configError || !config) {
     if (params.phoneNumberId?.trim()) {
       throw new BroadcastError(
