@@ -202,7 +202,7 @@ export function SolutionsPlaybooksGrid({
                     See live tour
                   </Link>
                   <Link
-                    href="/signup"
+                    href={`/signup?template=${encodeURIComponent(selected.slug)}`}
                     onClick={closeTemplate}
                     className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#FACC15] px-5 text-xs font-semibold text-[#141518] hover:bg-[#EAB308]"
                   >

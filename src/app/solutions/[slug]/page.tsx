@@ -7,6 +7,15 @@ import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import { MarketingShell } from "@/components/marketing/marketing-shell";
 import { getSolutionBySlug, SOLUTIONS_CATALOG } from "@/lib/commercial/catalogs";
 
+const SOLUTION_PLAYBOOKS: Record<string, string> = {
+  "real-estate": "real-estate-closer",
+  coaching: "coaching-admissions",
+  agencies: "agency-client-leads",
+  ecommerce: "beauty-cosmetics",
+  "local-businesses": "clinic-appointments",
+  "service-businesses": "interior-b2b-closer",
+};
+
 const SOLUTION_PHOTOS: Record<string, { src: string; alt: string }> = {
   "real-estate": {
     src: "/images/editorial/realestate-real.jpg",
@@ -100,7 +109,11 @@ export default async function SolutionDetailPage({
 
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
-                  href="/signup"
+                  href={
+                    SOLUTION_PLAYBOOKS[solution.slug]
+                      ? `/signup?template=${encodeURIComponent(SOLUTION_PLAYBOOKS[solution.slug])}`
+                      : "/signup"
+                  }
                   className="inline-flex h-11 items-center gap-2 rounded-full bg-[#FACC15] px-6 text-sm font-semibold text-[#141518] transition-colors hover:bg-[#EAB308]"
                 >
                   <span>Start 14-day free trial</span>

@@ -50,7 +50,8 @@ export function PlaybookPicker() {
       const { data } = await supabase
         .from("playbook_installs")
         .select("id, playbook_slug, installed_at")
-        .eq("account_id", accountId);
+        .eq("account_id", accountId)
+        .order("installed_at", { ascending: true });
       const rows = (data ?? []) as InstallRow[];
       setInstalls(rows);
 
@@ -130,6 +131,16 @@ export function PlaybookPicker() {
         return;
       }
       toast.success("Playbook rolled back cleanly.");
+      if (focus.slug === slug) {
+        const remaining = installs.filter((i) => i.id !== installId);
+        const fallback =
+          remaining.length > 0
+            ? (PLAYBOOK_DEFINITIONS.find((p) => p.slug === remaining[0].playbook_slug)?.slug ?? null)
+            : null;
+        const next: BusinessFocusState = { slug: fallback, showAllTools: false };
+        setFocus(next);
+        writeBusinessFocus(accountId, next);
+      }
       await loadInstalls();
     } finally {
       setBusySlug(null);

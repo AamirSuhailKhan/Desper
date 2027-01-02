@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { AuthScreen, InlineAlert } from "@/components/auth/auth-card-shell";
+import { getPlaybookBySlug } from "@/lib/playbooks/definitions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,7 +29,13 @@ function SignupPageInner() {
   // verification → redirect round-trip. `emailRedirectTo` below
   // sends the verified user to /join/<token> so they land on the
   // redeem step instead of being dropped on /dashboard.
+  const VALID_PLANS = new Set(["starter", "growth", "business", "agency"]);
   const inviteToken = searchParams.get("invite");
+  const rawPlan = searchParams.get("plan");
+  const selectedPlan = rawPlan && VALID_PLANS.has(rawPlan) ? rawPlan : null;
+  const selectedCycle = searchParams.get("cycle") === "annual" ? "annual" : "monthly";
+  const rawTemplate = searchParams.get("template");
+  const selectedPlaybook = rawTemplate ? getPlaybookBySlug(rawTemplate) : undefined;
   const t = useTranslations("SignupPage");
 
   const [fullName, setFullName] = useState("");
@@ -65,9 +72,18 @@ function SignupPageInner() {
     // for a session and forwards to `next` (issue #592). Supabase still
     // has to allow this origin under Authentication → URL Configuration
     // → Redirect URLs; see docs/auth-emails.md.
-    const next = inviteToken
-      ? `/join/${encodeURIComponent(inviteToken)}`
-      : "/dashboard";
+    let next = "/dashboard";
+    if (inviteToken) {
+      next = `/join/${encodeURIComponent(inviteToken)}`;
+    } else if (selectedPlaybook || selectedPlan) {
+      const nextParams = new URLSearchParams();
+      if (selectedPlaybook) nextParams.set("template", selectedPlaybook.slug);
+      if (selectedPlan) {
+        nextParams.set("plan", selectedPlan);
+        nextParams.set("cycle", selectedCycle);
+      }
+      next = `/onboarding?${nextParams.toString()}`;
+    }
     const emailRedirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
     try {
@@ -145,6 +161,22 @@ function SignupPageInner() {
         <p className="mt-2 text-sm text-[#62666D]">
           {inviteToken ? t("descJoin") : t("desc")}
         </p>
+
+        {!inviteToken && (selectedPlaybook || selectedPlan) ? (
+          <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
+            {selectedPlaybook ? (
+              <span className="rounded-full border border-[#DCE0E8] bg-[#F5F6F8] px-3 py-1 font-medium text-[#141518]">
+                Template: {selectedPlaybook.name}
+              </span>
+            ) : null}
+            {selectedPlan ? (
+              <span className="rounded-full border border-[#F2C313] bg-[#FFF5CC] px-3 py-1 font-medium text-[#141518]">
+                Plan: {selectedPlan.charAt(0).toUpperCase() + selectedPlan.slice(1)} (
+                {selectedCycle})
+              </span>
+            ) : null}
+          </div>
+        ) : null}
 
         <form onSubmit={handleSignup} className="mt-6 flex flex-col gap-3.5">
           <InlineAlert tone="error" message={error} />

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   CheckCircle2,
@@ -22,22 +23,43 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { PlaybookPicker } from "@/components/playbooks/playbook-picker";
 import { useAuth } from "@/hooks/use-auth";
 import { BRAND } from "@/lib/brand";
-import type { PlaybookSlug } from "@/lib/playbooks/definitions";
+import {
+  PLAYBOOK_DEFINITIONS,
+  getPlaybookBySlug,
+  type PlaybookSlug,
+} from "@/lib/playbooks/definitions";
+import { writeBusinessFocus } from "@/lib/workspace/business-focus";
 import { cn } from "@/lib/utils";
 
-const INDUSTRIES: Array<{ label: string; slug: PlaybookSlug }> = [
-  { label: "Real Estate Agency", slug: "real-estate-closer" },
-  { label: "Coaching Institute", slug: "coaching-admissions" },
-  { label: "Digital Marketing Agency", slug: "interior-b2b-closer" },
-  { label: "Interior Design / High-Ticket B2B", slug: "interior-b2b-closer" },
-  { label: "Other", slug: "real-estate-closer" },
-];
+const INDUSTRIES: Array<{ label: string; slug: PlaybookSlug }> =
+  PLAYBOOK_DEFINITIONS.map((pb) => ({
+    label: pb.vertical,
+    slug: pb.slug,
+  }));
 
+const VALID_PLAN_IDS = new Set(["starter", "growth", "business", "agency"]);
 const TEAM_SIZES = ["Just Me", "2–5", "6–15", "15+"] as const;
 
 export default function OnboardingPage() {
-  const { profile, account, accountStatus, canEditSettings, canManageMembers } = useAuth();
-  const [industry, setIndustry] = useState(INDUSTRIES[0].label);
+  return (
+    <Suspense fallback={null}>
+      <OnboardingPageInner />
+    </Suspense>
+  );
+}
+
+function OnboardingPageInner() {
+  const searchParams = useSearchParams();
+  const templateParam = searchParams.get("template");
+  const matchedTemplate = templateParam ? getPlaybookBySlug(templateParam) : undefined;
+  const planParam = searchParams.get("plan");
+  const selectedPlan = planParam && VALID_PLAN_IDS.has(planParam) ? planParam : null;
+  const selectedCycle = searchParams.get("cycle") === "annual" ? "annual" : "monthly";
+
+  const { profile, account, accountId, accountStatus, canEditSettings, canManageMembers } = useAuth();
+  const [industry, setIndustry] = useState(
+    () => matchedTemplate?.vertical ?? INDUSTRIES[0].label,
+  );
   const [teamSize, setTeamSize] = useState<(typeof TEAM_SIZES)[number]>("2–5");
   const [seeding, setSeeding] = useState(false);
   const [clearing, setClearing] = useState(false);
@@ -59,8 +81,11 @@ export default function OnboardingPage() {
         toast.error(data.error ?? "Could not launch sandbox");
         return;
       }
+      writeBusinessFocus(accountId, { slug: matchedSlug, showAllTools: false });
       setSandboxActive(true);
-      toast.success(`Seeded ${data.contactsSeeded} sample leads & ${data.dealsSeeded} deals!`);
+      toast.success(
+        `Seeded ${data.contactsSeeded} sample leads & ${data.dealsSeeded} deals! Workspace focused on ${industry}.`,
+      );
     } finally {
       setSeeding(false);
     }
@@ -139,13 +164,27 @@ export default function OnboardingPage() {
           </p>
         </div>
 
-        <Link
-          href="/dashboard"
-          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
-        >
-          <span>Skip to dashboard</span>
-          <ArrowRight className="size-3.5" aria-hidden="true" />
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          {selectedPlan ? (
+            <Link
+              href={`/settings?tab=billing&plan=${encodeURIComponent(selectedPlan)}&cycle=${selectedCycle}`}
+              className={cn(buttonVariants({ variant: "default", size: "sm" }), "gap-1.5")}
+            >
+              <span>
+                Plan selected: {selectedPlan.charAt(0).toUpperCase() + selectedPlan.slice(1)} (
+                {selectedCycle})
+              </span>
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          ) : null}
+          <Link
+            href="/dashboard"
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
+          >
+            <span>Skip to dashboard</span>
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
 
       {/* Step 1: ICP Qualification & Instant Sandbox */}

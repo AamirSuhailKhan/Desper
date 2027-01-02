@@ -141,8 +141,10 @@ export function Sidebar({
     { href: "/pipelines", label: "Sales", icon: GitBranch },
     { href: "/appointments", label: "Appointments", icon: CalendarDays },
     { href: "/playbooks", label: "Follow-ups", icon: Layers },
+    { href: "/automations", label: "Automatic tasks", icon: Zap },
     { href: "/broadcasts", label: "Campaigns", icon: Radio },
     { href: "/agents", label: "AI assistant", icon: Bot },
+    { href: "/settings/referrals", label: "Referrals (20%)", icon: UsersRound },
     { href: "/settings?tab=whatsapp", label: "Cost tracker", icon: Gauge },
     { href: "/settings", label: "Settings", icon: Settings },
   ];
@@ -152,10 +154,8 @@ export function Sidebar({
     label: string;
     icon: typeof KeyRound;
   }> = [
-    { href: "/automations", label: "Automatic tasks", icon: Zap },
     { href: "/flows", label: "Flow builder", icon: Workflow },
     { href: "/settings/switch", label: "Move contacts", icon: Shield },
-    { href: "/settings/referrals", label: "Referrals (20%)", icon: UsersRound },
     { href: "/settings?tab=api", label: "Advanced connections", icon: KeyRound },
   ];
 
