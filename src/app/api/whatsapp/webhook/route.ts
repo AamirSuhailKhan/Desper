@@ -40,7 +40,11 @@ import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
-import { handleClinicInboundMessage } from '@/lib/appointments/inbound-handler'
+import {
+  handleClinicInboundMessage,
+  hasUpcomingClinicAppointment,
+  isStandaloneCancelKeyword,
+} from '@/lib/appointments/inbound-handler'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import {
   applyBroadcastRecipientStatus,
@@ -980,9 +984,17 @@ async function processMessage(
   // keywords immediately so opted-out contacts never receive flows,
   // automations, AI replies, or future broadcasts.
   const inboundText = contentText ?? message.text?.body ?? ''
-  const consentAction = !interactiveReplyId
+  const rawConsentAction = !interactiveReplyId
     ? parseConsentKeyword(inboundText)
     : null
+  const isClinicAppointmentCancel =
+    rawConsentAction === 'opt_out' &&
+    isStandaloneCancelKeyword(inboundText) &&
+    (await hasUpcomingClinicAppointment(supabaseAdmin(), {
+      accountId,
+      patientPhone: message.from ?? '',
+    }))
+  const consentAction = isClinicAppointmentCancel ? null : rawConsentAction
   if (consentAction === 'opt_out') {
     const { error: optOutErr } = await supabaseAdmin()
       .from('contacts')
@@ -1048,6 +1060,7 @@ async function processMessage(
     patientName: contactRecord.name ?? null,
     inboundText: contentText ?? message.text?.body ?? '',
     interactiveReplyId: interactiveReplyId ?? null,
+    allowStandaloneCancel: isClinicAppointmentCancel,
   })
   const flowResult = clinicBotResult.consumed
     ? { consumed: true }

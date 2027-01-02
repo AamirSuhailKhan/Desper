@@ -152,7 +152,8 @@ export async function POST(request: Request) {
         provider_id: provider.id,
         contact_id: contactId,
         patient_name: parsed.data.patientName,
-        patient_phone: phone,
+        // Store canonical digits (no leading `+`) to match public booking, waitlist & inbound bot.
+        patient_phone: phone.replace(/\D+/g, ""),
         reason: parsed.data.reason ?? null,
         notes: parsed.data.notes ?? null,
         source: "dashboard",

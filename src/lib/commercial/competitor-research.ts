@@ -48,7 +48,7 @@ export interface CompetitorDossier {
   dimensions: readonly ComparisonDimension[];
 }
 
-export const RESEARCH_VERIFIED_DATE = "December 24, 2026";
+export const RESEARCH_VERIFIED_DATE = "January 2, 2027";
 
 export const COMPETITOR_DOSSIERS: readonly CompetitorDossier[] = [
   {
@@ -58,12 +58,12 @@ export const COMPETITOR_DOSSIERS: readonly CompetitorDossier[] = [
     regionContext: "India (INR, billed quarterly, excluding 18% GST)",
     planCompared: "Growth (₹2,699/mo, 3 seats), Pro (₹5,799/mo, 5 seats) & Business (₹16,799/mo)",
     zestPlanCompared: "Starter (₹499/mo, 2 seats) & Growth (₹999/mo, 5 seats)",
-    publishedStartingPrice: "₹2,699/mo (Growth, 3 users) · ₹5,799/mo (Pro, 5 users) · ₹16,799/mo (Business, billed quarterly)",
+    publishedStartingPrice: "₹2,999/mo monthly · ₹2,699/mo quarterly (Growth, 3 users) · ₹6,499/mo monthly · ₹5,799/mo qtr (Pro, 5 users)",
     messagingChargesNote:
       "WhatsApp messages billed separately on WATI rate cards above standard Meta rates (exact rates vary by tier and market).",
     sourceUrl: "https://www.wati.io/pricing/",
     sourceLabel: "wati.io/pricing",
-    lastVerified: "December 27, 2026",
+    lastVerified: "January 1, 2027",
     summary:
       "WATI is widely used for omnichannel broadcasts, Shopify sync, and AI agents. Its entry Growth plan caps teams at 3 seats with no option to buy extra individual seats—teams of 4–5 step up to Pro at ₹5,799/mo billed quarterly (+₹1,299/extra seat), and multiple WhatsApp numbers move up to Business at ₹16,799/mo (+₹2,199/extra seat).",
     caveat:
@@ -74,7 +74,7 @@ export const COMPETITOR_DOSSIERS: readonly CompetitorDossier[] = [
         zestStatus: "Available",
         zestDetail: "₹999/mo (Growth, 5 seats) · ₹799/mo equiv. billed annually, excl. 18% GST",
         competitorStatus: "Available",
-        competitorDetail: "₹2,699/mo (Growth, 3 seats) · ₹5,799/mo (Pro, 5 seats) · ₹16,799/mo (Business), billed quarterly excl. 18% GST",
+        competitorDetail: "Monthly: ₹2,999 (Growth, 3 seats) · ₹6,499 (Pro, 5) · ₹18,499 (Business). Quarterly: ₹2,699 / ₹5,799 / ₹16,799/mo, excl. 18% GST",
       },
       {
         label: "Additional messaging charges",
@@ -178,7 +178,7 @@ export const COMPETITOR_DOSSIERS: readonly CompetitorDossier[] = [
     summary:
       "Interakt bundles WhatsApp and Instagram channels on Growth and Advanced plans. For WhatsApp on Starter, billing is quarterly (₹3,499/qtr) or yearly (₹11,999/yr); the ₹999/mo monthly Starter option is Instagram-only.",
     caveat:
-      "Published India rates verified on December 24, 2026. Check interakt.shop/pricing for current plan updates.",
+      "Published India rates re-verified on January 2, 2027. Check interakt.shop/pricing for current plan updates.",
     dimensions: [
       {
         label: "Subscription price",
@@ -289,7 +289,7 @@ export const COMPETITOR_DOSSIERS: readonly CompetitorDossier[] = [
     summary:
       "AiSensy offers a low entry Basic plan for broadcasts with 5 agent seats, plus optional add-ons for visual chatbot flows (+₹2,500/mo) and AI agents (+₹1,350/mo) that add up quickly for teams needing automation.",
     caveat:
-      "Pricing and add-on rates verified on December 24, 2026. Check aisensy.com/pricing for current updates.",
+      "Pricing and add-on rates re-verified on January 2, 2027. Check aisensy.com/pricing for current updates.",
     dimensions: [
       {
         label: "Subscription price",
@@ -400,7 +400,7 @@ export const COMPETITOR_DOSSIERS: readonly CompetitorDossier[] = [
     summary:
       "Gallabox targets teams willing to commit quarterly or annually, bundling AI credits inside each tier. Entry Basic strictly caps teams at 3 seats; moving to 4–6 seats requires Essential at ₹20,997/quarter.",
     caveat:
-      "Published India plans verified on December 24, 2026. Check gallabox.com/pricing for updates.",
+      "Published India plans re-verified on January 2, 2027. Check gallabox.com/pricing for updates.",
     dimensions: [
       {
         label: "Subscription price",
@@ -511,7 +511,7 @@ export const COMPETITOR_DOSSIERS: readonly CompetitorDossier[] = [
     summary:
       "Respond.io is a strong fit for global omnichannel teams messaging across WhatsApp, Instagram, TikTok, email, and voice. For India-focused WhatsApp sales teams, USD subscriptions plus Monthly Active Contact (MAC) metering cost significantly more than Desper.",
     caveat:
-      "USD pricing verified on December 24, 2026. Check respond.io/pricing for current active-contact tier pricing.",
+      "USD pricing re-verified on January 2, 2027. Check respond.io/pricing for current active-contact tier pricing.",
     dimensions: [
       {
         label: "Subscription price",
@@ -622,7 +622,7 @@ export const COMPETITOR_DOSSIERS: readonly CompetitorDossier[] = [
     summary:
       "Kommo is a mature multi-channel messenger CRM with strong sales pipelines and Instagram/WhatsApp integrations. Pricing is per user in USD with a minimum 6-month commitment, which scales rapidly for teams of 5–15 reps.",
     caveat:
-      "USD per-user pricing verified on December 24, 2026. Check kommo.com/pricing for current promotions and regional terms.",
+      "USD per-user pricing re-verified on January 2, 2027. Check kommo.com/pricing for current promotions and regional terms.",
     dimensions: [
       {
         label: "Subscription price",

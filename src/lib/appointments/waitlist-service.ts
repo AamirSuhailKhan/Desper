@@ -1,8 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { queryAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector';
 import { decrypt } from '@/lib/whatsapp/encryption';
-import { sendTextMessage } from '@/lib/whatsapp/meta-api';
+import { sendTemplateMessage, sendTextMessage } from '@/lib/whatsapp/meta-api';
 import { isOptedOutContact } from '@/lib/whatsapp/opt-out';
+import { formatAppointmentDateTime } from './slots';
 import {
   buildWaitlistOfferMessage,
   waitlistMatchesFreedSlot,
@@ -119,6 +120,9 @@ export async function notifyWaitlistForFreedSlot(
     slotStartIso: input.slotStartIso,
     timezone,
   });
+  const slotLabel = formatAppointmentDateTime(new Date(input.slotStartIso), timezone);
+  const templateName = process.env.WAITLIST_WHATSAPP_TEMPLATE_NAME?.trim() || null;
+  const templateLanguage = process.env.WAITLIST_WHATSAPP_TEMPLATE_LANGUAGE?.trim() || 'en';
 
   let notified = 0;
   let skippedOptedOut = 0;
@@ -150,12 +154,25 @@ export async function notifyWaitlistForFreedSlot(
     if (!claimed) continue;
 
     try {
-      await sendTextMessage({
-        phoneNumberId: cfg.phone_number_id,
-        accessToken,
-        to: row.patient_phone.replace(/\D+/g, ''),
-        text: offerText,
-      });
+      const to = row.patient_phone.replace(/\D+/g, '');
+      if (templateName) {
+        await sendTemplateMessage({
+          phoneNumberId: cfg.phone_number_id,
+          accessToken,
+          to,
+          accountId: input.accountId,
+          templateName,
+          language: templateLanguage,
+          params: [clinicName, providerName, slotLabel],
+        });
+      } else {
+        await sendTextMessage({
+          phoneNumberId: cfg.phone_number_id,
+          accessToken,
+          to,
+          text: offerText,
+        });
+      }
       notified += 1;
     } catch (err) {
       // Revert back to `waiting` so patients outside Meta's 24h window or hit by

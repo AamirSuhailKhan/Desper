@@ -54,30 +54,30 @@ export function SolutionsPlaybooksGrid({
             key={pb.slug}
             type="button"
             onClick={() => openTemplate(pb.slug)}
-            className="group flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-[#D7D8DC] bg-[#F4F4F5] p-6 text-left transition-[border-color,background-color,transform] hover:border-[#9698A0] hover:bg-white active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-[#131417] focus-visible:outline-none"
+            className="group flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-[#DCE0E8] bg-[#F5F6F8] p-6 text-left transition-[border-color,background-color,transform] hover:border-[#9DA4B0] hover:bg-white active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-[#141518] focus-visible:outline-none"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] font-medium tracking-wide text-[#5A5D66] uppercase">
+                <p className="text-[11px] font-medium tracking-wide text-[#5C606B] uppercase">
                   {pb.vertical}
                 </p>
-                <span className="rounded-full bg-[#E9EAEC] px-2.5 py-0.5 text-[10.5px] font-medium text-[#131417]">
+                <span className="rounded-full bg-[#E8ECF2] px-2.5 py-0.5 text-[10.5px] font-medium text-[#141518]">
                   Template
                 </span>
               </div>
-              <h3 className="mt-2 text-lg font-medium tracking-[-0.015em] text-[#131417]">
+              <h3 className="mt-2 text-lg font-medium tracking-[-0.015em] text-[#141518]">
                 {pb.name}
               </h3>
-              <p className="mt-2 text-[13.5px] leading-relaxed text-[#46494F]">
+              <p className="mt-2 text-[13.5px] leading-relaxed text-[#52555E]">
                 {pb.summary}
               </p>
             </div>
 
-            <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#D7D8DC] pt-3.5 text-xs">
-              <span className="text-[#5A5D66]">
+            <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#DCE0E8] pt-3.5 text-xs">
+              <span className="text-[#5C606B]">
                 {pb.stages.length} stages · {pb.quickReplies.length} replies · Draft flow
               </span>
-              <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#131417]">
+              <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#141518]">
                 <span>Preview</span>
                 <ArrowRight
                   className="size-3 transition-transform group-hover:translate-x-0.5"
@@ -95,36 +95,36 @@ export function SolutionsPlaybooksGrid({
           if (!open) closeTemplate();
         }}
       >
-        <DialogContent className="flex max-h-[88vh] flex-col gap-0 overflow-hidden border-[#D7D8DC] bg-white p-0 text-[#131417] sm:max-w-2xl">
+        <DialogContent className="flex max-h-[88vh] flex-col gap-0 overflow-hidden border-[#DCE0E8] bg-white p-0 text-[#141518] sm:max-w-2xl">
           {selected ? (
             <>
-              <DialogHeader className="shrink-0 border-b border-[#D7D8DC] px-6 pt-6 pb-4 text-left">
-                <p className="text-xs font-medium text-[#5A5D66]">
+              <DialogHeader className="shrink-0 border-b border-[#DCE0E8] px-6 pt-6 pb-4 text-left">
+                <p className="text-xs font-medium text-[#5C606B]">
                   {selected.vertical} · 1-click workspace template
                 </p>
                 <DialogTitle
                   tabIndex={-1}
-                  className="mt-1.5 text-2xl font-medium tracking-[-0.03em] text-[#131417] outline-none"
+                  className="mt-1.5 text-2xl font-medium tracking-[-0.03em] text-[#141518] outline-none"
                 >
                   {selected.name}
                 </DialogTitle>
-                <DialogDescription className="text-sm leading-relaxed text-[#46494F]">
+                <DialogDescription className="text-sm leading-relaxed text-[#52555E]">
                   {selected.summary}
                 </DialogDescription>
               </DialogHeader>
 
               <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-6 py-5 text-sm">
-                <section className="rounded-xl border border-[#D7D8DC] bg-[#F4F4F5] p-4">
-                  <p className="text-xs font-semibold text-[#131417]">
+                <section className="rounded-xl border border-[#DCE0E8] bg-[#F5F6F8] p-4">
+                  <p className="text-xs font-semibold text-[#141518]">
                     {selected.pipelineName} ({selected.stages.length} stages)
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {selected.stages.map((st, idx) => (
                       <span
                         key={st.name}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#D7D8DC] bg-white px-2.5 py-1 text-xs font-medium text-[#131417]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE0E8] bg-white px-2.5 py-1 text-xs font-medium text-[#141518]"
                       >
-                        <span className="text-[10px] font-semibold text-[#5A5D66]">
+                        <span className="text-[10px] font-semibold text-[#5C606B]">
                           {idx + 1}.
                         </span>
                         <span>{st.name}</span>
@@ -134,7 +134,7 @@ export function SolutionsPlaybooksGrid({
                 </section>
 
                 <section>
-                  <p className="flex items-center gap-1.5 text-xs font-semibold text-[#131417]">
+                  <p className="flex items-center gap-1.5 text-xs font-semibold text-[#141518]">
                     <Tag className="size-3.5" aria-hidden="true" />
                     <span>Ready-made tags ({selected.tags.length})</span>
                   </p>
@@ -142,7 +142,7 @@ export function SolutionsPlaybooksGrid({
                     {selected.tags.map((tg) => (
                       <span
                         key={tg.name}
-                        className="rounded-full bg-[#E9EAEC] px-2.5 py-1 text-xs font-medium text-[#131417]"
+                        className="rounded-full bg-[#E8ECF2] px-2.5 py-1 text-xs font-medium text-[#141518]"
                       >
                         {tg.name}
                       </span>
@@ -151,7 +151,7 @@ export function SolutionsPlaybooksGrid({
                 </section>
 
                 <section>
-                  <p className="flex items-center gap-1.5 text-xs font-semibold text-[#131417]">
+                  <p className="flex items-center gap-1.5 text-xs font-semibold text-[#141518]">
                     <MessageSquare className="size-3.5" aria-hidden="true" />
                     <span>Sample WhatsApp replies ({selected.quickReplies.length})</span>
                   </p>
@@ -159,10 +159,10 @@ export function SolutionsPlaybooksGrid({
                     {selected.quickReplies.map((qr) => (
                       <div
                         key={qr.title}
-                        className="rounded-xl border border-[#D7D8DC] bg-[#F4F4F5] p-3"
+                        className="rounded-xl border border-[#DCE0E8] bg-[#F5F6F8] p-3"
                       >
-                        <p className="text-xs font-semibold text-[#131417]">{qr.title}</p>
-                        <p className="mt-1 text-xs leading-relaxed text-[#46494F]">
+                        <p className="text-xs font-semibold text-[#141518]">{qr.title}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-[#52555E]">
                           &ldquo;{qr.contentText}&rdquo;
                         </p>
                       </div>
@@ -170,26 +170,26 @@ export function SolutionsPlaybooksGrid({
                   </div>
                 </section>
 
-                <section className="rounded-xl border border-[#D7D8DC] border-l-[3px] border-l-[#F5B700] bg-[#E9EAEC] p-4 text-[#131417]">
-                  <p className="flex items-center gap-1.5 text-xs font-semibold text-[#131417]">
+                <section className="rounded-xl border border-[#DCE0E8] border-l-[3px] border-l-[#FACC15] bg-[#E8ECF2] p-4 text-[#141518]">
+                  <p className="flex items-center gap-1.5 text-xs font-semibold text-[#141518]">
                     <Workflow className="size-3.5" aria-hidden="true" />
                     <span>{selected.draftFlow.name}</span>
                   </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#46494F]">
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#52555E]">
                     {selected.draftFlow.description}
                   </p>
-                  <p className="mt-2 flex items-center gap-1.5 text-[11px] text-[#46494F]">
-                    <Check className="size-3 text-[#131417]" aria-hidden="true" />
+                  <p className="mt-2 flex items-center gap-1.5 text-[11px] text-[#52555E]">
+                    <Check className="size-3 text-[#141518]" aria-hidden="true" />
                     <span>Installed as a safe Draft — never sends live messages until you activate it.</span>
                   </p>
                 </section>
               </div>
 
-              <DialogFooter className="shrink-0 flex-wrap gap-2 border-t border-[#D7D8DC] bg-[#F4F4F5] px-6 py-4 sm:justify-between">
+              <DialogFooter className="shrink-0 flex-wrap gap-2 border-t border-[#DCE0E8] bg-[#F5F6F8] px-6 py-4 sm:justify-between">
                 <button
                   type="button"
                   onClick={closeTemplate}
-                  className="inline-flex h-10 items-center justify-center rounded-full border border-[#C8CAD0] bg-white px-5 text-xs font-medium text-[#131417] hover:bg-[#E9EAEC]"
+                  className="inline-flex h-10 items-center justify-center rounded-full border border-[#D4DAE4] bg-white px-5 text-xs font-medium text-[#141518] hover:bg-[#E8ECF2]"
                 >
                   Close
                 </button>
@@ -197,14 +197,14 @@ export function SolutionsPlaybooksGrid({
                   <Link
                     href="/demo"
                     onClick={closeTemplate}
-                    className="inline-flex h-10 items-center justify-center rounded-full border border-[#C8CAD0] bg-white px-4 text-xs font-medium text-[#131417] hover:bg-[#E9EAEC]"
+                    className="inline-flex h-10 items-center justify-center rounded-full border border-[#D4DAE4] bg-white px-4 text-xs font-medium text-[#141518] hover:bg-[#E8ECF2]"
                   >
                     See live tour
                   </Link>
                   <Link
                     href="/signup"
                     onClick={closeTemplate}
-                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#F5B700] px-5 text-xs font-semibold text-[#131417] hover:bg-[#DE9F00]"
+                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#FACC15] px-5 text-xs font-semibold text-[#141518] hover:bg-[#EAB308]"
                   >
                     <span>Start free &amp; install</span>
                     <ArrowRight className="size-3.5" aria-hidden="true" />

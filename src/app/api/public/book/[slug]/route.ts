@@ -8,14 +8,12 @@ import {
   PublicBookSchema,
 } from "@/lib/appointments/slots";
 import { sendAppointmentWhatsAppNotice } from "@/lib/appointments/messaging";
-import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit";
-
-function clientIp(request: Request): string {
-  const fwd = request.headers.get("x-forwarded-for");
-  if (!fwd) return "unknown";
-  const parts = fwd.split(",").map((s) => s.trim()).filter(Boolean);
-  return parts[parts.length - 1] || "unknown";
-}
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from "@/lib/rate-limit";
 
 /**
  * GET /api/public/book/[slug]
@@ -25,7 +23,7 @@ export async function GET(
   request: Request,
   context: { params: Promise<{ slug: string }> },
 ) {
-  const limit = checkRateLimit(`pub-book-get:${clientIp(request)}`, RATE_LIMITS.publicBooking);
+  const limit = checkRateLimit(`pub-book-get:${getClientIp(request)}`, RATE_LIMITS.publicBooking);
   if (!limit.success) return rateLimitResponse(limit);
 
   const { slug } = await context.params;
@@ -71,7 +69,7 @@ export async function POST(
   request: Request,
   context: { params: Promise<{ slug: string }> },
 ) {
-  const limit = checkRateLimit(`pub-book-post:${clientIp(request)}`, RATE_LIMITS.publicBooking);
+  const limit = checkRateLimit(`pub-book-post:${getClientIp(request)}`, RATE_LIMITS.publicBooking);
   if (!limit.success) return rateLimitResponse(limit);
 
   const { slug } = await context.params;

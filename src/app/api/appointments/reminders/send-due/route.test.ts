@@ -69,11 +69,20 @@ vi.mock('@/lib/commercial/admin-client', () => ({
               }
             },
           }),
-          update: () => ({
+          update: (patch?: { reminder_sent_at?: string | null }) => ({
             eq: () => ({
-              eq: async (_col: string, val: string) => {
+              eq: (_col: string, val: string) => {
                 h.updatedAccountFilter = val
-                return { error: null }
+                return {
+                  is: () => ({
+                    select: () => ({
+                      maybeSingle: async () => ({
+                        data: patch?.reminder_sent_at ? { id: 'apt-1' } : null,
+                      }),
+                    }),
+                  }),
+                  eq: async () => ({ error: null }),
+                }
               },
             }),
           }),

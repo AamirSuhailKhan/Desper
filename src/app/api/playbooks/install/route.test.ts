@@ -6,6 +6,8 @@ const h = vi.hoisted(() => ({
   existingInstall: null as Record<string, unknown> | null,
   dealCount: 0,
   flowShouldFail: false,
+  installRace23505: false,
+  installLookups: 0,
   deletedTables: [] as string[],
 }));
 
@@ -22,13 +24,25 @@ vi.mock("@/lib/commercial/admin-client", () => ({
           select: () => ({
             eq: () => ({
               eq: () => ({
-                maybeSingle: async () => ({ data: h.existingInstall, error: null }),
+                maybeSingle: async () => {
+                  h.installLookups++;
+                  if (h.installRace23505 && h.installLookups > 1) {
+                    return {
+                      data: { id: "inst-winner", playbook_slug: "real-estate-closer" },
+                      error: null,
+                    };
+                  }
+                  return { data: h.existingInstall, error: null };
+                },
               }),
             }),
           }),
           insert: (row: Record<string, unknown>) => ({
             select: () => ({
-              single: async () => ({ data: { id: "inst-1", ...row }, error: null }),
+              single: async () =>
+                h.installRace23505
+                  ? { data: null, error: { code: "23505", message: "duplicate key" } }
+                  : { data: { id: "inst-1", ...row }, error: null },
             }),
           }),
           delete: () => ({
@@ -75,6 +89,14 @@ vi.mock("@/lib/commercial/admin-client", () => ({
               single: async () => ({ data: { id: "tag-1" }, error: null }),
             }),
           }),
+          delete: () => ({
+            in: () => ({
+              eq: async () => {
+                h.deletedTables.push(table);
+                return { error: null };
+              },
+            }),
+          }),
         };
       }
       if (table === "quick_replies") {
@@ -82,6 +104,14 @@ vi.mock("@/lib/commercial/admin-client", () => ({
           insert: () => ({
             select: () => ({
               single: async () => ({ data: { id: "qr-1" }, error: null }),
+            }),
+          }),
+          delete: () => ({
+            in: () => ({
+              eq: async () => {
+                h.deletedTables.push(table);
+                return { error: null };
+              },
             }),
           }),
         };
@@ -129,6 +159,8 @@ describe("playbook install & safe rollback", () => {
     h.existingInstall = null;
     h.dealCount = 0;
     h.flowShouldFail = false;
+    h.installRace23505 = false;
+    h.installLookups = 0;
     h.deletedTables = [];
   });
 
@@ -172,19 +204,44 @@ describe("playbook install & safe rollback", () => {
   });
 
   it("blocks rollback with 409 when active deals exist in the pipeline", async () => {
+    const installId = "11111111-1111-4111-8111-111111111111";
     h.requireRole.mockResolvedValue({ accountId: "acc-1", userId: "u1", role: "admin" });
     h.existingInstall = {
-      id: "inst-1",
+      id: installId,
       created_pipeline_id: "pipe-1",
       created_flow_id: "flow-1",
       created_tag_ids: [],
       created_quick_reply_ids: [],
     };
     h.dealCount = 3;
-    const res = await rollbackPlaybook(new Request("http://localhost/api/playbooks/inst-1", { method: "DELETE" }), {
-      params: Promise.resolve({ installId: "inst-1" }),
+    const res = await rollbackPlaybook(new Request(`http://localhost/api/playbooks/${installId}`, { method: "DELETE" }), {
+      params: Promise.resolve({ installId }),
     });
     expect(res.status).toBe(409);
     expect(h.deletedTables).toEqual([]);
+  });
+
+  it("rejects non-UUID installId on rollback with 400", async () => {
+    h.requireRole.mockResolvedValue({ accountId: "acc-1", userId: "u1", role: "admin" });
+    const res = await rollbackPlaybook(new Request("http://localhost/api/playbooks/not-a-uuid", { method: "DELETE" }), {
+      params: Promise.resolve({ installId: "not-a-uuid" }),
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it("cleans up orphans and returns already_installed on concurrent 23505 race", async () => {
+    h.requireRole.mockResolvedValue({ accountId: "acc-1", userId: "u1", role: "admin" });
+    h.installRace23505 = true;
+    const res = await installPlaybook(
+      new Request("http://localhost/api/playbooks/install", {
+        method: "POST",
+        body: JSON.stringify({ playbookSlug: "real-estate-closer" }),
+      }),
+    );
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.status).toBe("already_installed");
+    expect(json.install.id).toBe("inst-winner");
+    expect(h.deletedTables).toEqual(expect.arrayContaining(["pipelines", "flows", "tags", "quick_replies"]));
   });
 });

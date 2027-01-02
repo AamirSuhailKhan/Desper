@@ -66,9 +66,22 @@ export async function POST() {
         ? providerJoin[0]?.name || 'Doctor'
         : providerJoin?.name || 'Doctor'
 
+      // Atomically claim before sending so concurrent clicks never double-send.
+      const claimStamp = new Date().toISOString()
+      const { data: claimed } = await admin
+        .from('appointments')
+        .update({ reminder_sent_at: claimStamp })
+        .eq('id', row.id)
+        .eq('account_id', ctx.accountId)
+        .is('reminder_sent_at', null)
+        .select('id')
+        .maybeSingle()
+      if (!claimed) continue
+
       const res = await sendAppointmentWhatsAppNotice({
         admin,
         accountId: ctx.accountId,
+        appointmentId: row.id,
         contactId: row.contact_id,
         patientName: row.patient_name,
         patientPhone: row.patient_phone,
@@ -83,15 +96,18 @@ export async function POST() {
       })
 
       if (res.sent) {
-        await admin
-          .from('appointments')
-          .update({ reminder_sent_at: new Date().toISOString() })
-          .eq('id', row.id)
-          .eq('account_id', ctx.accountId)
         sent++
       } else if (res.skippedReason === 'opted_out') {
+        // Keep stamp so opted-out patients are not re-scanned repeatedly.
         skippedOptedOut++
       } else {
+        // Release claim on transient/config failure so staff or cron can retry.
+        await admin
+          .from('appointments')
+          .update({ reminder_sent_at: null })
+          .eq('id', row.id)
+          .eq('account_id', ctx.accountId)
+          .eq('reminder_sent_at', claimStamp)
         failed++
       }
     }

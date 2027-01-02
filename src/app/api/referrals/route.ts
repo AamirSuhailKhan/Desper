@@ -119,12 +119,19 @@ export async function POST(request: Request) {
     const cookieCode = readCookie(request.headers.get("cookie"), "desper_ref")?.trim();
     const candidateCode =
       (parsed.success ? parsed.data.code : undefined) ?? cookieCode;
+    const forwardedProto = request.headers
+      .get("x-forwarded-proto")
+      ?.split(",")[0]
+      ?.trim()
+      .toLowerCase();
+    const isHttps =
+      forwardedProto === "https" || request.url.startsWith("https://");
     const clearRefCookie = (res: NextResponse) => {
       if (cookieCode) {
         res.cookies.set("desper_ref", "", {
           httpOnly: true,
           sameSite: "lax",
-          secure: process.env.NODE_ENV === "production",
+          secure: isHttps,
           maxAge: 0,
           path: "/",
         });

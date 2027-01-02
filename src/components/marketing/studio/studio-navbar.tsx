@@ -111,7 +111,7 @@ export function StudioNavbar() {
     setOpenMenu((prev) => (prev === key ? null : key));
 
   return (
-    <header className="sticky top-0 z-50 h-[70px] w-full border-b border-[#E4E5E9] bg-white/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 h-[70px] w-full border-b border-[#E2E6EE] bg-white/90 backdrop-blur-md">
       <div
         ref={navRef}
         className="mx-auto flex h-full max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-10"
@@ -120,7 +120,7 @@ export function StudioNavbar() {
           href="/"
           aria-label="Desper home"
           onClick={() => setOpenMenu(null)}
-          className="inline-flex min-h-[44px] items-center rounded-md focus-visible:ring-2 focus-visible:ring-[#131417] focus-visible:outline-none lg:min-h-0"
+          className="inline-flex min-h-[44px] items-center rounded-md focus-visible:ring-2 focus-visible:ring-[#141518] focus-visible:outline-none lg:min-h-0"
         >
           <ZestLogo size="sm" />
         </Link>
@@ -135,10 +135,10 @@ export function StudioNavbar() {
               aria-haspopup="true"
               onClick={() => toggle("product")}
               className={cn(
-                "inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[14.5px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[#131417] focus-visible:outline-none",
+                "inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[14.5px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[#141518] focus-visible:outline-none",
                 openMenu === "product"
-                  ? "bg-[#E9EAEC] text-[#131417]"
-                  : "text-[#46494F] hover:bg-[#F4F4F5] hover:text-[#131417]",
+                  ? "bg-[#E8ECF2] text-[#141518]"
+                  : "text-[#52555E] hover:bg-[#F5F6F8] hover:text-[#141518]",
               )}
             >
               <span>Product</span>
@@ -155,7 +155,7 @@ export function StudioNavbar() {
                   exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.98 }}
                   transition={{ duration: 0.16 }}
                   style={{ transformOrigin: "top left" }}
-                  className="absolute top-full left-0 mt-2.5 w-[370px] rounded-2xl border border-[#D7D8DC] bg-white p-2 shadow-[0_24px_48px_-18px_rgba(19,20,23,0.16)]"
+                  className="absolute top-full left-0 mt-2.5 w-[370px] rounded-2xl border border-[#DCE0E8] bg-white p-2 shadow-[0_24px_48px_-18px_rgba(20,21,24,0.16)]"
                 >
                   {PRODUCT_ITEMS.map((item) => {
                     const Icon = item.icon;
@@ -164,14 +164,14 @@ export function StudioNavbar() {
                         key={item.title}
                         href={item.href}
                         onClick={() => setOpenMenu(null)}
-                        className="flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-[#F4F4F5]"
+                        className="flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-[#F5F6F8]"
                       >
-                        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#E9EAEC] text-[#131417]">
+                        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#E8ECF2] text-[#141518]">
                           <Icon className="size-4" strokeWidth={1.6} aria-hidden="true" />
                         </span>
                         <span>
-                          <span className="block text-sm font-medium text-[#131417]">{item.title}</span>
-                          <span className="mt-0.5 block text-xs text-[#5A5D66]">{item.desc}</span>
+                          <span className="block text-sm font-medium text-[#141518]">{item.title}</span>
+                          <span className="mt-0.5 block text-xs text-[#5C606B]">{item.desc}</span>
                         </span>
                       </Link>
                     );
@@ -189,10 +189,10 @@ export function StudioNavbar() {
               aria-haspopup="true"
               onClick={() => toggle("solutions")}
               className={cn(
-                "inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[14.5px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[#131417] focus-visible:outline-none",
+                "inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[14.5px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[#141518] focus-visible:outline-none",
                 openMenu === "solutions"
-                  ? "bg-[#E9EAEC] text-[#131417]"
-                  : "text-[#46494F] hover:bg-[#F4F4F5] hover:text-[#131417]",
+                  ? "bg-[#E8ECF2] text-[#141518]"
+                  : "text-[#52555E] hover:bg-[#F5F6F8] hover:text-[#141518]",
               )}
             >
               <span>Solutions</span>
@@ -209,7 +209,7 @@ export function StudioNavbar() {
                   exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.98 }}
                   transition={{ duration: 0.16 }}
                   style={{ transformOrigin: "top left" }}
-                  className="absolute top-full left-0 mt-2.5 w-[540px] rounded-2xl border border-[#D7D8DC] bg-white p-2.5 shadow-[0_24px_48px_-18px_rgba(19,20,23,0.16)]"
+                  className="absolute top-full left-0 mt-2.5 w-[540px] rounded-2xl border border-[#DCE0E8] bg-white p-2.5 shadow-[0_24px_48px_-18px_rgba(20,21,24,0.16)]"
                 >
                   <div className="grid grid-cols-2 gap-1">
                     {SOLUTIONS_CATALOG.map((vertical) => {
@@ -219,16 +219,16 @@ export function StudioNavbar() {
                           key={vertical.slug}
                           href={`/solutions/${vertical.slug}`}
                           onClick={() => setOpenMenu(null)}
-                          className="flex items-start gap-2.5 rounded-xl p-2.5 transition-colors hover:bg-[#F4F4F5]"
+                          className="flex items-start gap-2.5 rounded-xl p-2.5 transition-colors hover:bg-[#F5F6F8]"
                         >
-                          <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#E9EAEC] text-[#131417]">
+                          <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#E8ECF2] text-[#141518]">
                             <Icon className="size-4" strokeWidth={1.6} aria-hidden="true" />
                           </span>
                           <span>
-                            <span className="block text-sm font-medium text-[#131417]">
+                            <span className="block text-sm font-medium text-[#141518]">
                               {SOLUTION_LABELS[vertical.slug] ?? vertical.shortLabel}
                             </span>
-                            <span className="mt-0.5 block text-[11.5px] leading-snug text-[#5A5D66]">
+                            <span className="mt-0.5 block text-[11.5px] leading-snug text-[#5C606B]">
                               {SOLUTION_DESCS[vertical.slug] ?? vertical.audience}
                             </span>
                           </span>
@@ -236,8 +236,8 @@ export function StudioNavbar() {
                       );
                     })}
                   </div>
-                  <div className="mt-2 border-t border-[#D7D8DC] px-2 pt-2.5 pb-1">
-                    <p className="mb-2 text-[11px] font-medium text-[#5A5D66]">
+                  <div className="mt-2 border-t border-[#DCE0E8] px-2 pt-2.5 pb-1">
+                    <p className="mb-2 text-[11px] font-medium text-[#5C606B]">
                       More ready-made templates
                     </p>
                     <div className="flex flex-wrap gap-1.5">
@@ -246,7 +246,7 @@ export function StudioNavbar() {
                           key={tpl.slug}
                           href={`/solutions?template=${tpl.slug}`}
                           onClick={() => setOpenMenu(null)}
-                          className="rounded-full bg-[#E9EAEC] px-2.5 py-1 text-[11.5px] font-medium text-[#131417] transition-colors hover:bg-[#F5B700]"
+                          className="rounded-full bg-[#E8ECF2] px-2.5 py-1 text-[11.5px] font-medium text-[#141518] transition-colors hover:bg-[#FACC15]"
                         >
                           {tpl.label}
                         </Link>
@@ -256,9 +256,9 @@ export function StudioNavbar() {
                   <Link
                     href="/solutions"
                     onClick={() => setOpenMenu(null)}
-                    className="mt-2 flex items-center justify-between rounded-xl border-t border-[#D7D8DC] px-3 py-2.5 text-xs font-semibold text-[#131417] transition-colors hover:bg-[#F4F4F5]"
+                    className="mt-2 flex items-center justify-between rounded-xl border-t border-[#DCE0E8] px-3 py-2.5 text-xs font-semibold text-[#141518] transition-colors hover:bg-[#F5F6F8]"
                   >
-                    <span>View all 12 industry solutions</span>
+                    <span>6 industries &amp; 12 templates</span>
                     <ArrowRight className="size-3.5" aria-hidden="true" />
                   </Link>
                 </motion.div>
@@ -269,14 +269,14 @@ export function StudioNavbar() {
           <Link
             href="/compare"
             onClick={() => setOpenMenu(null)}
-            className="rounded-full px-3.5 py-2 text-[14.5px] font-medium text-[#46494F] transition-colors hover:bg-[#F4F4F5] hover:text-[#131417] focus-visible:ring-2 focus-visible:ring-[#131417] focus-visible:outline-none"
+            className="rounded-full px-3.5 py-2 text-[14.5px] font-medium text-[#52555E] transition-colors hover:bg-[#F5F6F8] hover:text-[#141518] focus-visible:ring-2 focus-visible:ring-[#141518] focus-visible:outline-none"
           >
             Compare
           </Link>
           <Link
             href="/pricing"
             onClick={() => setOpenMenu(null)}
-            className="rounded-full px-3.5 py-2 text-[14.5px] font-medium text-[#46494F] transition-colors hover:bg-[#F4F4F5] hover:text-[#131417] focus-visible:ring-2 focus-visible:ring-[#131417] focus-visible:outline-none"
+            className="rounded-full px-3.5 py-2 text-[14.5px] font-medium text-[#52555E] transition-colors hover:bg-[#F5F6F8] hover:text-[#141518] focus-visible:ring-2 focus-visible:ring-[#141518] focus-visible:outline-none"
           >
             Pricing
           </Link>
@@ -289,10 +289,10 @@ export function StudioNavbar() {
               aria-haspopup="true"
               onClick={() => toggle("resources")}
               className={cn(
-                "inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[14.5px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[#131417] focus-visible:outline-none",
+                "inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[14.5px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[#141518] focus-visible:outline-none",
                 openMenu === "resources"
-                  ? "bg-[#E9EAEC] text-[#131417]"
-                  : "text-[#46494F] hover:bg-[#F4F4F5] hover:text-[#131417]",
+                  ? "bg-[#E8ECF2] text-[#141518]"
+                  : "text-[#52555E] hover:bg-[#F5F6F8] hover:text-[#141518]",
               )}
             >
               <span>Resources</span>
@@ -309,7 +309,7 @@ export function StudioNavbar() {
                   exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.98 }}
                   transition={{ duration: 0.16 }}
                   style={{ transformOrigin: "top right" }}
-                  className="absolute top-full right-0 mt-2.5 w-[320px] rounded-2xl border border-[#D7D8DC] bg-white p-2 shadow-[0_24px_48px_-18px_rgba(19,20,23,0.16)]"
+                  className="absolute top-full right-0 mt-2.5 w-[320px] rounded-2xl border border-[#DCE0E8] bg-white p-2 shadow-[0_24px_48px_-18px_rgba(20,21,24,0.16)]"
                 >
                   {RESOURCE_ITEMS.map((item) => {
                     const Icon = item.icon;
@@ -318,14 +318,14 @@ export function StudioNavbar() {
                         key={item.title}
                         href={item.href}
                         onClick={() => setOpenMenu(null)}
-                        className="flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-[#F4F4F5]"
+                        className="flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-[#F5F6F8]"
                       >
-                        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#E9EAEC] text-[#131417]">
+                        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#E8ECF2] text-[#141518]">
                           <Icon className="size-4" strokeWidth={1.6} aria-hidden="true" />
                         </span>
                         <span>
-                          <span className="block text-sm font-medium text-[#131417]">{item.title}</span>
-                          <span className="mt-0.5 block text-xs text-[#5A5D66]">{item.desc}</span>
+                          <span className="block text-sm font-medium text-[#141518]">{item.title}</span>
+                          <span className="mt-0.5 block text-xs text-[#5C606B]">{item.desc}</span>
                         </span>
                       </Link>
                     );
@@ -341,14 +341,14 @@ export function StudioNavbar() {
           {!isAuthenticated ? (
             <Link
               href="/login"
-              className="rounded-full px-3.5 py-2 text-[14.5px] font-medium text-[#131417] transition-colors hover:bg-[#F4F4F5] focus-visible:ring-2 focus-visible:ring-[#131417] focus-visible:outline-none"
+              className="rounded-full px-3.5 py-2 text-[14.5px] font-medium text-[#141518] transition-colors hover:bg-[#F5F6F8] focus-visible:ring-2 focus-visible:ring-[#141518] focus-visible:outline-none"
             >
               Sign in
             </Link>
           ) : null}
           <Link
             href={authCta.primaryHref}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#F5B700] px-5 text-sm font-semibold text-[#131417] transition-[transform,background-color] duration-150 hover:bg-[#DE9F00] active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-[#131417] focus-visible:outline-none"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#FACC15] px-5 text-sm font-semibold text-[#141518] transition-[transform,background-color] duration-150 hover:bg-[#EAB308] active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-[#141518] focus-visible:outline-none"
           >
             <span>{isAuthenticated ? "Open app" : "Start free"}</span>
             <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -360,15 +360,15 @@ export function StudioNavbar() {
           type="button"
           onClick={() => setMobileOpen(true)}
           aria-label="Open menu"
-          className="inline-flex size-10 items-center justify-center rounded-full border border-[#D7D8DC] bg-white text-[#131417] lg:hidden"
+          className="inline-flex size-10 items-center justify-center rounded-full border border-[#DCE0E8] bg-white text-[#141518] lg:hidden"
         >
           <Menu className="size-5" aria-hidden="true" />
         </button>
       </div>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="right" className="w-[300px] border-l border-[#D7D8DC] bg-white p-0">
-          <SheetHeader className="border-b border-[#E4E5E9] px-5 py-4 text-left">
+        <SheetContent side="right" className="w-[300px] border-l border-[#DCE0E8] bg-white p-0">
+          <SheetHeader className="border-b border-[#E2E6EE] px-5 py-4 text-left">
             <SheetTitle>
               <Link href="/" onClick={() => setMobileOpen(false)}>
                 <ZestLogo size="sm" />
@@ -377,26 +377,26 @@ export function StudioNavbar() {
           </SheetHeader>
           <div className="flex flex-col gap-5 overflow-y-auto overscroll-contain px-5 py-5 text-sm">
             <div className="space-y-1">
-              <p className="px-2 pb-1 text-xs font-medium text-[#5A5D66]">Product</p>
+              <p className="px-2 pb-1 text-xs font-medium text-[#5C606B]">Product</p>
               {PRODUCT_ITEMS.map((item) => (
                 <Link
                   key={item.title}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="block rounded-lg px-2 py-2 font-medium text-[#131417] hover:bg-[#F4F4F5]"
+                  className="block rounded-lg px-2 py-2 font-medium text-[#141518] hover:bg-[#F5F6F8]"
                 >
                   {item.title}
                 </Link>
               ))}
             </div>
-            <div className="space-y-1 border-t border-[#D7D8DC] pt-4">
-              <p className="px-2 pb-1 text-xs font-medium text-[#5A5D66]">Solutions</p>
+            <div className="space-y-1 border-t border-[#DCE0E8] pt-4">
+              <p className="px-2 pb-1 text-xs font-medium text-[#5C606B]">Solutions</p>
               {SOLUTIONS_CATALOG.map((vertical) => (
                 <Link
                   key={vertical.slug}
                   href={`/solutions/${vertical.slug}`}
                   onClick={() => setMobileOpen(false)}
-                  className="block rounded-lg px-2 py-2 font-medium text-[#131417] hover:bg-[#F4F4F5]"
+                  className="block rounded-lg px-2 py-2 font-medium text-[#141518] hover:bg-[#F5F6F8]"
                 >
                   {SOLUTION_LABELS[vertical.slug] ?? vertical.shortLabel}
                 </Link>
@@ -404,31 +404,31 @@ export function StudioNavbar() {
               <Link
                 href="/solutions"
                 onClick={() => setMobileOpen(false)}
-                className="block rounded-lg px-2 py-2 font-semibold text-[#131417] underline underline-offset-4"
+                className="block rounded-lg px-2 py-2 font-semibold text-[#141518] underline underline-offset-4"
               >
-                All 12 industry solutions
+                All solutions &amp; 12 templates
               </Link>
             </div>
-            <div className="space-y-1 border-t border-[#D7D8DC] pt-4">
-              <Link href="/compare" onClick={() => setMobileOpen(false)} className="block rounded-lg px-2 py-2 font-medium text-[#131417]">
+            <div className="space-y-1 border-t border-[#DCE0E8] pt-4">
+              <Link href="/compare" onClick={() => setMobileOpen(false)} className="block rounded-lg px-2 py-2 font-medium text-[#141518]">
                 Compare
               </Link>
-              <Link href="/pricing" onClick={() => setMobileOpen(false)} className="block rounded-lg px-2 py-2 font-medium text-[#131417]">
+              <Link href="/pricing" onClick={() => setMobileOpen(false)} className="block rounded-lg px-2 py-2 font-medium text-[#141518]">
                 Pricing
               </Link>
-              <Link href="/calculator" onClick={() => setMobileOpen(false)} className="block rounded-lg px-2 py-2 font-medium text-[#131417]">
+              <Link href="/calculator" onClick={() => setMobileOpen(false)} className="block rounded-lg px-2 py-2 font-medium text-[#141518]">
                 Bill calculator
               </Link>
-              <Link href="/help" onClick={() => setMobileOpen(false)} className="block rounded-lg px-2 py-2 font-medium text-[#131417]">
+              <Link href="/help" onClick={() => setMobileOpen(false)} className="block rounded-lg px-2 py-2 font-medium text-[#141518]">
                 Help &amp; setup
               </Link>
             </div>
-            <div className="flex flex-col gap-2 border-t border-[#D7D8DC] pt-4">
+            <div className="flex flex-col gap-2 border-t border-[#DCE0E8] pt-4">
               {!isAuthenticated ? (
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="flex min-h-[44px] items-center justify-center rounded-full border border-[#D7D8DC] bg-white font-medium text-[#131417] hover:bg-[#F4F4F5]"
+                  className="flex min-h-[44px] items-center justify-center rounded-full border border-[#DCE0E8] bg-white font-medium text-[#141518] hover:bg-[#F5F6F8]"
                 >
                   Sign in
                 </Link>
@@ -436,7 +436,7 @@ export function StudioNavbar() {
               <Link
                 href={authCta.primaryHref}
                 onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[#F5B700] font-semibold text-[#131417] hover:bg-[#DE9F00]"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[#FACC15] font-semibold text-[#141518] hover:bg-[#EAB308]"
               >
                 <span>{isAuthenticated ? "Open app" : "Start free"}</span>
                 <ArrowRight className="size-4" aria-hidden="true" />

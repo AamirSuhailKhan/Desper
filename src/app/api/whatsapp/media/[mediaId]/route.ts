@@ -44,7 +44,7 @@ export async function GET(
     // Fetch and decrypt WhatsApp config
     const { data: config, error: configError } = await queryAccountWhatsAppConfig<{
       access_token: string
-    }>(supabaseAdmin(), accountId, { columns: '*' })
+    }>(supabaseAdmin(), accountId, { columns: 'access_token' })
 
     if (configError || !config) {
       return NextResponse.json(

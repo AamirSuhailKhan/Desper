@@ -96,6 +96,7 @@ const PRIVATE_HTML_SOURCES = [
   "/forgot-password/:path*",
   "/reset-password/:path*",
   "/join/:path*",
+  "/book/:path*",
   "/dashboard/:path*",
   "/inbox/:path*",
   "/appointments/:path*",

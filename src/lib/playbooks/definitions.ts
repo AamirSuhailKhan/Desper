@@ -734,7 +734,7 @@ export const PLAYBOOK_DEFINITIONS: readonly PlaybookDefinition[] = [
       {
         title: "COD Order Confirmation",
         contentText:
-          "Quick check before we dispatch your Cash-on-Delivery order! Reply YES to confirm delivery or CANCEL if you changed your mind.",
+          "Quick check before we dispatch your Cash-on-Delivery order! Reply YES to confirm delivery or HOLD if you changed your mind (reply STOP anytime to opt out).",
       },
       {
         title: "How-To Routine Tip",

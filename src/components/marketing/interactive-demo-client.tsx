@@ -365,7 +365,7 @@ export function InteractiveDemoClient() {
               className="grid overflow-hidden rounded-2xl border border-border bg-surface shadow-soft-1 lg:grid-cols-[260px_1fr_250px]"
             >
             {/* Thread List */}
-            <div className="divide-y divide-border border-b border-border lg:border-r lg:border-b-0">
+            <div className="min-w-0 divide-y divide-border border-b border-border lg:border-r lg:border-b-0">
               {threads.map((t) => {
                 const selected = t.id === activeThread.id;
                 const lastMsg = t.messages[t.messages.length - 1];
@@ -375,7 +375,7 @@ export function InteractiveDemoClient() {
                     type="button"
                     onClick={() => setActiveThreadId(t.id)}
                     className={cn(
-                      "w-full p-4 text-left transition-colors",
+                      "block w-full min-w-0 overflow-hidden p-4 text-left transition-colors",
                       selected ? "bg-primary-soft/65" : "hover:bg-surface-muted/60",
                     )}
                   >

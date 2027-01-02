@@ -76,11 +76,11 @@ export default async function SolutionDetailPage({
 
   return (
     <MarketingShell>
-      <div className="border-b border-[#D7D8DC] bg-[#F4F4F5]">
+      <div className="border-b border-[#DCE0E8] bg-[#F5F6F8]">
         <div className="mx-auto max-w-[1320px] space-y-12 px-5 pt-10 pb-16 sm:px-10 sm:pt-14 sm:pb-20">
           <Link
             href="/solutions"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#46494F] hover:text-[#131417]"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#52555E] hover:text-[#141518]"
           >
             <ArrowLeft className="size-3.5" aria-hidden="true" />
             <span>All solutions</span>
@@ -88,39 +88,39 @@ export default async function SolutionDetailPage({
 
           <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
-              <p className="text-xs font-medium tracking-[0.06em] text-[#5A5D66] uppercase">
+              <p className="text-xs font-medium tracking-[0.06em] text-[#5C606B] uppercase">
                 {solution.shortLabel} · {solution.audience}
               </p>
-              <h1 className="mt-3 text-[clamp(2.3rem,4.6vw,4rem)] leading-[1.04] font-medium tracking-[-0.04em] text-[#131417]">
+              <h1 className="mt-3 text-[clamp(2.3rem,4.6vw,4rem)] leading-[1.04] font-medium tracking-[-0.04em] text-[#141518]">
                 {solution.headline}
               </h1>
-              <p className="mt-4 max-w-xl text-[17px] leading-[1.6] text-[#46494F]">
+              <p className="mt-4 max-w-xl text-[17px] leading-[1.6] text-[#52555E]">
                 {solution.summary}
               </p>
 
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href="/signup"
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#F5B700] px-6 text-sm font-semibold text-[#131417] transition-colors hover:bg-[#DE9F00]"
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#FACC15] px-6 text-sm font-semibold text-[#141518] transition-colors hover:bg-[#EAB308]"
                 >
                   <span>Start 14-day free trial</span>
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href={calculatorHref}
-                  className="inline-flex h-11 items-center rounded-full border border-[#C8CAD0] bg-white px-6 text-sm font-medium text-[#131417] transition-colors hover:bg-[#E9EAEC]"
+                  className="inline-flex h-11 items-center rounded-full border border-[#D4DAE4] bg-white px-6 text-sm font-medium text-[#141518] transition-colors hover:bg-[#E8ECF2]"
                 >
                   Estimate monthly bill
                 </Link>
                 <Link
                   href="/demo"
-                  className="inline-flex h-11 items-center rounded-full px-4 text-sm font-medium text-[#46494F] hover:text-[#131417]"
+                  className="inline-flex h-11 items-center rounded-full px-4 text-sm font-medium text-[#52555E] hover:text-[#141518]"
                 >
                   See live tour
                 </Link>
               </div>
               {solution.slug === "agencies" ? (
-                <p className="mt-4 text-xs font-medium text-[#46494F]">
+                <p className="mt-4 text-xs font-medium text-[#52555E]">
                   Includes 20% recurring agency referral commission ledger + up to 10 client numbers.
                 </p>
               ) : null}
@@ -136,16 +136,16 @@ export default async function SolutionDetailPage({
                 sizes="(max-width: 1024px) 100vw, 580px"
                 className="desper-photo-edge aspect-[16/10] w-full object-cover object-top"
               />
-              <div className="mt-4 rounded-2xl border border-[#D7D8DC] bg-white p-5 sm:absolute sm:right-5 sm:bottom-5 sm:left-5 sm:mt-0 sm:bg-white/95 sm:shadow-[0_18px_40px_-14px_rgba(19,20,23,0.22)] sm:backdrop-blur-md">
-                <div className="flex items-center justify-between text-xs text-[#5A5D66]">
-                  <span className="font-semibold text-[#131417]">
+              <div className="mt-4 rounded-2xl border border-[#DCE0E8] bg-white p-5 sm:absolute sm:right-5 sm:bottom-5 sm:left-5 sm:mt-0 sm:bg-white/95 sm:shadow-[0_18px_40px_-14px_rgba(20,21,24,0.22)] sm:backdrop-blur-md">
+                <div className="flex items-center justify-between text-xs text-[#5C606B]">
+                  <span className="font-semibold text-[#141518]">
                     {solution.sampleEnquiry.customerName}
                   </span>
                   <span>Sample · {solution.sampleEnquiry.pipelineStage}</span>
                 </div>
-                <p className="mt-1.5 text-sm text-[#131417]">{solution.sampleEnquiry.message}</p>
-                <p className="mt-2 text-xs text-[#46494F]">
-                  <strong className="font-medium text-[#131417]">Next step:</strong>{" "}
+                <p className="mt-1.5 text-sm text-[#141518]">{solution.sampleEnquiry.message}</p>
+                <p className="mt-2 text-xs text-[#52555E]">
+                  <strong className="font-medium text-[#141518]">Next step:</strong>{" "}
                   {solution.sampleEnquiry.followUpNote} · {solution.sampleEnquiry.dealValueInr}
                 </p>
               </div>
@@ -156,31 +156,31 @@ export default async function SolutionDetailPage({
 
       <div className="bg-white">
         <div className="mx-auto grid max-w-[1320px] gap-10 px-5 py-16 sm:px-10 sm:py-20 md:grid-cols-2">
-          <div className="border-t border-[#D7D8DC] pt-6">
-            <h2 className="text-2xl font-medium tracking-[-0.025em] text-[#131417]">
+          <div className="border-t border-[#DCE0E8] pt-6">
+            <h2 className="text-2xl font-medium tracking-[-0.025em] text-[#141518]">
               Common challenges
             </h2>
-            <ul className="mt-5 space-y-3.5 text-[15px] text-[#46494F]">
+            <ul className="mt-5 space-y-3.5 text-[15px] text-[#52555E]">
               {solution.painPoints.map((pt) => (
                 <li key={pt} className="flex items-start gap-2.5">
-                  <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#46494F]" aria-hidden="true" />
+                  <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#52555E]" aria-hidden="true" />
                   <span>{pt}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="border-t border-[#D7D8DC] pt-6">
-            <h2 className="text-2xl font-medium tracking-[-0.025em] text-[#131417]">
+          <div className="border-t border-[#DCE0E8] pt-6">
+            <h2 className="text-2xl font-medium tracking-[-0.025em] text-[#141518]">
               How Desper helps
             </h2>
             <ul className="mt-5 space-y-4 text-[15px]">
               {solution.workflowSteps.map((s) => (
                 <li key={s.step} className="flex items-start gap-2.5">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#131417]" aria-hidden="true" />
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#141518]" aria-hidden="true" />
                   <div>
-                    <p className="font-medium text-[#131417]">{s.step}</p>
-                    <p className="mt-0.5 text-[13.5px] leading-relaxed text-[#46494F]">{s.detail}</p>
+                    <p className="font-medium text-[#141518]">{s.step}</p>
+                    <p className="mt-0.5 text-[13.5px] leading-relaxed text-[#52555E]">{s.detail}</p>
                   </div>
                 </li>
               ))}

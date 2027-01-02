@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 export const metadata: Metadata = {
   title: "Oct-2026 WhatsApp API Cost & Savings Calculator",
   description:
-    "Compare Desper (0% Meta markup) against WATI, AiSensy, Interakt, RichAutomate, and Alsoule under Meta's October 1, 2026 India billing rules.",
+    "Compare Desper (0% Meta markup) against WATI, AiSensy, Interakt, RichAutomate, and AIsoule under Meta's October 1, 2026 India billing rules.",
   alternates: { canonical: "/calculator" },
   robots: { index: true, follow: true },
 };

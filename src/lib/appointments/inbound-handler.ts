@@ -133,6 +133,54 @@ async function saveSession(
   );
 }
 
+export function isStandaloneCancelKeyword(text: string | null | undefined): boolean {
+  if (!text) return false;
+  const normalized = text
+    .trim()
+    .toLowerCase()
+    .replace(/[.!?,;:]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return normalized === 'cancel';
+}
+
+export async function hasUpcomingClinicAppointment(
+  admin: SupabaseClient,
+  input: { accountId: string; patientPhone: string },
+): Promise<boolean> {
+  try {
+    const phoneDigits = input.patientPhone.replace(/\D+/g, '');
+    if (!phoneDigits) return false;
+    const { data: providers } = await admin
+      .from('appointment_providers')
+      .select('id')
+      .eq('account_id', input.accountId)
+      .eq('is_active', true)
+      .limit(1);
+    if (!providers || providers.length === 0) return false;
+
+    const { data: settings } = await admin
+      .from('appointment_settings')
+      .select('whatsapp_booking_enabled')
+      .eq('account_id', input.accountId)
+      .maybeSingle();
+    if (settings && settings.whatsapp_booking_enabled === false) return false;
+
+    const { data: apt } = await admin
+      .from('appointments')
+      .select('id')
+      .eq('account_id', input.accountId)
+      .in('patient_phone', [phoneDigits, `+${phoneDigits}`])
+      .in('status', ['pending', 'confirmed', 'rescheduled'])
+      .gt('slot_start', new Date().toISOString())
+      .limit(1)
+      .maybeSingle();
+    return Boolean(apt?.id);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Handles WhatsApp patient intake, multi-doctor matching, live Postgres slot
  * booking, self-service Reschedule/Cancel, and atomic first-YES-wins Waitlist
@@ -149,6 +197,7 @@ export async function handleClinicInboundMessage(
     patientName: string | null;
     inboundText: string;
     interactiveReplyId: string | null;
+    allowStandaloneCancel?: boolean;
   },
 ): Promise<{ consumed: boolean }> {
   try {
@@ -224,11 +273,17 @@ export async function handleClinicInboundMessage(
       Date.now() - Date.parse(sessionRow.updated_at) < SESSION_TTL_MS;
     const session: SessionRow | null = sessionFresh ? (sessionRow as SessionRow) : null;
 
-    const intent = classifyClinicMessage(
+    const rawIntent = classifyClinicMessage(
       input.inboundText,
       input.interactiveReplyId,
       Boolean(offeredWait),
     );
+    const intent =
+      rawIntent.type === 'text' &&
+      input.allowStandaloneCancel &&
+      isStandaloneCancelKeyword(input.inboundText)
+        ? ({ type: 'start_cancel' } as const)
+        : rawIntent;
 
     // Early exit when no active session and message is unrelated chat.
     if (!session && intent.type === 'text') {
@@ -398,6 +453,7 @@ export async function handleClinicInboundMessage(
           { id: `apt_act:reschedule:${nextApt.id}`, title: 'Reschedule' },
           { id: `apt_act:cancel:${nextApt.id}`, title: 'Cancel' },
         ],
+        'Reply STOP to opt out',
       );
       return { consumed: true };
     }

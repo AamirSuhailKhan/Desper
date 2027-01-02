@@ -28,7 +28,7 @@ export const STUDIO_PROBLEMS = [
     id: "noshows",
     title: "Forgotten appointments",
     before: "Patients and buyers skip visits when nobody sends a timely reminder.",
-    after: "Queue 24-hour and 1-hour WhatsApp reminders plus waitlist refill.",
+    after: "Schedule 24h & 1h WhatsApp reminders plus waitlist alerts (24h window / approved template rules apply).",
   },
   {
     id: "lost-sales",
@@ -40,7 +40,7 @@ export const STUDIO_PROBLEMS = [
     id: "bills",
     title: "Confusing message bills",
     before: "Prepaid wallets, extra message markups, and sudden seat-tier jumps.",
-    after: "Flat Desper subscription. Meta bills your own WhatsApp account directly.",
+    after: "Flat Desper plan fee. Meta bills your own WhatsApp account separately (0% Desper markup).",
   },
 ] as const;
 
@@ -115,7 +115,7 @@ export const STUDIO_CAPABILITIES = [
   },
   {
     title: "Appointment booking & waitlist",
-    desc: "Confirm open slots in chat, queue 24h & 1h reminders, and refill cancellations automatically.",
+    desc: "Confirm slots in chat, schedule 24h & 1h reminders (hourly cron + approved templates outside 24h), and alert waitlisted patients inside open windows.",
   },
   {
     title: "Customer updates with safety checks",
@@ -127,7 +127,7 @@ export const STUDIO_CAPABILITIES = [
   },
   {
     title: "Follow-ups & daily summary",
-    desc: "Set callback reminders beside chats and receive an 8 AM summary of clinic bookings and open slots.",
+    desc: "Keep callback notes beside chats and schedule an 8 AM clinic summary (email or WhatsApp when hourly cron is configured).",
   },
   {
     title: "Optional AI reply drafting",
@@ -156,14 +156,14 @@ export const STUDIO_INDUSTRIES: readonly StudioIndustry[] = [
     label: "Clinics",
     headline: "Fewer missed visits, calmer front desks.",
     story:
-      "Patients message on WhatsApp to ask doctor timings. Confirm slots inside the chat, queue 24h and 1h reminders, and refill cancellations from a waitlist.",
+      "Patients message on WhatsApp to ask doctor timings. Confirm slots inside the chat, schedule 24h and 1h reminders (approved templates outside 24h), and alert waitlisted patients inside open windows.",
     photo: "/images/editorial/clinic-real.jpg",
     photoAlt: "Two healthcare professionals reviewing notes on a tablet at a clinic",
     sampleRole: "Sample patient enquiry",
     customerMsg: "Is Dr. Asha free tomorrow morning for a dental checkup?",
-    teamReply: "Yes! Tomorrow at 10:30 AM is confirmed (APT-7M2Q). Reminders are queued.",
+    teamReply: "Yes! Tomorrow at 10:30 AM is confirmed (APT-7M2Q). Reminder scheduled.",
     outcomeTitle: "Tomorrow · 10:30 AM booked",
-    outcomeDetail: "24h & 1h reminders queued · 8 AM daily clinic summary on",
+    outcomeDetail: "24h & 1h reminders via hourly cron · 8 AM summary optional",
     solutionHref: "/solutions/local-businesses",
   },
   {
@@ -238,7 +238,7 @@ export const STUDIO_INDUSTRIES: readonly StudioIndustry[] = [
     customerMsg: "Need deep cleaning for two split ACs in Indiranagar this weekend.",
     teamReply: "Saturday 2–4 PM is open. Estimate is ₹1,200 for both units.",
     outcomeTitle: "Visit slot quoted · ₹1,200",
-    outcomeDetail: "Indiranagar · Sat 2–4 PM · Arrival alert set for 12 PM",
+    outcomeDetail: "Indiranagar · Sat 2–4 PM · Follow-up note saved",
     solutionHref: "/solutions/service-businesses",
   },
 ] as const;
@@ -247,81 +247,123 @@ export const STUDIO_INTEGRATIONS = [
   {
     name: "WhatsApp Cloud API",
     type: "Direct",
-    desc: "Connect your own Meta Business number with 0% extra message markup.",
+    desc: "Connect your own Meta Business number. Meta bills message fees separately with 0% Desper markup.",
   },
   {
     name: "Click-to-WhatsApp Ads",
     type: "Included",
-    desc: "Track which ads turn into chats and booked visits (72h Meta free window).",
+    desc: "Track ad-originated chats inside Meta's 72-hour free entry-point window.",
   },
   {
-    name: "Automatic tool connections",
-    type: "Flexible",
-    desc: "Connect storefronts, forms, or internal tools with automatic event links.",
+    name: "REST API & webhooks",
+    type: "Growth+",
+    desc: "Connect forms or internal tools with signed webhooks. Native Shopify/WooCommerce sync is planned.",
   },
   {
-    name: "Spreadsheet imports & exports",
+    name: "CSV imports & exports",
     type: "1-click",
-    desc: "Bring contacts over from WATI, Interakt, AiSensy, or Excel anytime.",
+    desc: "Import CSVs from WATI, Interakt, AiSensy, 99acres, MagicBricks, or Housing.com anytime.",
   },
 ] as const;
 
 export const STUDIO_META_RATES_IN = [
   { label: "Customer messages you", price: "Free", note: "Always free from Meta" },
-  { label: "First 1,000 replies / month", price: "Free", note: "Per business number" },
+  { label: "First 1,000 replies / month", price: "Free", note: "Per business number (service window)" },
   { label: "Replies after 1,000 / month", price: "₹0.1150", note: "Per delivered reply" },
   { label: "Reminders & confirmations", price: "₹0.1150", note: "Utility templates" },
+  { label: "One-time passcodes (OTPs)", price: "₹0.1150", note: "Authentication templates (domestic)" },
   { label: "Promotional offers", price: "₹0.8631", note: "Marketing templates" },
 ] as const;
 
-export const STUDIO_COMPARE_ROWS = [
+export interface StudioCompareRow {
+  name: string;
+  isDesper: boolean;
+  plan: string;
+  price: string;
+  commitment: string;
+  messaging: string;
+  sourceLabel: string;
+  sourceUrl: string;
+  checkedDate: string;
+}
+
+export const STUDIO_COMPARE_ROWS: readonly StudioCompareRow[] = [
   {
     name: "Desper",
     isDesper: true,
-    plan: "Growth · 5 seats",
-    price: "₹999/mo",
-    commitment: "Monthly (no lock-in)",
-    messaging: "0% markup · Meta direct",
+    plan: "Growth (5 seats) · Starter ₹499 (2)",
+    price: "₹999/mo (₹799 annual)",
+    commitment: "Monthly or annual · excl. 18% GST",
+    messaging: "0% markup · Meta fees separate",
+    sourceLabel: "Desper pricing",
+    sourceUrl: "/pricing",
+    checkedDate: "Jan 1, 2027",
   },
   {
     name: "WATI",
     isDesper: false,
-    plan: "Growth 3 seats / Pro 5 seats",
-    price: "₹2,699 – ₹5,799/mo",
-    commitment: "Quarterly billing",
-    messaging: "WATI rate card above base",
+    plan: "Growth (3 seats) · Pro (5 seats)",
+    price: "₹2,999 – ₹6,499/mo (qtr: ₹2,699 – ₹5,799)",
+    commitment: "Monthly or quarterly · excl. GST",
+    messaging: "Separate WATI rate card",
+    sourceLabel: "wati.io/pricing",
+    sourceUrl: "https://www.wati.io/pricing/",
+    checkedDate: "Jan 1, 2027",
   },
   {
     name: "Interakt",
     isDesper: false,
-    plan: "Starter (WhatsApp)",
-    price: "Published quarterly",
-    commitment: "Quarterly commitment",
-    messaging: "Separate BSP message rates",
+    plan: "Starter (1 ch.) · Growth (WA+IG)",
+    price: "₹3,499/qtr (Starter) · ₹2,799/mo (Growth)",
+    commitment: "Starter WA qtrly · Growth monthly",
+    messaging: "Separate Interakt rates",
+    sourceLabel: "interakt.shop/pricing",
+    sourceUrl: "https://www.interakt.shop/pricing/",
+    checkedDate: "Jan 1, 2027",
   },
   {
     name: "AiSensy",
     isDesper: false,
-    plan: "Basic / Pro tiers",
-    price: "Monthly + add-ons",
-    commitment: "Monthly billing",
-    messaging: "Separate wallet & rates",
+    plan: "Basic / Pro (1 owner + 5 agents)",
+    price: "₹1,500 – ₹3,200/mo (+bot ₹2,500)",
+    commitment: "Monthly · excl. GST",
+    messaging: "₹1.09 Mkt · ₹0.145 Util/Auth/Svc",
+    sourceLabel: "aisensy.com/pricing",
+    sourceUrl: "https://aisensy.com/pricing",
+    checkedDate: "Jan 1, 2027",
   },
   {
     name: "Gallabox",
     isDesper: false,
-    plan: "Entry plans",
-    price: "Quarterly / annual",
-    commitment: "No monthly entry plan",
-    messaging: "Prepaid wallet required",
+    plan: "Basic (3 users) · Essential (6)",
+    price: "₹2,999 – ₹6,999/mo equiv.",
+    commitment: "Quarterly or annual only",
+    messaging: "₹0.9926 Mkt · ₹0.1323 Util/Auth/Svc",
+    sourceLabel: "gallabox.com/pricing",
+    sourceUrl: "https://gallabox.com/pricing",
+    checkedDate: "Jan 1, 2027",
   },
   {
-    name: "Respond.io / Kommo",
+    name: "Respond.io",
     isDesper: false,
-    plan: "Global USD tiers",
-    price: "USD pricing",
-    commitment: "Monthly / 6-mo upfront",
-    messaging: "Varies by region & tier",
+    plan: "Starter (5 users) · Growth (10)",
+    price: "$99 – $199/mo ($79 – $159 annual)",
+    commitment: "Monthly or annual · MAC metered",
+    messaging: "Meta fees separate",
+    sourceLabel: "respond.io/pricing",
+    sourceUrl: "https://respond.io/pricing",
+    checkedDate: "Jan 1, 2027",
+  },
+  {
+    name: "Kommo",
+    isDesper: false,
+    plan: "Base · Advanced (per user)",
+    price: "$25 – $35/user/mo",
+    commitment: "6-month minimum upfront",
+    messaging: "Provider / Meta fees separate",
+    sourceLabel: "kommo.com/pricing",
+    sourceUrl: "https://www.kommo.com/pricing/",
+    checkedDate: "Jan 1, 2027",
   },
 ] as const;
 
@@ -343,7 +385,7 @@ export const STUDIO_PLAN_COPY: Record<
     highlights: [
       "1 WhatsApp number · 5 team members",
       "Up to 10,000 contacts & 15 workflows",
-      "Booking, 24h/1h reminders & waitlist",
+      "Booking, scheduled reminders & waitlist",
       "Optional AI drafting (your own key)",
     ],
   },
@@ -374,7 +416,7 @@ export const STUDIO_TRUST_PILLARS = [
   },
   {
     title: "Your records stay yours",
-    desc: "Export contacts, notes, and chat history anytime. Reading your inbox stays open even after cancelling.",
+    desc: "Export contacts, deals, templates, and conversation records (CSV/JSON) anytime—even after cancelling.",
   },
   {
     title: "Direct Meta billing",
@@ -382,7 +424,7 @@ export const STUDIO_TRUST_PILLARS = [
   },
   {
     title: "Cancel in one click",
-    desc: "No prepaid wallet lock-in or annual trap. Start with a 14-day free trial and step away whenever you choose.",
+    desc: "Cancel renewal in Settings once paid billing is enabled. No prepaid wallet lock-in or annual trap.",
   },
 ] as const;
 
@@ -393,7 +435,11 @@ export const STUDIO_FAQS = [
   },
   {
     q: "How do the 1,000 free monthly replies work?",
-    a: "Under Meta's current India pricing policy, incoming customer messages are free and every business number gets 1,000 free service replies per month inside the 24-hour window. Past 1,000, Meta charges ₹0.1150 per delivered reply (excl. 18% GST). Desper adds 0% markup.",
+    a: "Under Meta's India pricing (excl. 18% GST), incoming customer messages are free and every number gets 1,000 free service replies per month inside the 24-hour window. Past 1,000, Meta charges ₹0.1150 per delivered reply; Utility and domestic Authentication OTPs are ₹0.1150; Marketing is ₹0.8631. Desper adds 0% markup—but Meta message charges are billed separately from your Desper plan.",
+  },
+  {
+    q: "Do automated reminders and the 8 AM summary work out of the box?",
+    a: "Both workers are built into Desper, and sending reliably on time requires an hourly scheduler (GitHub Actions cron workflow included) because Vercel Hobby only runs cron jobs once daily. Messages sent outside Meta's 24-hour customer service window also require an approved Utility template.",
   },
   {
     q: "Is Desper an official Meta Business Partner?",
@@ -409,6 +455,6 @@ export const STUDIO_FAQS = [
   },
   {
     q: "Can I cancel anytime and keep my customer list?",
-    a: "Yes. Cancel renewal in one click from Settings and export your contacts and conversation history whenever you need them.",
+    a: "Yes. Once paid billing is enabled in your workspace, cancel renewal in one click from Settings and export contacts, deals, templates, and conversation records in CSV/JSON whenever you need them.",
   },
 ] as const;

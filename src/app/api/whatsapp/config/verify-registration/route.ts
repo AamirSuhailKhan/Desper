@@ -59,7 +59,9 @@ export async function GET() {
     registered_at: string | null
     subscribed_apps_at: string | null
     last_registration_error: string | null
-  }>(supabaseAdmin(), accountId, { columns: '*' })
+  }>(supabaseAdmin(), accountId, {
+    columns: 'phone_number_id, waba_id, access_token, registered_at, subscribed_apps_at, last_registration_error',
+  })
 
   if (!config) {
     return NextResponse.json({

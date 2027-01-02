@@ -374,9 +374,10 @@ export function TcoCalculator({ compact = false }: { compact?: boolean }) {
           </div>
           <p className="text-[11px] leading-relaxed text-text-tertiary">
             *Includes estimated 18% GST. Uses verified Oct 1, 2026 India Meta rates (₹0.8631 Mkt /
-            ₹0.115 Util &amp; Svc &gt;1K free per number). WATI India quarterly plans verified Dec
-            27, 2026; other vendor rates verified {BENCHMARK_VERIFIED_DATE}. Confirm current vendor
-            pricing before purchasing.
+            ₹0.115 Util &amp; Svc &gt;1K free per number). WATI verified Jan 1, 2027; AiSensy,
+            Interakt &amp; RichAutomate re-verified Jan 2, 2027; AIsoule 0% markup re-verified
+            Jan 2, 2027 (plan benchmark {BENCHMARK_VERIFIED_DATE} / Dec 18, 2026). Confirm current
+            vendor pricing before purchasing.
           </p>
         </div>
       </div>

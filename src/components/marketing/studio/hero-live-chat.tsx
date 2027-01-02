@@ -90,7 +90,7 @@ const SCENARIOS: readonly ChatScenario[] = [
       {
         eyebrow: "Order note saved",
         title: "Linen Kurta · ₹2,499",
-        detail: "Assigned to Priya · Dispatch reminder set",
+        detail: "Assigned to Priya · Dispatch follow-up note saved",
         tag: "Confirmed",
       },
     ],
@@ -119,14 +119,14 @@ const SCENARIOS: readonly ChatScenario[] = [
         id: "a3",
         sender: "customer",
         author: "Aarav Mehta",
-        text: "Please! Tie them with gold ribbon if possible.",
+        text: "Please! Tie them with yellow ribbon if possible.",
         time: "10:19 AM",
       },
       {
         id: "a4",
         sender: "team",
         author: "Rohan",
-        text: "Quote shared: ₹6,500 incl. gold ribbon. Friday 3 PM pickup saved.",
+        text: "Quote shared: ₹6,500 incl. yellow ribbon. Friday 3 PM pickup saved.",
         time: "10:19 AM",
       },
     ],
@@ -145,14 +145,14 @@ const SCENARIOS: readonly ChatScenario[] = [
       },
       {
         eyebrow: "Custom request",
-        title: "Gold ribbon wrap",
+        title: "Yellow ribbon wrap",
         detail: "Adding packaging note to quote",
         tag: "Quote",
       },
       {
         eyebrow: "Pickup scheduled",
         title: "Gift Boxes · ₹6,500",
-        detail: "Friday 3:00 PM · Reminder queued",
+        detail: "Friday 3:00 PM · Pickup note saved",
         tag: "Booked",
       },
     ],
@@ -161,7 +161,7 @@ const SCENARIOS: readonly ChatScenario[] = [
 
 /**
  * Live looping multi-turn WhatsApp conversation overlay for the Hero photo.
- * Platinum, Brushed Silver, Cavendish Gold & Graphite micro-accents.
+ * Strictly cool bright palette (White, Light Grey, Light Silver, Brand Yellow).
  * Pauses gently on hover; respects prefers-reduced-motion.
  */
 export function HeroLiveChatOverlay() {
@@ -170,6 +170,7 @@ export function HeroLiveChatOverlay() {
   const isInView = useInView(wrapperRef, { amount: 0.2 });
 
   const [scenarioIdx, setScenarioIdx] = useState(0);
+  // visibleCount = 1..4 messages shown; typing = true right before the next message lands
   const [visibleCount, setVisibleCount] = useState(2);
   const [typingNext, setTypingNext] = useState<"customer" | "team" | null>(null);
   const [paused, setPaused] = useState(false);
@@ -181,6 +182,7 @@ export function HeroLiveChatOverlay() {
 
   const visibleMessages = useMemo(() => {
     const all = scenario.messages.slice(0, displayedCount);
+    // Keep at most 3 bubbles visible so the overlay never crowds the portrait above
     return all.slice(-3);
   }, [scenario.messages, displayedCount]);
 
@@ -191,16 +193,19 @@ export function HeroLiveChatOverlay() {
     let timer: number;
 
     if (typingNext !== null) {
+      // Typing finishes -> append next message
       timer = window.setTimeout(() => {
         setTypingNext(null);
         setVisibleCount((c) => Math.min(total, c + 1));
       }, 950);
     } else if (visibleCount < total) {
+      // Brief reading pause -> start typing next message
       const nextSender = scenario.messages[visibleCount].sender;
       timer = window.setTimeout(() => {
         setTypingNext(nextSender);
       }, 1500);
     } else {
+      // Hold completed thread -> smoothly start next customer conversation
       timer = window.setTimeout(() => {
         setScenarioIdx((i) => (i + 1) % SCENARIOS.length);
         setVisibleCount(1);
@@ -217,19 +222,20 @@ export function HeroLiveChatOverlay() {
       aria-live="off"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative flex flex-col gap-3 bg-white pt-3 pb-1 sm:pointer-events-none sm:absolute sm:inset-x-6 sm:bottom-6 sm:flex-row sm:items-end sm:justify-between sm:bg-transparent sm:p-0 lg:inset-x-8 lg:bottom-8"
+      className="relative flex flex-col gap-3 bg-white pt-3 pb-1 sm:flex-row sm:items-end sm:justify-between lg:pointer-events-none lg:absolute lg:inset-x-8 lg:bottom-8 lg:bg-transparent lg:p-0"
     >
       {/* Left: Ongoing Multi-Message Live Chat Thread */}
-      <div className="pointer-events-auto w-full overflow-hidden rounded-[22px] border border-[#D7D8DC] bg-white/96 text-[#131417] shadow-[0_22px_50px_-16px_rgba(19,20,23,0.24)] backdrop-blur-md sm:max-w-[372px]">
-        <div className="flex items-center justify-between border-b border-[#E9EAEC] bg-[#F4F4F5]/95 px-4 py-2.5">
+      <div className="pointer-events-auto w-full overflow-hidden rounded-[22px] border border-[#DCE0E8] bg-white/96 text-[#141518] shadow-[0_20px_48px_-16px_rgba(20,21,24,0.22)] backdrop-blur-md sm:max-w-[368px]">
+        {/* Compact live thread header */}
+        <div className="flex items-center justify-between border-b border-[#DCE0E8] bg-[#F5F6F8]/95 px-4 py-2.5">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#1E2024] text-[10.5px] font-semibold text-[#F5B700]">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#E8ECF2] text-[11px] font-semibold text-[#141518]">
               {scenario.initials}
             </span>
             <div className="leading-tight">
-              <p className="text-[13px] font-semibold text-[#131417]">{scenario.customer}</p>
-              <p className="flex items-center gap-1.5 text-[11px] text-[#46494F]">
-                <span className="size-1.5 rounded-full bg-[#F5B700]" aria-hidden="true" />
+              <p className="text-[13px] font-semibold text-[#141518]">{scenario.customer}</p>
+              <p className="flex items-center gap-1.5 text-[11px] text-[#52555E]">
+                <span className="size-1.5 rounded-full bg-[#FACC15] ring-1 ring-[#A16207]/45" aria-hidden="true" />
                 <span>{scenario.channel}</span>
               </p>
             </div>
@@ -247,13 +253,14 @@ export function HeroLiveChatOverlay() {
                   setTypingNext(null);
                 }}
                 className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ${
-                  idx === scenarioIdx ? "w-5 bg-[#F5B700]" : "w-1.5 bg-[#C8CAD0] hover:bg-[#5A5D66]"
+                  idx === scenarioIdx ? "w-5 bg-[#FACC15]" : "w-1.5 bg-[#D4DAE4] hover:bg-[#9DA4B0]"
                 }`}
               />
             ))}
           </div>
         </div>
 
+        {/* Animated message stream */}
         <div className="flex min-h-[168px] flex-col justify-end gap-2 bg-white p-3.5">
           <AnimatePresence initial={false} mode="popLayout">
             {visibleMessages.map((msg) => {
@@ -268,19 +275,19 @@ export function HeroLiveChatOverlay() {
                   transition={{ duration: 0.24, ease: EASE_OUT }}
                   className={`max-w-[88%] rounded-2xl px-3.5 py-2 text-[12.5px] leading-[1.45] ${
                     isTeam
-                      ? "ml-auto rounded-br-md border border-[#D7D8DC] bg-[#E9EAEC] text-[#131417]"
-                      : "mr-auto rounded-bl-md border border-[#D7D8DC] bg-[#F4F4F5] text-[#131417]"
+                      ? "ml-auto rounded-br-md border border-[#DCE0E8] bg-[#E8ECF2] text-[#141518]"
+                      : "mr-auto rounded-bl-md border border-[#DCE0E8] bg-[#F5F6F8] text-[#141518]"
                   }`}
                 >
                   <p>{msg.text}</p>
                   <div
-                    className={`mt-1 flex items-center gap-1 text-[10px] text-[#5A5D66] ${
+                    className={`mt-1 flex items-center gap-1 text-[10px] text-[#5C606B] ${
                       isTeam ? "justify-end" : "justify-start"
                     }`}
                   >
                     <span>{isTeam ? `${msg.author} · ${msg.time}` : msg.time}</span>
                     {isTeam ? (
-                      <CheckCheck className="size-3.5 shrink-0 text-[#7A4600]" aria-hidden="true" />
+                      <CheckCheck className="size-3.5 shrink-0 text-[#854D0E]" aria-hidden="true" />
                     ) : null}
                   </div>
                 </motion.div>
@@ -298,13 +305,13 @@ export function HeroLiveChatOverlay() {
                 aria-label={typingNext === "team" ? "Team member typing" : "Customer typing"}
                 className={`inline-flex items-center gap-1 rounded-2xl px-3.5 py-2.5 ${
                   typingNext === "team"
-                    ? "ml-auto rounded-br-md border border-[#D7D8DC] bg-[#E9EAEC]"
-                    : "mr-auto rounded-bl-md border border-[#D7D8DC] bg-[#F4F4F5]"
+                    ? "ml-auto rounded-br-md border border-[#DCE0E8] bg-[#E8ECF2]"
+                    : "mr-auto rounded-bl-md border border-[#DCE0E8] bg-[#F5F6F8]"
                 }`}
               >
-                <span className="desper-typing-dot size-1.5 rounded-full bg-[#131417]" />
-                <span className="desper-typing-dot size-1.5 rounded-full bg-[#131417]" />
-                <span className="desper-typing-dot size-1.5 rounded-full bg-[#131417]" />
+                <span className="desper-typing-dot size-1.5 rounded-full bg-[#141518]" />
+                <span className="desper-typing-dot size-1.5 rounded-full bg-[#141518]" />
+                <span className="desper-typing-dot size-1.5 rounded-full bg-[#141518]" />
               </motion.div>
             ) : null}
           </AnimatePresence>
@@ -312,8 +319,8 @@ export function HeroLiveChatOverlay() {
       </div>
 
       {/* Right: Synced Live Order / Booking Note Card */}
-      <div className="pointer-events-auto hidden w-full max-w-[278px] overflow-hidden rounded-[20px] border border-[#D7D8DC] bg-white/96 p-4 text-[#131417] shadow-[0_22px_50px_-16px_rgba(19,20,23,0.22)] backdrop-blur-md md:block">
-        <AnimatePresence mode="wait" initial={false}>
+      <div className="pointer-events-auto hidden w-full max-w-[276px] overflow-hidden rounded-[20px] border border-[#DCE0E8] bg-white/96 p-4 text-[#141518] shadow-[0_20px_48px_-16px_rgba(20,21,24,0.2)] backdrop-blur-md sm:block">
+        <AnimatePresence mode="wait">
           <motion.div
             key={`${scenario.id}-${activeNote.tag}-${activeNote.title}`}
             initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
@@ -322,18 +329,18 @@ export function HeroLiveChatOverlay() {
             transition={{ duration: 0.22, ease: EASE_OUT }}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#46494F]">
-                <PackageCheck className="size-3.5 text-[#7A4600]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#52555E]">
+                <PackageCheck className="size-3.5 text-[#141518]" aria-hidden="true" />
                 <span>{activeNote.eyebrow}</span>
               </span>
-              <span className="rounded-full bg-[#F5B700] px-2.5 py-0.5 text-[10px] font-semibold text-[#131417]">
+              <span className="rounded-full bg-[#FACC15] px-2 py-0.5 text-[10px] font-semibold text-[#141518]">
                 {activeNote.tag}
               </span>
             </div>
-            <p className="mt-2 text-[15px] font-semibold tracking-[-0.015em] text-[#131417]">
+            <p className="mt-2 text-[15px] font-semibold tracking-[-0.015em] text-[#141518]">
               {activeNote.title}
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-[#46494F]">{activeNote.detail}</p>
+            <p className="mt-1 text-xs leading-relaxed text-[#52555E]">{activeNote.detail}</p>
           </motion.div>
         </AnimatePresence>
       </div>

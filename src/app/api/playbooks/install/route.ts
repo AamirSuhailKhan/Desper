@@ -79,7 +79,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Failed to create pipeline" }, { status: 500 });
     }
 
-    await admin.from("pipeline_stages").insert(
+    const { error: stageErr } = await admin.from("pipeline_stages").insert(
       playbook.stages.map((s, idx) => ({
         pipeline_id: pipeline.id,
         name: s.name,
@@ -87,6 +87,11 @@ export async function POST(request: Request) {
         color: s.color,
       })),
     );
+    if (stageErr) {
+      console.error("[playbooks/install] pipeline stages error:", stageErr.message);
+      await admin.from("pipelines").delete().eq("id", pipeline.id).eq("account_id", ctx.accountId);
+      return NextResponse.json({ error: "Failed to create pipeline stages" }, { status: 500 });
+    }
 
     // 2. Tags (skip duplicates safely)
     const createdTagIds: string[] = [];
@@ -99,7 +104,7 @@ export async function POST(request: Request) {
         .maybeSingle();
       if (existingTag?.id) continue;
 
-      const { data: createdTag } = await admin
+      const { data: createdTag, error: tagErr } = await admin
         .from("tags")
         .insert({
           account_id: ctx.accountId,
@@ -109,13 +114,17 @@ export async function POST(request: Request) {
         })
         .select("id")
         .single();
-      if (createdTag?.id) createdTagIds.push(createdTag.id);
+      if (tagErr) {
+        console.warn("[playbooks/install] tag create skipped:", tag.name, tagErr.message);
+      } else if (createdTag?.id) {
+        createdTagIds.push(createdTag.id);
+      }
     }
 
     // 3. Concise single-bubble Quick Replies
     const createdQuickReplyIds: string[] = [];
     for (const qr of playbook.quickReplies) {
-      const { data: createdQr } = await admin
+      const { data: createdQr, error: qrErr } = await admin
         .from("quick_replies")
         .insert({
           account_id: ctx.accountId,
@@ -126,7 +135,11 @@ export async function POST(request: Request) {
         })
         .select("id")
         .single();
-      if (createdQr?.id) createdQuickReplyIds.push(createdQr.id);
+      if (qrErr) {
+        console.warn("[playbooks/install] quick reply create skipped:", qr.title, qrErr.message);
+      } else if (createdQr?.id) {
+        createdQuickReplyIds.push(createdQr.id);
+      }
     }
 
     // 4. Draft Flow (graceful fallback — NEVER active automatically)
@@ -179,6 +192,33 @@ export async function POST(request: Request) {
       .single();
 
     if (instErr) {
+      // Clean up newly created resources if a concurrent request won the unique constraint or insert failed.
+      await admin.from("pipelines").delete().eq("id", pipeline.id).eq("account_id", ctx.accountId);
+      if (createdFlowId) {
+        await admin.from("flows").delete().eq("id", createdFlowId).eq("account_id", ctx.accountId);
+      }
+      if (createdTagIds.length > 0) {
+        await admin.from("tags").delete().in("id", createdTagIds).eq("account_id", ctx.accountId);
+      }
+      if (createdQuickReplyIds.length > 0) {
+        await admin.from("quick_replies").delete().in("id", createdQuickReplyIds).eq("account_id", ctx.accountId);
+      }
+
+      if (instErr.code === "23505") {
+        const { data: winner } = await admin
+          .from("playbook_installs")
+          .select("id, playbook_slug, created_pipeline_id, created_flow_id, installed_at")
+          .eq("account_id", ctx.accountId)
+          .eq("playbook_slug", playbook.slug)
+          .maybeSingle();
+        if (winner) {
+          return NextResponse.json({
+            status: "already_installed",
+            install: winner,
+          });
+        }
+      }
+
       console.error("[playbooks/install] install record error:", instErr.message);
       return NextResponse.json({ error: "Failed to record playbook install" }, { status: 500 });
     }

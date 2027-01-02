@@ -10,6 +10,15 @@ const SeedSchema = z.object({
     "real-estate-closer",
     "coaching-admissions",
     "interior-b2b-closer",
+    "clinic-appointments",
+    "agency-client-leads",
+    "travel-tourism",
+    "restaurants-food",
+    "spas-salons",
+    "health-wellness",
+    "beauty-cosmetics",
+    "automotive-dealers",
+    "home-decor",
   ]),
 });
 
@@ -86,7 +95,7 @@ export async function POST(request: Request) {
 
     for (let i = 0; i < playbook.sampleLeads.length; i++) {
       const lead = playbook.sampleLeads[i];
-      const { data: contact } = await admin
+      const { data: contact, error: contactErr } = await admin
         .from("contacts")
         .upsert(
           {
@@ -102,10 +111,15 @@ export async function POST(request: Request) {
         .select("id")
         .maybeSingle();
 
+      if (contactErr) {
+        console.warn("[onboarding/sandbox] contact upsert skipped:", contactErr.message);
+        continue;
+      }
+
       if (contact?.id) {
         contactsSeeded++;
         if (i < 3 && pipelineId && stageId) {
-          await admin.from("deals").insert({
+          const { error: dealErr } = await admin.from("deals").insert({
             account_id: ctx.accountId,
             user_id: ctx.userId,
             pipeline_id: pipelineId,
@@ -117,7 +131,11 @@ export async function POST(request: Request) {
             status: "open",
             is_sandbox: true,
           });
-          dealsSeeded++;
+          if (dealErr) {
+            console.warn("[onboarding/sandbox] deal insert skipped:", dealErr.message);
+          } else {
+            dealsSeeded++;
+          }
         }
       }
     }
@@ -144,9 +162,30 @@ export async function DELETE() {
 
     const admin = supabaseAdmin();
 
-    await admin.from("deals").delete().eq("account_id", ctx.accountId).eq("is_sandbox", true);
-    await admin.from("conversations").delete().eq("account_id", ctx.accountId).eq("is_sandbox", true);
-    await admin.from("contacts").delete().eq("account_id", ctx.accountId).eq("is_sandbox", true);
+    const { error: dealsDelErr } = await admin
+      .from("deals")
+      .delete()
+      .eq("account_id", ctx.accountId)
+      .eq("is_sandbox", true);
+    const { error: convsDelErr } = await admin
+      .from("conversations")
+      .delete()
+      .eq("account_id", ctx.accountId)
+      .eq("is_sandbox", true);
+    const { error: contactsDelErr } = await admin
+      .from("contacts")
+      .delete()
+      .eq("account_id", ctx.accountId)
+      .eq("is_sandbox", true);
+
+    if (dealsDelErr || convsDelErr || contactsDelErr) {
+      console.error("[onboarding/sandbox] clear failed:", {
+        deals: dealsDelErr?.message,
+        conversations: convsDelErr?.message,
+        contacts: contactsDelErr?.message,
+      });
+      return NextResponse.json({ error: "Failed to clear sandbox data" }, { status: 500 });
+    }
 
     return NextResponse.json({ success: true, cleared: true });
   } catch (err) {

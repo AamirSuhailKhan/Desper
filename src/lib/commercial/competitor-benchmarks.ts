@@ -3,7 +3,7 @@
  * Rates verified Dec 18, 2026 against published vendor pricing pages.
  */
 
-export const BENCHMARK_VERIFIED_DATE = "2026-12-18";
+export const BENCHMARK_VERIFIED_DATE = "2027-01-02";
 
 export const OCT2026_INDIA_META_RATES = {
   marketingInr: 0.8631,
@@ -86,7 +86,7 @@ export const COMPETITOR_BENCHMARKS: readonly CompetitorBenchmark[] = [
       { capability: "Signed webhooks & API", competitor: "Often gated on higher tiers", zest: "Included starting at Growth ₹999/mo" },
       { capability: "Sales Pipeline Kanban", competitor: "Campaign-first focus", zest: "Built-in deals, SLA alerts & playbooks" },
     ],
-    caveat: "Rates verified 2026-12-18 from published AiSensy tiers; confirm current pricing on aisensy.com.",
+    caveat: "Rates re-verified 2027-01-02 from published AiSensy tiers; confirm current pricing on aisensy.com.",
   },
   {
     slug: "interakt",
@@ -108,7 +108,7 @@ export const COMPETITOR_BENCHMARKS: readonly CompetitorBenchmark[] = [
       { capability: "Template category guard", competitor: "Standard submission UI", zest: "Pre-submit 7.5x promo-word warning" },
       { capability: "Credit-line lock-in", competitor: "Requires delink steps on exit", zest: "Direct customer-owned Meta WABA" },
     ],
-    caveat: "Rates verified 2026-12-18 from published Interakt tiers; confirm current pricing on interakt.shop.",
+    caveat: "Rates re-verified 2027-01-02 from published Interakt tiers; confirm current pricing on interakt.shop.",
   },
   {
     slug: "richautomate",
@@ -127,13 +127,13 @@ export const COMPETITOR_BENCHMARKS: readonly CompetitorBenchmark[] = [
       { capability: "CRM Pipelines & SLA alerts", competitor: "Automation-centric", zest: "Built-in deals, SLA alerts & ROI receipts" },
       { capability: "Reliability", competitor: "Varies by deployment", zest: "Durable async queue + DLQ retry" },
     ],
-    caveat: "Rates verified 2026-12-18; flat ₹0.10/msg surcharge illustrated on India Oct-2026 Meta base rates.",
+    caveat: "Rates re-verified 2027-01-02 on richautomate.in; Client Pay ₹0.10/msg flat surcharge adds ~87% effective markup on ₹0.115 India utility/service.",
   },
   {
     slug: "alsoule",
-    name: "Alsoule",
+    name: "AIsoule",
     tagline: "0% markup peer — compare CRM depth, Cost Guard & price",
-    publishedSummary: "₹1,999/mo flat platform fee with 0% Meta markup",
+    publishedSummary: "₹1,999/mo illustrative base (2026-12-18 check) with 0% Meta markup",
     markupNote: "0% markup on Meta rates",
     marketingRateInr: 0.8631,
     utilityRateInr: 0.115,
@@ -146,7 +146,7 @@ export const COMPETITOR_BENCHMARKS: readonly CompetitorBenchmark[] = [
       { capability: "Oct-2026 Cost Guard", competitor: "Not bundled", zest: "4-state meter + bubble condenser + error translator" },
       { capability: "Agency referral program", competitor: "Standard", zest: "20% recurring commission ledger" },
     ],
-    caveat: "Rates verified 2026-12-18; verify current vendor terms directly.",
+    caveat: "0% Meta markup re-verified 2027-01-02 on aisoule.com; flat ₹1,999/mo benchmark retained from 2026-12-18 check — confirm current plan pricing directly.",
   },
 ] as const;
 

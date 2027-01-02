@@ -13,7 +13,7 @@ import { supabaseAdmin } from '@/lib/commercial/admin-client';
 import { verifyCronBearerToken } from '@/lib/commercial/razorpay';
 import { queryAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector';
 import { decrypt } from '@/lib/whatsapp/encryption';
-import { sendTextMessage } from '@/lib/whatsapp/meta-api';
+import { sendTemplateMessage, sendTextMessage } from '@/lib/whatsapp/meta-api';
 
 export const maxDuration = 60;
 
@@ -131,7 +131,7 @@ async function handleDailyReports(request: Request) {
 
     let deliveredAny = false;
 
-    // 1. Optional WhatsApp owner summary
+    // 1. Optional WhatsApp owner summary (uses approved Utility template outside 24h when configured)
     if (s.daily_report_whatsapp_phone?.trim()) {
       const { data: cfg } = await queryAccountWhatsAppConfig<{
         phone_number_id: string;
@@ -139,12 +139,33 @@ async function handleDailyReports(request: Request) {
       }>(admin, s.account_id, { columns: 'phone_number_id, access_token' });
       if (cfg?.phone_number_id && cfg?.access_token) {
         try {
-          await sendTextMessage({
-            phoneNumberId: cfg.phone_number_id,
-            accessToken: decrypt(cfg.access_token),
-            to: s.daily_report_whatsapp_phone.replace(/\D+/g, ''),
-            text: renderDailyReportWhatsAppText(report),
-          });
+          const to = s.daily_report_whatsapp_phone.replace(/\D+/g, '');
+          const accessToken = decrypt(cfg.access_token);
+          const templateName = process.env.CLINIC_DAILY_REPORT_WHATSAPP_TEMPLATE_NAME?.trim() || null;
+          const templateLanguage = process.env.CLINIC_DAILY_REPORT_WHATSAPP_TEMPLATE_LANGUAGE?.trim() || 'en';
+          if (templateName) {
+            await sendTemplateMessage({
+              phoneNumberId: cfg.phone_number_id,
+              accessToken,
+              to,
+              accountId: s.account_id,
+              templateName,
+              language: templateLanguage,
+              params: [
+                report.clinicName,
+                report.dateStr,
+                String(report.bookedCount),
+                String(report.availableSlotsCount),
+              ],
+            });
+          } else {
+            await sendTextMessage({
+              phoneNumberId: cfg.phone_number_id,
+              accessToken,
+              to,
+              text: renderDailyReportWhatsAppText(report),
+            });
+          }
           deliveredAny = true;
         } catch (err) {
           console.warn('[daily-report] WhatsApp send failed:', err);
